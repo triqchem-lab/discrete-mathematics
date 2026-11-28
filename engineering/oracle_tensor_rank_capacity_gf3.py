@@ -21,6 +21,7 @@
 import itertools
 import os
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import oracle_rank3_witness_gf3 as O          # LAD 表, gf3_rank, check_scheme
@@ -237,6 +238,120 @@ def check_budget(A, B, C, n):
     return bad, N, n ** 3
 
 
+# ---------------------------------------------------------------------------
+# M28: Laderman 的 23 个首因子拆成 31 个秩一片块（TensorRankLadermanPiecesGF3）
+# ---------------------------------------------------------------------------
+LADPIECES_AGDA = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src",
+                                               "Sovereign", "Algebra", "LinearAlgebra",
+                                               "TensorRankLadermanPiecesGF3.agda"))
+LP_BEGIN = "-- BEGIN laderman-pieces —— 由 engineering/oracle_tensor_rank_capacity_gf3.py --laderman-pieces 生成, 勿手改"
+LP_END = "-- END laderman-pieces"
+TRIT_NAME = ("T₀", "T₁", "T₂")
+
+
+def laderman_pieces():
+    """每个首因子 A_t = L·Rᵀ（L = 主元列, Rᵀ = RREF 非零行）拆成 r_t 个片块 (t, ℓ, rv), ℓ = L 的列, rv = Rᵀ 的行。
+    返回 (片块列表, 逐项片块数)。断言片块数 = 31, 逐项数 = 秩。"""
+    A, B, C, n = laderman()
+    pieces = []
+    per = []
+    for t in range(len(A)):
+        L, Rt = full_rank_factor(A[t])
+        # 复核 L·Rᵀ = A_t
+        assert all(sum(L[i][k] * Rt[k][j] for k in range(len(Rt))) % 3 == A[t][i][j]
+                   for i in range(n) for j in range(n)), t
+        per.append(len(Rt))
+        for k in range(len(Rt)):
+            pieces.append((t, tuple(L[i][k] % 3 for i in range(n)), tuple(Rt[k][j] % 3 for j in range(n))))
+    assert per == [O.gf3_rank(A[t]) for t in range(len(A))]
+    assert Counter(per) == Counter({1: 17, 2: 4, 3: 2}), Counter(per)
+    assert len(pieces) == 31
+    return pieces, per, A
+
+
+def check_laderman_pieces():
+    """拼装等式逐项核对: A_t[i][j] = Σ_{u 属于 t} ℓ u i · rv u j"""
+    pieces, per, A = laderman_pieces()
+    n = 3
+    ok = tot = 0
+    for t in range(len(A)):
+        for i in range(n):
+            for j in range(n):
+                v = sum(l[i] * r[j] for (tt, l, r) in pieces if tt == t) % 3
+                tot += 1
+                ok += (v == A[t][i][j])
+    assert tot == 23 * 9 and ok == tot, (ok, tot)
+    return len(pieces), ok, tot
+
+
+def fin_pat(k, paren=True):
+    """Fin n 的第 k 个元素的构造子模式"""
+    s = "fzero"
+    for _ in range(k):
+        s = "(fsuc %s)" % s
+    return s if paren else s[1:-1]
+
+
+def vec_lit(v):
+    return "vec₃ " + " ".join(TRIT_NAME[c] for c in v)
+
+
+def emit_laderman_pieces():
+    """生成 Agda 块: vec₃ / ℓL / rvL / ownL / assembleL（23 × 9 = 207 条 refl + 一条荒谬子句）"""
+    pieces, per, A = laderman_pieces()
+    lines = [LP_BEGIN, "", "vec₃ : Trit → Trit → Trit → Fin 3 → Trit",
+             "vec₃ a b c fzero = a", "vec₃ a b c (fsuc fzero) = b", "vec₃ a b c (fsuc (fsuc fzero)) = c", "",
+             "-- 31 个片块的左向量", "ℓL : Fin 31 → Fin 3 → Trit"]
+    for u, (t, l, r) in enumerate(pieces):
+        lines.append("ℓL %s = %s" % (fin_pat(u), vec_lit(l)))
+    lines += ["", "-- 31 个片块的右向量", "rvL : Fin 31 → Fin 3 → Trit"]
+    for u, (t, l, r) in enumerate(pieces):
+        lines.append("rvL %s = %s" % (fin_pat(u), vec_lit(r)))
+    lines += ["", "-- 每个片块属于哪一项（逐项片块数 = 17 个 1、4 个 2、2 个 3, 共 31）", "ownL : Fin 31 → Fin 23"]
+    for u, (t, l, r) in enumerate(pieces):
+        lines.append("ownL %s = %s" % (fin_pat(u), fin_pat(t)))
+    lines += ["", "-- 拼装等式: 指标是构造子时两边才归约, 所以按 23 × 9 = 207 种情形逐一写 refl。",
+              "assembleL : ∀ t i j → raL t (i , j) ≡ sumFin (λ u → oneIf (ownL u) t ⊗ ((ℓL u i) ⊗ (rvL u j)))"]
+    for t in range(23):
+        for i in range(3):
+            for j in range(3):
+                lines.append("assembleL %s %s %s = refl" % (fin_pat(t), fin_pat(i), fin_pat(j)))
+    # Fin 23 的荒谬子句: 荒谬模式放在最里层（运算符优先级: % 先于 +, 所以内层要加括号）
+    lines.append("assembleL %s i j" % (("(fsuc " * 23) + "()" + (")" * 23)))
+    lines += ["", LP_END, ""]
+    return "\n".join(lines)
+
+
+def laderman_pieces_block(path):
+    if not os.path.exists(path):
+        return None
+    s = open(path, encoding="utf-8").read()
+    i, j = s.find(LP_BEGIN), s.find(LP_END)
+    if i < 0 or j < 0 or j < i:
+        return None
+    return s[i:j + len(LP_END) + 1]
+
+
+def write_laderman_pieces(path, text):
+    old = laderman_pieces_block(path)
+    assert old is not None, "%s 缺少标记 %s / %s" % (path, LP_BEGIN, LP_END)
+    s = open(path, encoding="utf-8").read()
+    s2 = s.replace(old, text, 1)
+    open(path, "w", encoding="utf-8").write(s2)
+    print("Laderman 片块表已重新生成 → %s（%d 字节 → %d 字节）" % (path, len(s.encode('utf-8')), len(s2.encode('utf-8'))))
+
+
+def verify_laderman_pieces(path, text):
+    old = laderman_pieces_block(path)
+    if old is None:
+        return False, "缺标记块"
+    if old == text:
+        return True, "%d 行逐字一致" % (text.count("\n") - 2)
+    ol, nl = old.split("\n"), text.split("\n")
+    diff = [i for i, (x, y) in enumerate(zip(ol, nl)) if x != y]
+    return False, "有 %d 行不一致（首处在第 %d 行）" % (len(diff) + abs(len(ol) - len(nl)), (diff[0] if diff else min(len(ol), len(nl))))
+
+
 def main():
     # ---- M25 ----
     tried, ok, wrong = check_capacity_random()
@@ -268,6 +383,22 @@ def main():
               % (name, nn, r, bad, N, cube, "（取等）" if N == cube else ""))
     # 负对照: 预算写成 n³ ≤ N − 1 必须在取等的那些分解上失败
     assert equal >= 2 and all(row[4] >= row[5] for row in rows)
+    # ---- M28: Laderman 的 31 个片块 ----
+    npieces, pok, ptot = check_laderman_pieces()
+    print("M28 Laderman 片块: %d 个（逐项数 = 各首因子的秩: 17 个 1、4 个 2、2 个 3）; 拼装等式 %d/%d" % (npieces, pok, ptot))
+    if "--laderman-pieces" in sys.argv:
+        i = sys.argv.index("--laderman-pieces")
+        tgt = sys.argv[i + 1] if len(sys.argv) > i + 1 else LADPIECES_AGDA
+        text = emit_laderman_pieces()
+        if tgt == "-":
+            sys.stdout.write(text)
+        else:
+            write_laderman_pieces(tgt, text)
+        return 0
+    if os.path.exists(LADPIECES_AGDA):
+        same, msg = verify_laderman_pieces(LADPIECES_AGDA, emit_laderman_pieces())
+        print("M28 片块表对账(%s): %s" % (os.path.basename(LADPIECES_AGDA), msg))
+        assert same
     assert tried > 0 and ok == tried and wrong > 0 and cases > 0 and viol == 0 and mism == 0 and cases2 > 0 and viol2 == 0
     print("TensorRank capacity/profile/budget oracle: ALL_PASS")
     return 0

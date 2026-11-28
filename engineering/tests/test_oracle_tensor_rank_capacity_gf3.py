@@ -10,6 +10,8 @@
              ★★ profiles-19（r = 19、Σ 秩 = 27 恰五种）/ profiles-23
              src/Sovereign/Algebra/LinearAlgebra/TensorRankBudgetGF3.agda     (M27)
              ★★ rank-budget : Pieces n N r (ra ρ) → n * n * n ≤ N
+             src/Sovereign/Algebra/LinearAlgebra/TensorRankLadermanPiecesGF3.agda (M28)
+             ★ budget-laderman : 3 * 3 * 3 ≤ 31（31 个片块表 + 207 条拼装 refl, 由 oracle 生成并对账）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（触发计数 > 0）;
@@ -34,6 +36,7 @@ LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_CAP = os.path.join(LIN, "TensorRankCapacityGF3.agda")
 AGDA_PROF = os.path.join(LIN, "TensorRankProfileGF3.agda")
 AGDA_BUD = os.path.join(LIN, "TensorRankBudgetGF3.agda")
+AGDA_LP = os.path.join(LIN, "TensorRankLadermanPiecesGF3.agda")
 
 
 def load_oracle():
@@ -90,6 +93,8 @@ class CapacityProfileBudgetOracle(unittest.TestCase):
         self.assertIn("Σ rank = 31 ≥ n³ = 27", out)
         self.assertIn("Σ rank = 8 ≥ n³ = 8（取等）", out)
         self.assertGreaterEqual(out.count("（取等）"), 3)       # Strassen + 两个标准分解
+        self.assertRegex(out, r"M28 Laderman 片块: 31 个.*拼装等式 207/207")
+        self.assertRegex(out, r"片块表对账\(TensorRankLadermanPiecesGF3\.agda\): \d+ 行逐字一致")
 
     def test_profiles_exact(self):
         m = self.mod
@@ -153,6 +158,46 @@ class CapacityProfileBudgetOracle(unittest.TestCase):
         bad, _, _ = m.check_budget(A, B, Ct, n)
         self.assertGreater(bad, 0)
 
+    # ---- 2b. M28: Laderman 片块表 ------------------------------------------------
+
+    def test_laderman_pieces(self):
+        m = self.mod
+        pieces, per, A = m.laderman_pieces()
+        self.assertEqual(len(pieces), 31)
+        self.assertEqual(per, [1, 1, 1, 1, 3, 1, 2, 1, 1, 1, 1, 2, 1, 1, 3, 2, 2, 1, 1, 1, 1, 1, 1])
+        self.assertEqual(sum(per), 31)
+        self.assertEqual(sorted(per), [1] * 17 + [2] * 4 + [3] * 2)      # 剖面 (17, 4, 2)
+        self.assertEqual(m.check_laderman_pieces(), (31, 207, 207))
+
+    def test_laderman_pieces_emission_roundtrip(self):
+        """生成的块与 Agda 件里的块逐字一致; 块里恰好 207 条 refl 子句 + 1 条荒谬子句"""
+        m = self.mod
+        text = m.emit_laderman_pieces()
+        same, msg = m.verify_laderman_pieces(AGDA_LP, text)
+        self.assertTrue(same, msg)
+        clauses = [l for l in text.split("\n") if l.startswith("assembleL ") and not l.startswith("assembleL :")]
+        self.assertEqual(len(clauses), 208)
+        self.assertEqual(sum(l.endswith("= refl") for l in clauses), 207)
+        self.assertEqual(sum("()" in l for l in clauses), 1)
+        def rows(prefix):
+            return [l for l in text.split("\n") if l.startswith(prefix) and " : " not in l]   # 不数签名行
+        self.assertEqual(len(rows("ℓL ")), 31)
+        self.assertEqual(len(rows("rvL ")), 31)
+        self.assertEqual(len(rows("ownL ")), 31)
+        # 拼装等式失配的负对照: 改动一个片块后块就不再一致
+        self.assertFalse(m.verify_laderman_pieces(AGDA_LP, text.replace("ℓL fzero = ", "ℓL fzero = -- ", 1))[0])
+
+    def test_laderman_pieces_negative(self):
+        """把一个片块的左向量改掉: 拼装等式必须不再逐项成立"""
+        m = self.mod
+        pieces, per, A = m.laderman_pieces()
+        t, l, r = pieces[0]
+        l2 = tuple((c + 1) % 3 for c in l)
+        broken = [(t, l2, r)] + pieces[1:]
+        mism = sum(1 for i in range(3) for j in range(3)
+                   if sum(ll[i] * rr[j] for (tt, ll, rr) in broken if tt == t) % 3 != A[t][i][j])
+        self.assertGreater(mism, 0)
+
     # ---- 3. Agda 件: 在盘、签名在、零 postulate / REWRITE / 洞 -----------------
 
     def test_agda_files_and_signatures(self):
@@ -165,7 +210,13 @@ class CapacityProfileBudgetOracle(unittest.TestCase):
             self.assertTrue(sig_in(prof, name), name)
         for name in ("Pieces", "rank-budget"):
             self.assertTrue(sig_in(bud, name), name)
-        for text in (cap, prof, bud):
+        lp = read(AGDA_LP)
+        for name in ("pieces-laderman", "budget-laderman", "ℓL", "rvL", "ownL", "assembleL", "vec₃"):
+            self.assertTrue(sig_in(lp, name), name)
+        self.assertIn(m_begin := self.mod.LP_BEGIN, lp)
+        self.assertLess(lp.index(m_begin), lp.index(self.mod.LP_END))
+        self.assertRegex(lp, r"budget-laderman = rank-budget 3 23 31 ρL pieces-laderman")
+        for text in (cap, prof, bud, lp):
             code = strip_comments(text)
             self.assertNotRegex(code, r"(?m)^\s*postulate\b")
             self.assertNotIn("{-# REWRITE", text)

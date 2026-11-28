@@ -1443,3 +1443,15 @@ oracle 先行抓到了我三处手算错误：漏了 mm 的一个指标条件、
   应该早点把内联的长链拆成具名的单步等式（与 §二十二的教训同源）。
 
 **它不改进什么**：没有新的下界，没有新的内核秩定理；三件都是把 §二十三 的探针所依赖的代数事实写进内核。
+
+**追加（同日）：M28 `TensorRankLadermanPiecesGF3.agda`（F-T4，384 行；exit=0，0 postulate / 0 REWRITE / 0 洞）**——
+Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取主元列、Rᵀ 取 RREF 非零行；逐项片块数 = 各首因子的秩
+1 / 2 / 3 = 17 / 4 / 2 项），即 `pieces-laderman : Pieces 3 31 23 (ra ρL)`；★ `budget-laderman : 3 * 3 * 3 ≤ 31`
+由 M27 `rank-budget` 给出——秩预算第一次作用在真实的 3×3 分解上。片块表 ℓL / rvL / ownL 与拼装等式 `assembleL`
+（23 × 9 = 207 条 refl + 一条荒谬子句）由 `oracle_tensor_rank_capacity_gf3.py --laderman-pieces` 生成
+（标记块 `BEGIN/END laderman-pieces`），缺省运行时逐字对账（319 行）。
+检查件 `~/work/checks/CheckLadermanPieces.agda`（29 条）exit=0：27 ≤ 31、27 + 4 = 31、负对照 **26 片拼不出**
+（否则 rank-budget 给出 27 ≤ 26）、逐项片块数的读法（第 0 项 1 片、第 6 项 2 片、第 4 项 3 片，由内核数出）。
+**诚实边界**：「31」是片块数；它等于 Σ 秩依赖「这些首因子不能用更少的片块拼成」，内核里没有证（F-T5）。
+所以本件只声称「存在一种 31 片的拼法」，**不**声称 Laderman 分解的 Δ = 4。
+检查件新坑：签名里的 `per (fsuc (fsuc fzero))` 要套括号；with 用的 `yes` / `no` / `_≟_` 要导入。
