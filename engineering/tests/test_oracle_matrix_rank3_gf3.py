@@ -13,6 +13,8 @@
              ★ cross-det-r-c（九个位置的带符号行列式恒等式, 标记块）、★★ cross-det-0
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor2GF3.agda (M31, F-T5b ②)
              ★ factor₂（2×2 奇异矩阵 ⟹ 秩一）、★ factor₁（主元非零 + 交叉子式全零 ⟹ SumOf 1 A）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor23GF3.agda (M32, F-T5b ③)
+             ★ factor₂₃（主元非零 + det A = 0 ⟹ SumOf 2 A; 消元块 = a⁻¹·交叉子式, 用 cross-det-0 与 factor₂）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -41,6 +43,7 @@ AGDA_DET = os.path.join(LIN, "Matrix3DetGF3.agda")
 AGDA_SUM = os.path.join(LIN, "Matrix3SumOfGF3.agda")
 AGDA_CROSS = os.path.join(LIN, "Matrix3CrossGF3.agda")
 AGDA_F2 = os.path.join(LIN, "Matrix3Factor2GF3.agda")
+AGDA_F23 = os.path.join(LIN, "Matrix3Factor23GF3.agda")
 
 
 def load_oracle():
@@ -305,6 +308,19 @@ class Matrix3DetOracle(unittest.TestCase):
         for name in ("xminor-minor", "xminor-rank₁"):
             self.assertTrue(sig_in(cross, name), name)
         self.assertNotIn("{-# REWRITE", cross)
+
+    def test_agda_factor23_file_and_signatures(self):
+        """M32（5b ③）: factor₂₃（主元非零 + det A = 0 ⟹ SumOf 2 A）; 不用 with 做情形分解"""
+        text = read(AGDA_F23)
+        for name in ("dec⊎", "δ-pick", "o₀≢", "o₁≢", "o₀≢o₁", "≢→o", "factor₂₃"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertRegex(code, r"factor₂₃ : ∀ \(A : Mat₃\) \(r c : Fin 3\) → A r c ≢ T₀ → det₃ A ≡ T₀ → SumOf 2 A")
+        # with 抽象在这个上下文里跑不完（PROVEN §二十五）: 件内不得出现 with
+        self.assertNotRegex(code, r"(?m)\bwith\b")
 
 
 if __name__ == "__main__":
