@@ -132,7 +132,7 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
 | F-T2 | **M26 剖面算术**：`profile-Δ`、`profile-param`、★★ `profiles-19`（r = 19、Σ 秩 = 27 恰五种）、`profiles-23` | — | ✅ `TensorRankProfileGF3.agda`（173 行）。纯算术，不含张量秩 |
 | F-T3 | **M27 秩预算**：★★ `rank-budget : Pieces n N r (ra ρ) → n³ ≤ N` | M22、M23 `sumFin-scale`、`GF3Count` | ✅ `TensorRankBudgetGF3.agda`（372 行）。哨兵：Strassen 的 7 个首因子拆成 8 片 ⟹ 8 ≤ 8；负对照：3 片 / 7 片拼不出。结论是对「片块数」说的，不是对「矩阵秩」 |
 | F-T4 | **Laderman 片块表**：由 oracle 发射 31 个秩一片块，内核里 `pieces-laderman : Pieces 3 31 23 (ra ρL)`，于是 `rank-budget` 给出 27 ≤ 31 | F-T3 | ✅ **M28** `TensorRankLadermanPiecesGF3.agda`（384 行, PROVEN §二十四追加; 本地提交 2259f808 未推送）。★ `budget-laderman : 3 * 3 * 3 ≤ 31`。负对照: 26 片拼不出。只声称「存在 31 片的拼法」, 不声称 Σ 秩 = 31（那要 F-T5） |
-| F-T5 | **3×3 矩阵秩理论**，拆成三小步（详见下方「F-T5 的三小步」）：**5a** 下界一侧（秩一片 / 两片拼不出什么）；**5b** 秩函数 + 上界一侧（每个矩阵都能用 `rk` 片拼成，闭式分解）；**5c** 聚合（`Pieces 3 N r a ⟹ Σₜ rk (a t) ≤ N`，于是对真实分解 Σ 秩 ≥ n³）。原计划的「完整 echelon、不变性、次可加性、左乘像的维数」降为按需：这三步都不需要 | — | **5a ✅ M29** `Matrix3DetGF3.agda`（190 行, PROVEN §二十五, 本地提交 158c87f1 未推送）：★★ `det₃-sum₂`（两个秩一矩阵之和的行列式为零, 12 个变量, 一次 TritSolver）、★ `det₃≠0→¬sum₂`、`minor₂≠0→¬rank₁`。不改进下界。**5b / 5c 未做**（5b 的分解公式与行列式恒等式已过 oracle 全枚举, 见 `oracle_matrix_rank3_gf3.py` 戊 / 己; 5b ① ✅ = M30 第二块 `Matrix3CrossGF3.agda`（九条带符号恒等式 + ★★ cross-det-0）; 5b ② ✅ = M31 `Matrix3Factor2GF3.agda`（★ factor₂ / factor₁）; 5b ③ ✅ = M32 `Matrix3Factor23GF3.agda`（★ factor₂₃）; 5c 的拼接引理已入库 = M30 第一块 `Matrix3SumOfGF3.agda`）。F-T6 只用到「a₀ 的秩」与切片下界, 不以 5b / 5c 为前置 [未验证·路线推测; 核对: 先读 TensorRankHK2GF3 里 2×2 的对应论证] |
+| F-T5 | **3×3 矩阵秩理论**，拆成三小步（详见下方「F-T5 的三小步」）：**5a** 下界一侧（秩一片 / 两片拼不出什么）；**5b** 秩函数 + 上界一侧（每个矩阵都能用 `rk` 片拼成，闭式分解）；**5c** 聚合（`Pieces 3 N r a ⟹ Σₜ rk (a t) ≤ N`，于是对真实分解 Σ 秩 ≥ n³）。原计划的「完整 echelon、不变性、次可加性、左乘像的维数」降为按需：这三步都不需要 | — | **5a ✅ M29** `Matrix3DetGF3.agda`（190 行, PROVEN §二十五, 本地提交 158c87f1 未推送）：★★ `det₃-sum₂`（两个秩一矩阵之和的行列式为零, 12 个变量, 一次 TritSolver）、★ `det₃≠0→¬sum₂`、`minor₂≠0→¬rank₁`。不改进下界。**5b ✅ / 5c 未做**（5b 的分解公式与行列式恒等式已过 oracle 全枚举, 见 `oracle_matrix_rank3_gf3.py` 戊 / 己; 5b ① ✅ = M30 第二块 `Matrix3CrossGF3.agda`（九条带符号恒等式 + ★★ cross-det-0）; 5b ② ✅ = M31 `Matrix3Factor2GF3.agda`（★ factor₂ / factor₁）; 5b ③ ✅ = M32 `Matrix3Factor23GF3.agda`（★ factor₂₃）; 5b ④ ✅ = M33 `Matrix3RankGF3.agda`（★★ rankF）; 5c 的拼接引理已入库 = M30 第一块 `Matrix3SumOfGF3.agda`）。F-T6 只用到「a₀ 的秩」与切片下界, 不以 5b / 5c 为前置 [未验证·路线推测; 核对: 先读 TensorRankHK2GF3 里 2×2 的对应论证] |
 | F-T6 | **直线容量**：对 ⟨3,3,3⟩ 的分解与首因子 a₀，落在 span{a₀} 里的项数 ≤ r − 3·rank(a₀) | F-T1、F-T5 | 未做。大。两半：用 `capacity-span`（W = span{a₀}，V = a₀ 的核）；证切片张量 tr(a₀ b c) 的下界 3·rank(a₀)（M23 `SpanGen.bound` 一类）。**不改进数字**，只是第一条带具体下界的容量约束进内核 |
 | F-T7 | **平面容量**（dim W = 2）：14 个平面型各给下界 15 | F-T5、F-T6 | 未做。很大（M24 级 × 14）。建议等容量–剖面探针给出方向后再定 |
 | F-T8 | **证书内核化**（= 旧 A-T5 / C-T5）：736 个轨道的证书界在 Agda 里检查 | — | 不变：大且不确定（1880 万个叶子在内核里逐个检查的代价没估过）。F-T6 / F-T7 是它的低维手工版 |
@@ -156,7 +156,7 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
 **5a ✅ 下界一侧（M29 `Matrix3DetGF3.agda`，本地提交 `158c87f1`；M30 第一块 `Matrix3SumOfGF3.agda` 把推论换成 SumOf 的形状并证了拼接引理）**：★★ `det₃-sum₂`（两个秩一矩阵之和的行列式为零，12 个变量，一次 `TritSolver.solve 12`）、`minor₂-rank₁`；
 推论 `det₃≠0→¬sum₂`、`minor₂≠0→¬rank₁`。原计划里的「完整 echelon、rank 的不变性、次可加性、左乘像的维数」这一步都不需要。
 
-**5b 秩函数 + 上界一侧**（未做；估计中等偏大，300–450 行 [估计，未验证]）。机制：
+**5b 秩函数 + 上界一侧 ✅**（M30 第二块 + M31 + M32 + M33，四件共约 800 行；原先估 300–450 行，估少了）。机制（已实现）：
 
 - 秩写成「计算 + 证据」的记录 `RankF A`：字段 `rk`、`upper : SumOf rk A`（能用 rk 片拼成）、`lower : ∀ k → SumOf k A → rk ≤ k`。
   这样不必再对一个用 `with` 定义的函数证引理（那种引理容易被 with 抽象挡住归约）[设计判断; 核对: 先写一个 2 行的探针确认 `rk` 字段在具体矩阵上能 `refl`]。
@@ -170,7 +170,9 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
   ② 2×2 奇异矩阵的秩一分解按「x ≠ 0 / 第一列全零 / 第一行全零」三种情形写——**✅ 已入库**：M31 `Matrix3Factor2GF3.agda`（152 行；★ `factor₂`，同件 ★ `factor₁`：主元非零 + 交叉子式全零 ⟹ `SumOf 1 A`）；
   ③ 消元块 `B′ = a⁻¹·xminor` 的装配——**✅ 已入库**：M32 `Matrix3Factor23GF3.agda`（248 行；★ `factor₂₃`：主元非零 + det A = 0 ⟹ `SumOf 2 A`；
      检查件里两片由内核算出；PROVEN §二十五追加）；④ 搜索与 `RankF`；
-  ⑤ 在内核里对 Laderman 23 个首因子算 `rk (rankF (raL t))`，应得 17 / 4 / 2。④–⑤ 未做。
+  ⑤ 在内核里对 Laderman 23 个首因子算 `rk (rankF (raL t))`，应得 17 / 4 / 2。
+  **④–⑤ ✅**：M33 `Matrix3RankGF3.agda`（185 行；记录 `RankF`：rk / upper / lower；★★ `rankF : ∀ A → RankF A`；PROVEN §二十五追加）；
+  检查件里内核算出 17 / 4 / 2、Σ 秩 = 31。**5b 至此完成**（M30 第二块 + M31 + M32 + M33）。
 
 **5c 聚合**（未做；估计中等，200–250 行 [估计，未验证]）。机制：对片数 N 归纳。取第一片（属于第 t₀ 项），其余 N − 1 片拼出 a′；只有第 t₀ 项变了：`a t₀ = a′ t₀ ⊕ (秩一片)`。
 由 5b 的 `upper` / `lower` 直接得次可加性 `rk (A ⊕ B) ≤ rk A + rk B`（不需要行列式），所以 `Σₜ rk (a t) ≤ 1 + Σₜ rk (a′ t)`，再配一条「只改一点的和」的 ℕ 引理。
@@ -182,7 +184,7 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
 
 ### 推荐顺序
 
-F-T4 ✅ → F-T5a ✅（M29：下界一侧）→ F-T5b（秩函数 + 上界一侧; ① ✅ M30 第二块, ② ✅ M31, ③ ✅ M32）→ F-T5c（聚合：Σ 秩 ≥ n³ 对真实分解; 拼接引理 ✅ M30 第一块）→ F-T6（直线容量：第一条带具体下界的容量约束）→ 之后视容量–剖面探针的结论再定 F-T7 / F-T10。
+F-T4 ✅ → F-T5a ✅（M29：下界一侧）→ F-T5b ✅（秩函数 + 上界一侧: ① M30 第二块, ② M31, ③ M32, ④ M33）→ F-T5c（聚合：Σ 秩 ≥ n³ 对真实分解; 拼接引理 ✅ M30 第一块）→ F-T6（直线容量：第一条带具体下界的容量约束）→ 之后视容量–剖面探针的结论再定 F-T7 / F-T10。
 每一步都不改进库内的下界数字（n = 3 仍是展平 9 + 工程证书 17；域泛型已知 19 在内核里只有陈述层 `bläser₃-boundary`）。
 
 ## 资源与纪律

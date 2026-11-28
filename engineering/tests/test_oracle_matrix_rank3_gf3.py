@@ -15,6 +15,8 @@
              ★ factor₂（2×2 奇异矩阵 ⟹ 秩一）、★ factor₁（主元非零 + 交叉子式全零 ⟹ SumOf 1 A）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor23GF3.agda (M32, F-T5b ③)
              ★ factor₂₃（主元非零 + det A = 0 ⟹ SumOf 2 A; 消元块 = a⁻¹·交叉子式, 用 cross-det-0 与 factor₂）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3RankGF3.agda (M33, F-T5b ④)
+             ★★ rankF : ∀ A → RankF A（rk / upper / lower; 秩 = 能拼成的最少片数）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -44,6 +46,7 @@ AGDA_SUM = os.path.join(LIN, "Matrix3SumOfGF3.agda")
 AGDA_CROSS = os.path.join(LIN, "Matrix3CrossGF3.agda")
 AGDA_F2 = os.path.join(LIN, "Matrix3Factor2GF3.agda")
 AGDA_F23 = os.path.join(LIN, "Matrix3Factor23GF3.agda")
+AGDA_RANK = os.path.join(LIN, "Matrix3RankGF3.agda")
 
 
 def load_oracle():
@@ -321,6 +324,24 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertRegex(code, r"factor₂₃ : ∀ \(A : Mat₃\) \(r c : Fin 3\) → A r c ≢ T₀ → det₃ A ≡ T₀ → SumOf 2 A")
         # with 抽象在这个上下文里跑不完（PROVEN §二十五）: 件内不得出现 with
         self.assertNotRegex(code, r"(?m)\bwith\b")
+
+    def test_agda_rank_file_and_signatures(self):
+        """M33（5b ④）: 秩记录 RankF（rk / upper / lower）与 ★★ rankF"""
+        text = read(AGDA_RANK)
+        for name in ("≮→≥", "≤0→≡0", "nz?", "≢-no", "find₁", "find₂", "col-sum₃", "col-decomp₃",
+                     "RankF", "lower3", "lower1", "lower2", "lower0", "rankF"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertNotRegex(code, r"(?m)\bwith\b")                      # 情形分解不用 with
+        self.assertRegex(code, r"rankF : ∀ \(A : Mat₃\) → RankF A")
+        self.assertRegex(code, r"rk    : ℕ\s*\n\s*upper : SumOf rk A\s*\n\s*lower : ∀ k → SumOf k A → rk ≤ k")
+        # 下界一侧用的都是已入库的定理
+        self.assertIn("det-sumOf≤2", code)
+        self.assertIn("minor-sumOf≤1", code)
+        self.assertIn("xminor-minor", code)
 
 
 if __name__ == "__main__":
