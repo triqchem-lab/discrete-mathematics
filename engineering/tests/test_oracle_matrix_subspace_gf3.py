@@ -9,11 +9,14 @@
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SliceRankGF3.agda (M39, 立项书 F-T6d)
              ★ rows-le / row₁ / row₂ / elim₂₀ / elim₂₁ / row-dep→sum₂ / row₃ / ★ SL-rows / ★ row-wit
              ★★ SL-sum-rank / rk-3 / ★★ SL-det≥9
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda (M41, 立项书 F-T7s)
+             证书轨道 5（余维 7）上的 forced product: ★ slice₅ / slice₅′ / ★ normalize₅ / ★ S₅-eval /
+             ★★ res-bound₅（余项至少 6 项）/ ★★ V₅-bound（轨道 5 上的张量至少 9 项）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3F27GF3.agda (M40)
              ★ F27-det（27 个行列式逐个算）/ F27-inj / H₈ / w / orth / W-eq / W-eq? / W-eq→span
              ★★ F27-cap（首因子落在 W = F27^⊥ 里的项数 N 满足 N + 11 ≤ r）/ F27-cap⊥
   · 检查件 : ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
-             ~/work/checks/CheckMatrix3F27.agda（不在仓库里）
+             ~/work/checks/CheckMatrix3F27.agda、~/work/checks/CheckTensorRankForced3.agda（不在仓库里）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且非空转（枚举总数、负对照的反例数 > 0）;
@@ -21,7 +24,9 @@
   3. Agda 件在盘上、主签名原样在、零 postulate、零 REWRITE 规则、零洞;
   4. 两轨的数字一致: 行无关见证的搜索在全枚举上给出 n = rk(A), 嵌进切片后的 3n 行线性无关且恰是切片的全部行秩;
      无迹超平面实例的读数（八个生成元、Laderman 里迹为零的首因子 N = 12）与检查件逐一相同;
-     F27 的 26 个非零元全可逆、W 的六个生成元与 F27 正交、三条方程定义 729 个矩阵、Laderman 里 N = 1（检查件 chk-N 由内核归约得到同一个数）。
+     F27 的 26 个非零元全可逆、W 的六个生成元与 F27 正交、三条方程定义 729 个矩阵、Laderman 里 N = 1（检查件 chk-N 由内核归约得到同一个数）;
+     轨道 5 的 forced product: 余项的闭式与直接按定义算出的余项逐点相同, 框架式枚举给 9 = 证书的 claim。
+     cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
 """
 
@@ -40,6 +45,7 @@ LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_SUB = os.path.join(LIN, "Matrix3SubspaceGF3.agda")
 AGDA_SR = os.path.join(LIN, "Matrix3SliceRankGF3.agda")
 AGDA_F27 = os.path.join(LIN, "Matrix3F27GF3.agda")
+AGDA_FP = os.path.join(LIN, "TensorRankForced3GF3.agda")
 
 
 def load_oracle():
@@ -111,6 +117,12 @@ class Matrix3SubspaceOracle(unittest.TestCase):
                         r"负对照: 去掉 w₀ 的修正项后 ⟨w₀, I⟩ = (\d+), 少一条方程后集合 (\d+) 个", out)
         self.assertIsNotNone(f27)
         self.assertEqual(f27.groups(), ("27", "0", "6", "6", "18", "729", "0", "0", "1", "12", "1", "2187"))
+        fp = re.search(r"forced product: 非零元的秩分布 (\[[0-9, ]+\]); 沿 y 的 9 个切片的秩 (\[[0-9, ]+\]); "
+                       r"有效未知量 3⁹ 种取值里 z-展平秩低于 6 的个数 (\d+); 闭式与直接计算在 30 组随机未知量上失配 (\d+) 处, "
+                       r"负对照（错误模型）失配 (\d+) 处; 框架式枚举 (\d+) 组的最小界 (\d+)（证书 9）; "
+                       r"不加强制切片时的最优展平秩 (\d+); 初等机制在 V₅ 上直接给出 (\d+), E 表值 (\d+)", out)
+        self.assertIsNotNone(fp)
+        self.assertEqual(fp.groups(), ("[1, 1, 2, 2, 2, 2, 2, 2]", "[0, 0, 0, 1, 1, 1, 2, 2, 2]", "0", "0", "112", "27", "9", "6", "4", "6"))
 
     def test_values(self):
         M = self.mod
@@ -118,6 +130,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.check_transpose(), (0, 0, 1594323, 0, 11232))
         self.assertEqual(M.check_traceless(), (8, 8, 6561, 12, 23))
         self.assertEqual(M.check_f27(), (27, 0, 6, 6, 18, 729, 0, 0, 1, 1, 2187))
+        self.assertEqual(M.check_forced_v5(), ([1, 1, 2, 2, 2, 2, 2, 2], [0, 0, 0, 1, 1, 1, 2, 2, 2], 0, 0, 112, 9, 27, 6, 4, 6))
 
     # ---- 2. 区分力 ----------------------------------------------------------
 
@@ -174,6 +187,29 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         # x³ + 2x + 2 在 GF(3) 上没有根（友矩阵的 26 个非零多项式全可逆的数值前提）
         self.assertEqual([(x ** 3 + 2 * x + 2) % 3 for x in range(3)], [2, 2, 2])
 
+    def test_oracle_catches_wrong_residual_model(self):
+        # 余项的闭式不是「怎么写都对」: 把 E 换成只在 k = b 处非零的版本（我最初的错法）, 或把强制项的符号写反, 都会失配
+        M = self.mod
+        n_bad_diag = n_bad_sign = 0
+        for u, v, w in zip(M.H.sample_mats(12, 3), M.H.sample_mats(12, 5), M.H.sample_mats(12, 9)):
+            E = M.E_of(u, v, w)
+            diag = [[E[b][k] if b == k else 0 for k in range(3)] for b in range(3)]
+            neg = [[(-x) % 3 for x in row] for row in E]
+            for x in range(2):
+                for kp in range(3):
+                    for k in range(3):
+                        for b in range(3):
+                            d = M.residual_direct(u, v, w, x, kp, k, b)
+                            n_bad_diag += d != M.residual_closed(x, kp, k, b, diag)
+                            n_bad_sign += d != M.residual_closed(x, kp, k, b, neg)
+        self.assertGreater(n_bad_diag, 0)
+        self.assertGreater(n_bad_sign, 0)
+        # 单积切片的形状: y = (1, b) 处是 [x = 0]·2·[z = (2, b)]; 换一个子空间（span{I, E₁₂}）就不是这个形状
+        for b in range(3):
+            for x in range(2):
+                for z in range(9):
+                    self.assertEqual(M.t5(x, (1, b), M.H.POS3[z]), (2 if x == 0 and M.H.POS3[z] == (2, b) else 0))
+
     # ---- 3. Agda 件 ---------------------------------------------------------
 
     def test_agda_subspace_file_and_signatures(self):
@@ -218,6 +254,22 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIn("[直觉·未验证: 缺 dot₃ 的读法引理]", text)
         self.assertIn("[未验证·路线推测: 这个 3 维轨道的证书数值", text)
 
+    def test_agda_forced_file_and_signatures(self):
+        self.assertTrue(os.path.exists(AGDA_FP), AGDA_FP)
+        text = read(AGDA_FP)
+        for name in ("B₅", "T₅", "T₅-eval", "T₅′", "f₅", "g₅", "par-B₅₁", "par-B₅₂", "slice₅", "slice₅′", "y₅", "z₅",
+                     "g₅¹", "g₅²", "R₁", "R₂", "Res₅", "normalize₅", "r₅", "E₅", "S₅-eval", "neg-sum", "S₅",
+                     "res-bound₅", "arith₉", "V₅-bound′", "V₅-bound"):
+            self.assertTrue(sig_in(text, name), "签名缺失: " + name)
+        no_axioms(self, text)
+        code = strip_comments(text)
+        self.assertIn("V₅-bound : ∀ r → RankLE (Fin 2 → Trit) (Pos 3) (Out 3) T₅ r → 9 ≤ r", code)
+        self.assertIn("V₅-bound′ : ∀ r → RankLE (Fin 2 → Trit) (Out 3) (Pos 3) T₅′ r → 9 ≤ r", code)
+        self.assertIn("res-bound₅ : ∀ r₃ u v w → RankLE (Fin 2 → Trit) (Out 3) (Pos 3) (Res₅ u v w) r₃ → 6 ≤ r₃", code)
+        # 头部如实写着边界
+        self.assertIn("[未验证·路线推测: 没有逐个核对切片的位置]", text)
+        self.assertIn("9 不是这个张量的真实秩的断言 [直觉·未验证]", text)
+
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 
     def test_check_file_readings(self):
@@ -252,6 +304,14 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.eqs(I3), (0, 0, 2))                       # I₃ 不在 W 里（第三条方程）
         self.assertEqual([M.eqs(M.w_gen(sv)) for sv in range(6)], [(0, 0, 0)] * 6)
         self.assertEqual(M.w_gen(0), (1, 0, 0, 0, 0, 0, 1, 0, 2))      # E₀₀ + E₂₀ − E₂₂
+        # 检查件 ~/work/checks/CheckTensorRankForced3.agda 的读数: T₅ (δ₀) (2,0) (1,0) = 1; 初等机制给 4, 强制积给 9
+        self.assertEqual(M.t5(0, (2, 0), (1, 0)), 1)
+        self.assertEqual(M.t5(0, (2, 0), (2, 0)), 0)                      # [b = k] 把它挡掉
+        self.assertEqual(M.V5[0], (0, 0, 0, 0, 0, 1, 0, 2, 0))             # E₁₂ + 2·E₂₁
+        self.assertEqual(M.V5[1], (0, 0, 0, 0, 0, 0, 0, 0, 1))             # E₂₂
+        self.assertEqual(M.residual_closed(0, 2, 0, 0, [[0] * 3 for _ in range(3)]), 0)   # E = 0: (2,0) 处 T₅ 为 0
+        self.assertEqual(M.residual_closed(0, 2, 0, 0, [[1] * 3 for _ in range(3)]), 2)   # −E = 2
+        self.assertEqual(M.residual_closed(1, 2, 0, 0, [[1] * 3 for _ in range(3)]), 1)   # x = 1 处不受未知量影响
 
 
 if __name__ == "__main__":

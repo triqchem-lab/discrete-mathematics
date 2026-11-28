@@ -8,11 +8,14 @@
   · src/Sovereign/Algebra/LinearAlgebra/Matrix3F27GF3.agda（M40）
       ★ F27-det（27 个行列式逐个算, 26 个非零元全可逆）、F27-inj、H₈、w / orth、W-eq / W-eq? / W-eq→span、
       ★★ F27-cap（首因子落在 W 里的项数 N 满足 N + 11 ≤ r）、F27-cap⊥
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda（M41, 立项书 F-T7s）
+      证书轨道 5（余维 7）上的 forced product: ★ slice₅ / slice₅′ / normalize₅（三次切片规范化）/ S₅-eval /
+      ★★ res-bound₅（余项至少 6 项）/ ★★ V₅-bound（轨道 5 上的张量至少 9 项）
   · src/Sovereign/Algebra/LinearAlgebra/Matrix3SliceRankGF3.agda（M39, 立项书 F-T6d）
       ★ rows-le（线性无关的行数 ≤ 项数）、row₁ / row₂ / row-dep→sum₂ / row₃（行无关见证的三种情形）、
       ★ SL-rows（行族嵌进切片的行）、★ row-wit（见证的搜索）、★★ SL-sum-rank（3·rk ≤ m）、★★ SL-det≥9
 
-本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住四件事, 每条都打印「前提成立数」并断言 > 0:
+本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住五件事, 每条都打印「前提成立数」并断言 > 0:
   甲  行无关见证的搜索（与 row-wit 同形的三步搜索, 用在 Aᵀ 上）在全枚举 19683 个 A 上:
       选出的 n 个 Aᵀ 的行（= A 的列）线性无关; n = rk(A)（与 RankF 一致, 用独立的 RREF 秩 gf3_rank 对账）;
       把它们嵌进切片的行 (σₜ, b) 后这 3n 行线性无关, 且 3n = rank(切片) —— SL-sum-rank 在每个 A 上取等。
@@ -24,6 +27,14 @@
       出自同一张表）都满足三条定义方程、秩 6、与 I、N、N² 正交; 三条方程定义的集合有 3⁶ = 729 个矩阵且全部与 I、N、N² 正交
       （所以 W-eq 恰是 F27^⊥）; 第 2 行的三个因变量公式在集合上全部成立; Laderman 23 项里满足三条方程的首因子 N = 1, N + 11 = 12 ≤ 23。
       负对照: 去掉 w₀ 的一个修正项后与 I 不正交; 少一条方程后集合不是 729 个。
+  戊  轨道 5 = V₅ = span{E₁₂ + 2·E₂₁, E₂₂} 上的 forced product（M41）: 8 个非零元的秩分布 1,1,2,2,2,2,2,2;
+      沿第二因子 y 的 9 个切片的秩是 0/1/2 各三个（三个单积切片各强制一项）; 余项的闭式
+      S(x, (k′,k), b) = [b=k]·([x=0]·[k′=1] + [x=1]·[k′=2]) − [k′=2]·[x=0]·E(b,k) 与直接按定义算出的余项逐点相同
+      （30 组随机未知量）, 且对有效未知量 E 的全部 3⁹ 种取值都有 6 个线性独立的 z-切片;
+      镜像框架的「把强制切片按系数加进其余切片、取三个循环位的最优展平秩、再取最小」: 3 + 6 = 9, 与证书的 claim 相同
+      （缺省只枚举起作用的 3 个系数共 27 组; FORCED_FULL=1 时枚举全部 3⁹ 组）。
+      负对照: 我最初的错误模型（以为 k ≠ b 处强制项为零）在同样的随机未知量上失配 > 0 处;
+      初等机制在 V₅ 上直接只给出 4（E 表值 6）, 都低于 9。
   （rank(切片) = 3·rk(A) 的全枚举在 M36 oracle 的乙里, 这里不重复; SL-det≥9 是它在 det ≠ 0 情形的读法:
       det ≠ 0 ⟹ rk = 3 ⟹ 切片秩 9。可逆矩阵的个数 11232 = |GL(3,3)| = 26·18·24 在乙里顺带核对。）
 
@@ -222,6 +233,119 @@ def check_f27():
     return len(elems), bad, ok_eq, rk, orth, len(ws), notorth, dep_bad, n0, H.dot3(w0_broken, I3), two_eq
 
 
+V5 = ((0, 0, 0, 0, 0, 1, 0, 2, 0),      # E₁₂ + 2·E₂₁（行优先）
+      (0, 0, 0, 0, 0, 0, 0, 0, 1))      # E₂₂
+Y1, Y2 = (1, 1), (1, 2)                 # 第二、三个单积切片的位置 y = (1, 1)、(1, 2)
+
+
+def t5(x, y, z):
+    """V₅ 上的张量在第 x 个系数基向量处的值: [b = k]·(V₅ x)(k′, a)（与 Agda 的 ★ T₅-eval 同一公式）"""
+    return H.ent(V5[x], z[0], y[0]) if y[1] == z[1] else 0
+
+
+def zrank(rows):
+    return O.gf3_rank([tuple(r) for r in rows])
+
+
+def g5(j, z):
+    """单积切片的第二因子: g₅ j z = 2·[z = (2, j)]"""
+    return 2 if z == (2, j) else 0
+
+
+def residual_direct(u, v, w, x, kp, k, b):
+    """三次规范化后的余项, 直接按定义算（不经过闭式）。u、v、w 是未知量: Pos 3 → {0,1,2} 的函数（按 3a+b 编号）"""
+    z, yb = (kp, k), (2, b)
+    g1 = (g5(1, z) - u[3 * Y1[0] + Y1[1]] * g5(0, z)) % 3
+    g2 = (g5(2, z) - u[3 * Y2[0] + Y2[1]] * g5(0, z) - v[3 * Y2[0] + Y2[1]] * g1) % 3
+    f = 1 if x == 0 else 0                     # f₅ (δ x) = [x = 0]
+    return (t5(x, yb, z) - f * (g5(0, z) * u[3 * yb[0] + yb[1]] + g1 * v[3 * yb[0] + yb[1]] + g2 * w[3 * yb[0] + yb[1]])) % 3
+
+
+def E_of(u, v, w):
+    """有效未知量 E(b, k): 强制项在 z = (2, k)、y = (2, b) 处的合计（Agda 的 E₅）"""
+    out = [[0] * 3 for _ in range(3)]
+    for b in range(3):
+        for k in range(3):
+            zb, yb = (2, k), (2, b)
+            g1 = (g5(1, zb) - u[3 * Y1[0] + Y1[1]] * g5(0, zb)) % 3
+            g2 = (g5(2, zb) - u[3 * Y2[0] + Y2[1]] * g5(0, zb) - v[3 * Y2[0] + Y2[1]] * g1) % 3
+            out[b][k] = (g5(0, zb) * u[3 * yb[0] + yb[1]] + g1 * v[3 * yb[0] + yb[1]] + g2 * w[3 * yb[0] + yb[1]]) % 3
+    return out
+
+
+def residual_closed(x, kp, k, b, E):
+    """余项的闭式（Agda 的 ★ S₅-eval）: [b = k]·([x = 0]·[k′ = 1] + [x = 1]·[k′ = 2]) − [k′ = 2]·[x = 0]·E(b, k)"""
+    base = (1 if b == k else 0) * ((1 if x == 0 else 0) * (1 if kp == 1 else 0) + (1 if x == 1 else 0) * (1 if kp == 2 else 0))
+    return (base - (1 if kp == 2 else 0) * (1 if x == 0 else 0) * E[b][k]) % 3
+
+
+def best_flatten(tt):
+    """三个循环位的最优展平秩。tt[b][x][z]: b 是切片 y = (2, b) 的指标, x 是系数基向量, z 按 (k′, k) 展开成 0..8"""
+    return max(zrank([[tt[b][x][z] for x in range(2) for z in range(9)] for b in range(3)]),
+               zrank([[tt[b][x][z] for b in range(3) for z in range(9)] for x in range(2)]),
+               zrank([[tt[b][x][z] for b in range(3) for x in range(2)] for z in range(9)]))
+
+
+def forced_enum(effective_only):
+    """镜像框架的 forced product: 三个秩 2 切片 y = (2, b), 把三个单积切片 y = (1, b′) 按系数加进去, 枚举取最小。
+    返回 (3 + 最小最优展平秩, 枚举的组数)。effective_only = True 时只枚举起作用的 3 个系数（b′ = b）。"""
+    r2p = [[[t5(x, (2, b), H.POS3[z]) for z in range(9)] for x in range(2)] for b in range(3)]
+    r1 = [[[t5(x, (1, bp), H.POS3[z]) for z in range(9)] for x in range(2)] for bp in range(3)]
+    combos = (itertools.product(range(3), repeat=9) if not effective_only
+              else ([[d[b] if bp == b else 0 for b in range(3) for bp in range(3)] for d in itertools.product(range(3), repeat=3)]))
+    mn, n = 99, 0
+    for co in combos:
+        n += 1
+        tt = [[list(r) for r in r2p[b]] for b in range(3)]
+        idx = 0
+        for b in range(3):
+            for bp in range(3):
+                d = co[idx]
+                idx += 1
+                if d:
+                    for x in range(2):
+                        for z in range(9):
+                            tt[b][x][z] = (tt[b][x][z] + d * r1[bp][x][z]) % 3
+        mn = min(mn, best_flatten(tt))
+    return 3 + mn, n
+
+
+def check_forced_v5(full=False):
+    """戊: 返回 (非零元的秩分布, 沿 y 的 9 个切片的秩, 有效未知量 3⁹ 种取值里 z-展平秩低于 6 的个数,
+    闭式与直接计算失配的个数（30 组随机未知量）, 负对照: 错误模型的失配个数, 框架式枚举的界, 枚举的组数,
+    不加强制切片时的最优展平秩, 初等机制在 V₅ 上直接给出的界, 初等机制的 E 表值)"""
+    dist = sorted(rank_of(tuple((a * V5[0][k] + b * V5[1][k]) % 3 for k in range(9)))
+                  for a in range(3) for b in range(3) if (a, b) != (0, 0))
+    sr = [zrank([[t5(x, (a, b), H.POS3[z]) for z in range(9)] for x in range(2)]) for (a, b) in H.POS3]
+    low = 0
+    for E in H.MATS3:
+        Emat = [[E[3 * b + k] for k in range(3)] for b in range(3)]        # 有效未知量 E(b, k) 取遍 3⁹ 种
+        rows = [[residual_closed(x, kp, k, b, Emat) for x in range(2) for b in range(3)] for kp in range(3) for k in range(3)]
+        if zrank(rows) < 6:
+            low += 1
+    bad = bad_wrong = 0
+    for u, v, w in zip(H.sample_mats(30, 20261129), H.sample_mats(30, 20261130), H.sample_mats(30, 20261201)):
+        E = E_of(u, v, w)
+        wrong = [[E[b][k] if b == k else 0 for k in range(3)] for b in range(3)]     # 我最初的错法: 以为 k ≠ b 处强制项为零
+        for x in range(2):
+            for kp in range(3):
+                for k in range(3):
+                    for b in range(3):
+                        d = residual_direct(u, v, w, x, kp, k, b)
+                        bad += d != residual_closed(x, kp, k, b, E)
+                        bad_wrong += d != residual_closed(x, kp, k, b, wrong)
+    fb, ncomb = forced_enum(effective_only=not full)
+    base = best_flatten([[[t5(x, (2, b), H.POS3[z]) for z in range(9)] for x in range(2)] for b in range(3)])
+    # 初等机制 E(U) = dim U + 3·minrank(U) − 1: 在 V₅ 本身上直接算, 以及对 V₅ 的所有子空间取最大（4 条直线 + V₅）
+    nz = [tuple((a * V5[0][k] + b * V5[1][k]) % 3 for k in range(9)) for a in range(3) for b in range(3) if (a, b) != (0, 0)]
+    lines = {}
+    for a in nz:
+        lines.setdefault(H.canonical(a), []).append(rank_of(a))
+    elem_direct = 2 + 3 * min(rank_of(a) for a in nz) - 1
+    elem_E = max([1 + 3 * min(r) - 1 for r in lines.values()] + [elem_direct])
+    return dist, sr, low, bad, bad_wrong, fb, ncomb, base, elem_direct, elem_E
+
+
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
     print("M39 甲 行无关见证的搜索: 全部 %d 个 A 上, 见证行不独立 %d 个, n ≠ rk(A) %d 个, "
@@ -246,6 +370,14 @@ def main():
     assert el == 27 and bad == 0 and ok_eq == 6 and rk == 6 and orth == 18
     assert nws == 3 ** 6 and notorth == 0 and dep_bad == 0 and n0 == 1 and n0 + 11 <= 23
     assert broke != 0 and two_eq != 3 ** 6
+    dist, sr, low, bad, bad_wrong, fb, ncomb, base, elem_direct, elem_E = check_forced_v5(full=os.environ.get('FORCED_FULL') == '1')
+    print("M41 戊 轨道 5 的 forced product: 非零元的秩分布 %s; 沿 y 的 9 个切片的秩 %s; 有效未知量 3⁹ 种取值里 z-展平秩低于 6 的个数 %d; "
+          "闭式与直接计算在 30 组随机未知量上失配 %d 处, 负对照（错误模型）失配 %d 处; 框架式枚举 %d 组的最小界 %d（证书 9）; "
+          "不加强制切片时的最优展平秩 %d; 初等机制在 V₅ 上直接给出 %d, E 表值 %d"
+          % (dist, sr, low, bad, bad_wrong, ncomb, fb, base, elem_direct, elem_E))
+    assert dist == [1, 1, 2, 2, 2, 2, 2, 2] and sr == [0, 0, 0, 1, 1, 1, 2, 2, 2]
+    assert low == 0 and bad == 0 and bad_wrong > 0 and fb == 9 and ncomb in (27, 3 ** 9)
+    assert elem_direct == 4 and elem_E == 6
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 
