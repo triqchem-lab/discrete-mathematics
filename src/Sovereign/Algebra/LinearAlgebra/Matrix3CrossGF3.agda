@@ -19,6 +19,7 @@
 -- 本件给出的（都是内核定理, 名字逐条可查）
 --   · xminor; o₀ / o₁（{0,1,2} 去掉 r 之后剩下的两个指标, 升序）;
 --   · ★ cross-det-r-c（九条; 标记块, 由 oracle --emit-cross 生成, 缺省运行逐字对账）;
+--   · xminor-minor（交叉子式就是二阶子式 minor₂ A r p c q）、xminor-rank₁（秩一矩阵的交叉子式全为零）;
 --   · ★★ cross-det-0 : det₃ A ≡ T₀ → xminor 块的行列式 ≡ T₀（对任意主元 r、c）。
 --
 -- 诚实边界
@@ -31,9 +32,9 @@
 module Sovereign.Algebra.LinearAlgebra.Matrix3CrossGF3 where
 
 open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong; cong₂)
 
-open import Sovereign.Base.Trit using (Trit; T₀; _⊕_; _⊗_; negate; ⊗-zeroʳ)
+open import Sovereign.Base.Trit using (Trit; T₀; _⊕_; _⊗_; negate; ⊗-zeroʳ; ⊗-comm)
 open import Sovereign.Algebra.LinearAlgebra.Matrix3DetGF3
 open import Sovereign.Algebra.RingTheory.TritStdlibRing using (module TritSolver)
 open TritSolver using (_:=_; _:+_; _:*_; :-_) renaming (con to conₜ)
@@ -171,7 +172,19 @@ cross-det-2-2 A =
 -- END cross-det
 
 --------------------------------------------------------------------------------
--- §3 ★★ 行列式为零 ⟹ 交叉子式块的行列式为零
+-- §3 交叉子式就是二阶子式; 秩一矩阵的交叉子式全为零
+--------------------------------------------------------------------------------
+
+-- 交叉子式 xminor A r c p q 就是二阶子式 minor₂ A r p c q（第二个乘积里两个因子交换了次序）
+xminor-minor : ∀ (A : Mat₃) (r c p q : Fin 3) → xminor A r c p q ≡ minor₂ A r p c q
+xminor-minor A r c p q = cong₂ _⊕_ (refl {x = A r c ⊗ A p q}) (cong negate (⊗-comm (A p c) (A r q)))
+
+-- 秩一矩阵的交叉子式全为零（由 Matrix3DetGF3 的 minor₂-rank₁）
+xminor-rank₁ : ∀ (u v : Fin 3 → Trit) (r c p q : Fin 3) → xminor (λ i j → (u i) ⊗ (v j)) r c p q ≡ T₀
+xminor-rank₁ u v r c p q = trans (xminor-minor (λ i j → (u i) ⊗ (v j)) r c p q) (minor₂-rank₁ u v r p c q)
+
+--------------------------------------------------------------------------------
+-- §4 ★★ 行列式为零 ⟹ 交叉子式块的行列式为零
 --------------------------------------------------------------------------------
 
 -- v ≡ T₀ ⟹ (p ⊗ v) ≡ T₀

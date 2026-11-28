@@ -1553,7 +1553,19 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 
 **诚实边界**：没有定义「秩」，没有给出任何矩阵的分解，不改进任何下界。5b 余下：2×2 奇异矩阵的秩一分解、消元块 `B′ = a⁻¹·xminor` 的装配、搜索与 `RankF`。
 
-**下一步（F-T5 余下的部分；机制与核对动作见立项书「F-T5 的三小步」）**：5b 余下的三件（上面一行）；5c 对片数归纳做聚合 `Σₜ rk (a t) ≤ N`
+**追加（同日）：M31 `Matrix3Factor2GF3.agda`（152 行；exit=0，0 postulate / 0 REWRITE 规则 / 0 洞）**——两个闭式分解（F-T5b ②）：
+
+- 带逆元的小引理：`⊗-inv-cancel`（a·(x·a⁻¹) = x）、`⊗-invʳ`（a·a⁻¹ = 1）；`⊖-zero→≡`（X − Y = 0 ⟹ X = Y）、`neg-zero→zero`。
+- ★ **`factor₂`**：2×2 奇异矩阵 [[x, y], [z, w]] 是秩一的——x ≠ 0 时取 (x, z) ⊗ (1, y·x⁻¹)；x = 0 时 y·z = 0，第一列全零取 (y, w) ⊗ (0, 1)，第一行全零取 (0, 1) ⊗ (z, w)。
+- ★ **`factor₁`**：A(r,c) ≠ 0 且以 (r,c) 为主元的交叉子式全零 ⟹ `SumOf 1 A`（A = col_c(A) ⊗ (a⁻¹·row_r(A))）。
+- 同日给 `Matrix3CrossGF3.agda` 补两条读法：`xminor-minor`（交叉子式就是二阶子式 `minor₂ A r p c q`）、`xminor-rank₁`（秩一矩阵的交叉子式全为零；由 M29 的 `minor₂-rank₁`）。
+- 检查件 `~/work/checks/CheckMatrix3Factor2.agda`（17 条）exit=0：`factor₂` 三种情形各一个具体矩阵、读出的 (u₀, u₁, v₀, v₁) 由内核计算；`factor₁` 在 u ⊗ v 上的左右向量恰是 u、v；补零片后 `det-sumOf≤2` 用得上；负对照：单位阵不满足 `factor₁` 的前提。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 18 项）。
+
+**诚实边界**：没有定义「秩」，不改进任何下界。5b 余下：`factor₂₃`（主元非零 + det A = 0 ⟹ `SumOf 2 A`：消元块 B′ = a⁻¹·xminor，用 `cross-det-0`）、搜索（`find₁` / `find₂`）与秩记录 `RankF`。
+
+新坑（这一块）：`TritSolver.solve n` 的 n 必须等于 λ 的绑定符个数（少写一个时报的类型看不出是这个原因）；`x ≟ T₀` 的 `yes refl` 分支里 x 已被替换，别的假设的类型随之归约；构造子的名字没导入时（`T₂`）它会被当成模式变量，警告名是 `PatternShadowsConstructor`——名字叫「遮蔽」，其实是没导入；`_,_` 是右结合，`(a , b , c , d)` 就是 `(a , (b , (c , d)))`，写成 `((a , b) , (c , d))` 类型对不上。
+
+**下一步（F-T5 余下的部分；机制与核对动作见立项书「F-T5 的三小步」）**：5b 余下的两件（上面一行）；5c 对片数归纳做聚合 `Σₜ rk (a t) ≤ N`
 （拼接引理已入库，还差 `RankF` 与「只改一点的和」的 ℕ 引理）。
 
 **它不改进什么**：没有新的下界，没有新的张量秩定理；只是把「秩」的下界一侧与拼接引理先放进内核，为 5b / 5c 铺路。

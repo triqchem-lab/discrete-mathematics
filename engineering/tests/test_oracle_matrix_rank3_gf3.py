@@ -11,6 +11,8 @@
              ★ sumOf-++（拼接）、★ det-sumOf≤2 / minor-sumOf≤1（M29 的推论换成 SumOf 的形状）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3CrossGF3.agda (M30 第二块, F-T5b 的第一小步)
              ★ cross-det-r-c（九个位置的带符号行列式恒等式, 标记块）、★★ cross-det-0
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor2GF3.agda (M31, F-T5b ②)
+             ★ factor₂（2×2 奇异矩阵 ⟹ 秩一）、★ factor₁（主元非零 + 交叉子式全零 ⟹ SumOf 1 A）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -38,6 +40,7 @@ LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_DET = os.path.join(LIN, "Matrix3DetGF3.agda")
 AGDA_SUM = os.path.join(LIN, "Matrix3SumOfGF3.agda")
 AGDA_CROSS = os.path.join(LIN, "Matrix3CrossGF3.agda")
+AGDA_F2 = os.path.join(LIN, "Matrix3Factor2GF3.agda")
 
 
 def load_oracle():
@@ -286,6 +289,22 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
         self.assertRegex(code, r"cross-det-0 : ∀ \(A : Mat₃\) \(r c : Fin 3\) → det₃ A ≡ T₀ →")
         self.assertRegex(code, r"(?m)^xminor : Mat₃ → Fin 3 → Fin 3 → Fin 3 → Fin 3 → Trit")
+
+    def test_agda_factor2_file_and_signatures(self):
+        """M31（5b ②）: factor₂（2×2 奇异 ⟹ 秩一）、factor₁（主元非零 + 交叉子式全零 ⟹ 一片）; 交叉子式的两条读法"""
+        text = read(AGDA_F2)
+        for name in ("⊗-inv-cancel", "⊗-invʳ", "⊖-zero→≡", "neg-zero→zero", "factor₂-w", "factor₂", "factor₁"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertRegex(code, r"factor₁ : ∀ \(A : Mat₃\) \(r c : Fin 3\) → A r c ≢ T₀ → \(∀ p q → xminor A r c p q ≡ T₀\) → SumOf 1 A")
+        self.assertRegex(code, r"factor₂ : ∀ \(x y z w : Trit\) → \(\(x ⊗ w\) ⊕ negate \(y ⊗ z\)\) ≡ T₀ →")
+        cross = read(AGDA_CROSS)
+        for name in ("xminor-minor", "xminor-rank₁"):
+            self.assertTrue(sig_in(cross, name), name)
+        self.assertNotIn("{-# REWRITE", cross)
 
 
 if __name__ == "__main__":
