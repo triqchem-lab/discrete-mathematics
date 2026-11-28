@@ -7,6 +7,8 @@
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3DetGF3.agda (M29, 立项书 F-T5 第一步)
              ★ det₃-sum₂（两个秩一矩阵之和的行列式为零, 12 个变量, 整条交给 TritSolver）
              ★ det₃≠0→¬sum₂ / minor₂≠0→¬rank₁（「拼不出」的形式）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SumOfGF3.agda (M30 第一块, F-T5c 的机制核对)
+             ★ sumOf-++（拼接）、★ det-sumOf≤2 / minor-sumOf≤1（M29 的推论换成 SumOf 的形状）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -32,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 ORACLE = os.path.join(ROOT, "engineering", "oracle_matrix_rank3_gf3.py")
 LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_DET = os.path.join(LIN, "Matrix3DetGF3.agda")
+AGDA_SUM = os.path.join(LIN, "Matrix3SumOfGF3.agda")
 
 
 def load_oracle():
@@ -240,6 +243,22 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertRegex(code, r"minor₂≠0→¬rank₁ : ∀ \(u v : Fin 3 → Trit\) \(A : Mat₃\) \(i k j l : Fin 3\) → minor₂ A i k j l ≢ T₀ →\s*\n"
                                r"\s*¬ \(∀ p q → A p q ≡ u p ⊗ v q\)")
         self.assertEqual(sorted(int(k) for k in re.findall(r"TritSolver\.solve (\d+)", code)), [4, 6, 12])
+
+    def test_agda_sumof_file_and_signatures(self):
+        """M30（第一块）: SumOf 记录与拼接引理（F-T5c 的机制核对）"""
+        text = read(AGDA_SUM)
+        for name in ("SumOf", "sumOf-0", "sumOf-suc", "sumOf-cong", "sumOf-pad", "tailM", "sumOf-tail",
+                     "sumOf-head-tail", "sumOf-++", "det-sumOf2", "det-sumOf≤2", "≤1-cases", "minor-sumOf≤1"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        # 主定理的形状
+        self.assertRegex(code, r"sumOf-\+\+ : ∀ \{k\} \{m\} \{A B : Mat₃\} → SumOf k A → SumOf m B → "
+                               r"SumOf \(k \+ m\) \(λ i j → \(A i j\) ⊕ \(B i j\)\)")
+        self.assertRegex(code, r"det-sumOf≤2 : ∀ \{k\} \{A : Mat₃\} → k ≤ 2 → SumOf k A → det₃ A ≡ T₀")
+        self.assertRegex(code, r"minor-sumOf≤1 : ∀ \{k\} \{A : Mat₃\} → k ≤ 1 → SumOf k A → ∀ i k' j l → minor₂ A i k' j l ≡ T₀")
 
 
 if __name__ == "__main__":
