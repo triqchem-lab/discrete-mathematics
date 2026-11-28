@@ -8,6 +8,8 @@
              ★ SL-eval / ★ SL-not-2 / prj-kernel / prj-inj / prj-lin / prj-ne
              ★ rank-slice / ★ hyp-decomp / ★ Φₕ-inj / ★★ hyp-le10 / ★★ line-capacity
              prop→inSpan / inSpan→prop（与 M25 的词汇对接）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLower11GF3.agda (M37, 立项书 F-T6b)
+             ★★ rank-lower-11₃ : ∀ r → RankLE₃ 3 r → 11 ≤ r（全空间下界; 库内此前是展平的 9）、★ Ψ-inj、★★ full-le11
   · 检查件 : ~/work/checks/CheckMatrix3Hyperplane.agda（不在仓库里; 内核在库内真实的 Laderman 分解上
              算出成比例的项数 N = 1, 离线矩阵上 N = 0, 并验证 9 项分解 ⟹ ⊥）
 
@@ -18,6 +20,9 @@
   4. 两轨的数字一致: 切片秩 = 3·rank(A) 全枚举; Laderman 的 23 个首因子两两不成比例
      （23 条直线, 每条 1 项）, 9 个标准基矩阵都是它的首因子, 离线矩阵 E(0,1)+E(1,0) 上 N = 0;
      检查件里的具体读数（切片、投影）在这里用 Python 复算一遍。
+  5. M37（全空间下界 11）: 没有新的数值内容（它的最小秩事实就是上面的切片秩 ≥ 3）, 只守文件在盘上、
+     主签名在、零 postulate / REWRITE / 洞。负对照「展平下界排除不了 9 项、新界排除得了」在检查件
+     ~/work/checks/CheckTensorRankLower11.agda 里（chk-flatten-accepts-9 / chk-no-9）。
 """
 
 import importlib.util
@@ -33,6 +38,7 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 ORACLE = os.path.join(ROOT, "engineering", "oracle_matrix_hyperplane_gf3.py")
 LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA = os.path.join(LIN, "Matrix3HyperplaneGF3.agda")
+AGDA_L11 = os.path.join(LIN, "TensorRankLower11GF3.agda")
 
 
 def load_oracle():
@@ -163,6 +169,21 @@ class Matrix3HyperplaneOracle(unittest.TestCase):
         # 头部自述的三件事
         self.assertIn("0 postulate / 0 REWRITE 规则 / 0 洞", text)
         self.assertIn("原先立项书写的「N ≤ r − 3·rank(a₀)」是错的", text)
+
+    def test_agda_lower11_file_and_signatures(self):
+        self.assertTrue(os.path.exists(AGDA_L11), AGDA_L11)
+        text = read(AGDA_L11)
+        code = strip_comments(text)
+        for name in ("FT", "full-zero", "full-one", "Ψ", "Ψ-inj", "full-ge9", "full-le11", "rank-lower-11", "rank-lower-11₃",
+                     "check-lower-laderman-11", "bläser₃→11"):
+            self.assertTrue(sig_in(text, name), "签名缺失: " + name)
+        self.assertNotIn("postulate", code)
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertIsNone(re.search(r"(^|[\s(=])\?($|[\s)])", code, re.M), "发现洞")
+        self.assertIn("0 postulate / 0 REWRITE 规则 / 0 洞", text)
+        # 复用的都是 M36 的件; 不重新定义 T₀≢T₁（库内已有）
+        self.assertIn("using (SL; SL-not-2; SL-diff; rank-slice; SL-sumX; at₃; basis-mat; ⊕T₂; neg≡T₂⊗)", text)
+        self.assertNotIn("T₀≢T₁ :", text)
 
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 

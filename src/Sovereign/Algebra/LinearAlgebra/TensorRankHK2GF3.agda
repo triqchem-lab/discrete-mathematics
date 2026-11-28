@@ -38,7 +38,7 @@
 --     ——这是标准事实, 但库内没有对应定理, 本件也不需要它: 见证表逐个泛函给证据, 不经过轨道论证。
 --     oracle 只核了计数（`hk2_classify_all` 打印 32 / 48）, 没核「同轨道的泛函核同构」。
 --   · ③ 里「余项的 y-切片张成 4 维」用的是 M23 的计数下界, 不是矩阵秩（库内没有秩的不变性理论）。
---   · 本件只处理 GF(3) 与 2×2; n = 3 的下界仍是 r ≥ 9（展平）。
+--   · 本件只处理 GF(3) 与 2×2; n = 3 的下界仍是 r ≥ 9（展平）（2026-11-28 追记: 已由 M37 `TensorRankLower11GF3` 提到 ≥ 11）。
 --
 -- 复用（先查后写）: Mat2·mulMat2(Matrix2) / mm·RankLE₃·rank-strassen·sc(TensorRankGF3) /
 --   TritSolver(TritStdlibRing: Trit 上的标准库交换环 + ring solver) /
