@@ -19,6 +19,8 @@
              ★★ rankF : ∀ A → RankF A（rk / upper / lower; 秩 = 能拼成的最少片数）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SigmaRankGF3.agda (M34, F-T5c)
              ★★ Σ-rank（首因子由 N 个片拼成 ⟹ Σ 秩 ≤ N）、★★ laderman-Σrk（= 31）、★ laderman-30→⊥
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3PiecesOfGF3.agda (M35, F-T5c 余下一步)
+             ★ pieces-cons / piecesOf（每项的 SumOf 拼回 Pieces）、★★★ Σ-rank-budget（真实分解 Σ 秩 ≥ 27）、★ laderman-Σrk-between
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -50,6 +52,7 @@ AGDA_F2 = os.path.join(LIN, "Matrix3Factor2GF3.agda")
 AGDA_F23 = os.path.join(LIN, "Matrix3Factor23GF3.agda")
 AGDA_RANK = os.path.join(LIN, "Matrix3RankGF3.agda")
 AGDA_SIG = os.path.join(LIN, "Matrix3SigmaRankGF3.agda")
+AGDA_POF = os.path.join(LIN, "Matrix3PiecesOfGF3.agda")
 
 
 def load_oracle():
@@ -365,6 +368,23 @@ class Matrix3DetOracle(unittest.TestCase):
         # 两轨的数字一致: M28 的 31 片 = 内核里的 Σ 秩
         _, per, _ = self.mod.C.laderman_pieces()
         self.assertEqual(sum(per), 31)
+
+    def test_agda_piecesof_file_and_signatures(self):
+        """M35（5c 余下一步）: pieces-cons / piecesOf / ★★★ Σ-rank-budget（真实分解 Σ 秩 ≥ n³）"""
+        text = read(AGDA_POF)
+        for name in ("fsuc-inj′", "oneIf-fsuc", "Pieces-cong", "consA", "pieces-cons", "piecesOf",
+                     "Σ-rank-budget", "Σ-between", "laderman-Σrk-between"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertNotRegex(code, r"(?m)\bwith\b")                      # 情形分解不用 with
+        self.assertRegex(code, r"piecesOf : ∀ \{r\} \(k : Fin r → ℕ\) \(a : Fin r → Pos 3 → Trit\) → \(∀ t → SumOf \(k t\) \(matP a t\)\) → Pieces 3 \(Σℕ k\) r a")
+        self.assertRegex(code, r"Σ-rank-budget : ∀ \{r\} \(ρ : RankLE \(Pos 3\) \(Pos 3\) \(Out 3\) \(mm 3\) r\) →\s*\n\s*27 ≤ Σℕ \(λ t → rk \(rankF \(matP \(ra ρ\) t\)\)\)")
+        # 用到的都是已入库的件
+        for used in ("rank-budget", "sumFin-↑", "oneIf-yes", "oneIf-no", "sumFin-zero'", "splitAt-↑ˡ", "splitAt-↑ʳ"):
+            self.assertIn(used, code)
 
 
 if __name__ == "__main__":
