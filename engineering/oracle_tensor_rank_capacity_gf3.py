@@ -325,7 +325,8 @@ def emit_laderman_pieces():
 def laderman_pieces_block(path):
     if not os.path.exists(path):
         return None
-    s = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        s = fh.read()
     i, j = s.find(LP_BEGIN), s.find(LP_END)
     if i < 0 or j < 0 or j < i:
         return None
@@ -335,9 +336,11 @@ def laderman_pieces_block(path):
 def write_laderman_pieces(path, text):
     old = laderman_pieces_block(path)
     assert old is not None, "%s 缺少标记 %s / %s" % (path, LP_BEGIN, LP_END)
-    s = open(path, encoding="utf-8").read()
+    with open(path, encoding="utf-8") as fh:
+        s = fh.read()
     s2 = s.replace(old, text, 1)
-    open(path, "w", encoding="utf-8").write(s2)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(s2)
     print("Laderman 片块表已重新生成 → %s（%d 字节 → %d 字节）" % (path, len(s.encode('utf-8')), len(s2.encode('utf-8'))))
 
 

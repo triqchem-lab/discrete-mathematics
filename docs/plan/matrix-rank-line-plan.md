@@ -131,8 +131,8 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
 | F-T1 | **M25 容量引理**：`rank-drops`（限制后恒零的项全部丢掉）、`capacity`（沿 ι 限制后丢项）、`capacity-bound`（N + L ≤ r）、`capacity-span`（W = span g） | M22 `rank-pull`、M23 `rank-drop` / `rank-cong` | ✅ `TensorRankCapacityGF3.agda`（221 行）。哨兵：Laderman 在 (0,0) 的切片由 23 项降到 5 项（个数由内核数出）。**不改进任何下界** |
 | F-T2 | **M26 剖面算术**：`profile-Δ`、`profile-param`、★★ `profiles-19`（r = 19、Σ 秩 = 27 恰五种）、`profiles-23` | — | ✅ `TensorRankProfileGF3.agda`（173 行）。纯算术，不含张量秩 |
 | F-T3 | **M27 秩预算**：★★ `rank-budget : Pieces n N r (ra ρ) → n³ ≤ N` | M22、M23 `sumFin-scale`、`GF3Count` | ✅ `TensorRankBudgetGF3.agda`（372 行）。哨兵：Strassen 的 7 个首因子拆成 8 片 ⟹ 8 ≤ 8；负对照：3 片 / 7 片拼不出。结论是对「片块数」说的，不是对「矩阵秩」 |
-| F-T4 | **Laderman 片块表**：由 oracle 发射 31 个秩一片块，内核里 `pieces-laderman : Pieces 3 31 23 (ra ρL)`，于是 `rank-budget` 给出 27 ≤ 31 | F-T3 | ✅ **M28** `TensorRankLadermanPiecesGF3.agda`（384 行, PROVEN §二十四追加; 本地提交未推送）。★ `budget-laderman : 3 * 3 * 3 ≤ 31`。负对照: 26 片拼不出。只声称「存在 31 片的拼法」, 不声称 Σ 秩 = 31（那要 F-T5） |
-| F-T5 | **3×3（或 n×n）矩阵秩理论**：完整的 echelon、`rank` 的定义与不变性、「rank ρ ⟺ 能写成 ρ 个秩一片块」、次可加性、左乘像的维数 | — | 未做。大（M23 级）。它是 F-T6 / F-T7 的前置，也是把 F-T3 升级成「Σ_t rank(a_t) ≥ n³」的前提 |
+| F-T4 | **Laderman 片块表**：由 oracle 发射 31 个秩一片块，内核里 `pieces-laderman : Pieces 3 31 23 (ra ρL)`，于是 `rank-budget` 给出 27 ≤ 31 | F-T3 | ✅ **M28** `TensorRankLadermanPiecesGF3.agda`（384 行, PROVEN §二十四追加; 本地提交 2259f808 未推送）。★ `budget-laderman : 3 * 3 * 3 ≤ 31`。负对照: 26 片拼不出。只声称「存在 31 片的拼法」, 不声称 Σ 秩 = 31（那要 F-T5） |
+| F-T5 | **3×3 矩阵秩理论**，拆成三小步：**5a** 下界一侧（秩一片 / 两片拼不出什么）；**5b** 秩函数 `rk₃` + 上界一侧（每个矩阵都能用 `rk₃` 片拼成，闭式分解）；**5c** 聚合（`Pieces 3 N r a ⟹ Σₜ rk₃ (a t) ≤ N`，于是对真实分解 Σ 秩 ≥ n³）。原计划的「完整 echelon、不变性、次可加性、左乘像的维数」降为按需：这三步都不需要 | — | **5a ✅ M29** `Matrix3DetGF3.agda`（190 行, PROVEN §二十五; 本地提交未推送）：★★ `det₃-sum₂`（两个秩一矩阵之和的行列式为零, 12 个变量, 一次 TritSolver）、★ `det₃≠0→¬sum₂`、`minor₂≠0→¬rank₁`。不改进下界。**5b / 5c 未做**，中等。核对动作（5b）: 闭式分解的三个公式先在 oracle 里对全部 19683 个矩阵验证, 再在内核里对 Laderman 23 个首因子算 `rk₃ (raL t)` 应得 17 / 4 / 2;（5c）: 在 M28 上应得 Σ 秩 = 31 ≤ 31。F-T6 只用到「a₀ 的秩」与切片下界, 不以 5b / 5c 为前置 [未验证·路线推测; 核对: 先读 TensorRankHK2GF3 里 2×2 的对应论证] |
 | F-T6 | **直线容量**：对 ⟨3,3,3⟩ 的分解与首因子 a₀，落在 span{a₀} 里的项数 ≤ r − 3·rank(a₀) | F-T1、F-T5 | 未做。大。两半：用 `capacity-span`（W = span{a₀}，V = a₀ 的核）；证切片张量 tr(a₀ b c) 的下界 3·rank(a₀)（M23 `SpanGen.bound` 一类）。**不改进数字**，只是第一条带具体下界的容量约束进内核 |
 | F-T7 | **平面容量**（dim W = 2）：14 个平面型各给下界 15 | F-T5、F-T6 | 未做。很大（M24 级 × 14）。建议等容量–剖面探针给出方向后再定 |
 | F-T8 | **证书内核化**（= 旧 A-T5 / C-T5）：736 个轨道的证书界在 Agda 里检查 | — | 不变：大且不确定（1880 万个叶子在内核里逐个检查的代价没估过）。F-T6 / F-T7 是它的低维手工版 |
@@ -153,7 +153,7 @@ M20 只镜像了支撑计数词汇，没有「落在子空间里的项数」这�
 
 ### 推荐顺序
 
-F-T4 ✅ → F-T5（矩阵秩理论：基础设施）→ F-T6（直线容量：第一条带具体下界的容量约束）→ 之后视容量–剖面探针的结论再定 F-T7 / F-T10。
+F-T4 ✅ → F-T5a ✅（M29：下界一侧）→ F-T5b（秩函数 + 上界一侧）→ F-T5c（聚合：Σ 秩 ≥ n³ 对真实分解）→ F-T6（直线容量：第一条带具体下界的容量约束）→ 之后视容量–剖面探针的结论再定 F-T7 / F-T10。
 每一步都不改进库内的下界数字（n = 3 仍是展平 9 + 工程证书 17；域泛型已知 19 在内核里只有陈述层 `bläser₃-boundary`）。
 
 ## 资源与纪律
