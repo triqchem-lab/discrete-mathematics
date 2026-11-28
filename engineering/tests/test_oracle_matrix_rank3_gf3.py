@@ -9,6 +9,8 @@
              ★ det₃≠0→¬sum₂ / minor₂≠0→¬rank₁（「拼不出」的形式）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SumOfGF3.agda (M30 第一块, F-T5c 的机制核对)
              ★ sumOf-++（拼接）、★ det-sumOf≤2 / minor-sumOf≤1（M29 的推论换成 SumOf 的形状）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3CrossGF3.agda (M30 第二块, F-T5b 的第一小步)
+             ★ cross-det-r-c（九个位置的带符号行列式恒等式, 标记块）、★★ cross-det-0
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -35,6 +37,7 @@ ORACLE = os.path.join(ROOT, "engineering", "oracle_matrix_rank3_gf3.py")
 LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_DET = os.path.join(LIN, "Matrix3DetGF3.agda")
 AGDA_SUM = os.path.join(LIN, "Matrix3SumOfGF3.agda")
+AGDA_CROSS = os.path.join(LIN, "Matrix3CrossGF3.agda")
 
 
 def load_oracle():
@@ -91,6 +94,7 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertRegex(out, r"秩 2 的 8112 个矩阵都有非零子式（8112 个）; RREF 秩 3 的 11232 个矩阵行列式都非零")
         self.assertRegex(out, r"1 / 2 / 3 各 17 / 4 / 2 项, Σ = 31; 与 M28 逐项片块数逐项相同")
         self.assertRegex(out, r"求解器块对账\(Matrix3DetGF3\.agda\): \d+ 行逐字一致")
+        self.assertRegex(out, r"5b 行列式恒等式块对账\(Matrix3CrossGF3\.agda\): \d+ 行逐字一致")
         # 5b 预核对（Agda 侧未做）: 闭式秩分解、带符号的行列式恒等式
         self.assertRegex(out, r"5b 预核对 闭式秩分解: 全部 19683 个矩阵, 片数 ≠ RREF 秩 0 个, 重建失配 0 个, "
                                r"交叉子式判据失配 0 个; 秩 2 的 8112 个矩阵里消元块 B' 行列式非零的 0 个")
@@ -259,6 +263,29 @@ class Matrix3DetOracle(unittest.TestCase):
                                r"SumOf \(k \+ m\) \(λ i j → \(A i j\) ⊕ \(B i j\)\)")
         self.assertRegex(code, r"det-sumOf≤2 : ∀ \{k\} \{A : Mat₃\} → k ≤ 2 → SumOf k A → det₃ A ≡ T₀")
         self.assertRegex(code, r"minor-sumOf≤1 : ∀ \{k\} \{A : Mat₃\} → k ≤ 1 → SumOf k A → ∀ i k' j l → minor₂ A i k' j l ≡ T₀")
+
+    def test_cross_block_and_signatures(self):
+        """M30（第二块）: 九个位置的行列式恒等式（带符号）与 cross-det-0; 生成的块与 Agda 件逐字一致"""
+        m = self.mod
+        text = read(AGDA_CROSS)
+        same, msg = m.verify_cross_block(AGDA_CROSS)
+        self.assertTrue(same, msg)
+        blk = m.cross_block()
+        # 九条定理, 每条一次 TritSolver.solve 9
+        self.assertEqual(re.findall(r"(?m)^(cross-det-\d-\d) :", blk),
+                         ["cross-det-%d-%d" % (r, c) for r in range(3) for c in range(3)])
+        self.assertEqual(blk.count("TritSolver.solve 9"), 9)
+        # 奇合位置（四个）的右边带负号, 偶合位置（五个）不带
+        self.assertEqual(blk.count("negate (A "), 4)
+        self.assertEqual(blk.count("≡ (A "), 5)
+        for name in ("xminor", "o₀", "cross-det-0", "⊗-zero-of", "neg-⊗-zero-of"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertRegex(code, r"cross-det-0 : ∀ \(A : Mat₃\) \(r c : Fin 3\) → det₃ A ≡ T₀ →")
+        self.assertRegex(code, r"(?m)^xminor : Mat₃ → Fin 3 → Fin 3 → Fin 3 → Fin 3 → Trit")
 
 
 if __name__ == "__main__":

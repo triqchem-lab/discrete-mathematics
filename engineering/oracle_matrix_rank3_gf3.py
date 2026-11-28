@@ -27,8 +27,10 @@
       对 19683 × 9 个 (矩阵, 位置) 成立; 去掉符号 (−1)^{r+c} 就不成立。
 
 诚实边界: 甲–丁 是全枚举的数值事实, 不是证明; 定理以 Agda 件为准。
-用法: python3 engineering/oracle_matrix_rank3_gf3.py                       # 四条判据 + 与 Agda 件里的求解器块逐字对账
-      python3 engineering/oracle_matrix_rank3_gf3.py --emit-solver [路径|-]  # 重新生成 Agda 件里的 det-solver 标记块
+用法: python3 engineering/oracle_matrix_rank3_gf3.py                       # 判据 + 与 Agda 件里的两个标记块逐字对账
+      python3 engineering/oracle_matrix_rank3_gf3.py --emit-solver [路径|-]  # 重新生成 Matrix3DetGF3.agda 的 det-solver 标记块
+      python3 engineering/oracle_matrix_rank3_gf3.py --emit-cross [路径|-]   # 重新生成 Matrix3CrossGF3.agda 的 cross-det 标记块
+      （--emit-cross 发射的九条恒等式已进内核: Matrix3CrossGF3.agda 的 ★ cross-det-r-c 与 ★★ cross-det-0）
 """
 import itertools
 import os
@@ -337,23 +339,15 @@ def solver_block_in(path):
     return s[i:j + len(SOLV_END) + 1]
 
 
-def write_solver_block(path, text):
-    old = solver_block_in(path)
-    assert old is not None, "%s 缺少标记 %s / %s" % (path, SOLV_BEGIN, SOLV_END)
-    with open(path, encoding="utf-8") as fh:
-        s = fh.read()
-    s2 = s.replace(old, text, 1)
-    assert len(s2) >= len(s)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(s2)
-    print("det-solver 块已重新生成 → %s（%d 字节 → %d 字节）" % (path, len(s.encode("utf-8")), len(s2.encode("utf-8"))))
-
-
 def verify_solver_block(path):
     old = solver_block_in(path)
     if old is None:
         return False, "缺标记块"
     new = solver_block()
+    return _verify(old, new)
+
+
+def _verify(old, new):
     ol, nl = old.rstrip("\n").split("\n"), new.rstrip("\n").split("\n")
     if ol == nl:
         return True, "%d 行逐字一致" % len(ol)
@@ -364,6 +358,91 @@ def verify_solver_block(path):
         k + 1, ol[k] if k < len(ol) else None, nl[k] if k < len(nl) else None)
 
 
+# ---- 5b: 九个位置的行列式恒等式（TritSolver.solve 9）----
+AGDA_CROSS = os.path.join(os.path.dirname(AGDA_DET), "Matrix3CrossGF3.agda")
+CROSS_BEGIN = "-- BEGIN cross-det —— 由 engineering/oracle_matrix_rank3_gf3.py --emit-cross 生成, 勿手改"
+CROSS_END = "-- END cross-det"
+
+
+def _idx(k):
+    """Fin 3 的指标文字"""
+    return ["fzero", "(fsuc fzero)", "(fsuc (fsuc fzero))"][k]
+
+
+def _det9_expr(x):
+    """det₉ 的求解器语法; 括号分组与 Agda 件 det₉ 的定义逐层相同"""
+    t = lambda a, b, c: "((%s :* %s) :* %s)" % (x(*a), x(*b), x(*c))
+    return "(((%s :+ %s :+ %s) :+\n     :- (%s :+ %s :+ %s)))" % (
+        t((0, 0), (1, 1), (2, 2)), t((0, 1), (1, 2), (2, 0)), t((0, 2), (1, 0), (2, 1)),
+        t((0, 2), (1, 1), (2, 0)), t((0, 1), (1, 0), (2, 2)), t((0, 0), (1, 2), (2, 1)))
+
+
+def cross_block():
+    """Agda 件 Matrix3CrossGF3.agda 里标记块的内容: 九个位置 (r, c) 的
+    μ(S₀T₀)·μ(S₁T₁) − μ(S₀T₁)·μ(S₁T₀) = (−1)^{r+c}·a·det A（μ 是 xminor A r c, a = A r c）"""
+    x = lambda r, c: "x" + _sub(3 * r + c + 1)
+    DET = _det9_expr(x)
+    out = [CROSS_BEGIN]
+    for r in range(3):
+        for c in range(3):
+            S, T = other(r), other(c)
+            mu = lambda p, q: "((%s :* %s) :+ :- (%s :* %s))" % (x(r, c), x(p, q), x(p, c), x(r, q))
+            lhs = "(%s :* %s) :+ :- (%s :* %s)" % (mu(S[0], T[0]), mu(S[1], T[1]), mu(S[0], T[1]), mu(S[1], T[0]))
+            even = (r + c) % 2 == 0
+            rhs = "(%s :* (%s))" % (x(r, c), DET) if even else ":- (%s :* (%s))" % (x(r, c), DET)
+            xa = lambda p, q: "xminor A %s %s %s %s" % (_idx(r), _idx(c), _idx(p), _idx(q))
+            out += [
+                "-- 位置 (r, c) = (%d, %d)%s" % (r, c, "" if even else "  奇合: 右边带负号"),
+                "cross-det-%d-%d : ∀ (A : Mat₃) →" % (r, c),
+                "  ((%s ⊗ %s) ⊕ negate (%s ⊗ %s)) ≡ %s" % (
+                    xa(S[0], T[0]), xa(S[1], T[1]), xa(S[0], T[1]), xa(S[1], T[0]),
+                    "(A %s %s ⊗ det₃ A)" % (_idx(r), _idx(c)) if even
+                    else "negate (A %s %s ⊗ det₃ A)" % (_idx(r), _idx(c))),
+                "cross-det-%d-%d A =" % (r, c),
+                "  TritSolver.solve 9",
+                "    (λ x₁ x₂ x₃ x₄ x₅ x₆ x₇ x₈ x₉ →",
+                "     %s :=" % lhs,
+                "     %s)" % rhs,
+                "    refl",
+                "    " + " ".join("(A %s %s)" % (_idx(i), _idx(j)) for i in range(3) for j in range(3)),
+                ""]
+    out += [CROSS_END, ""]
+    return "\n".join(out)
+
+
+def _block_in(path, begin, end):
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as fh:
+        s = fh.read()
+    i, j = s.find(begin), s.find(end)
+    if i < 0 or j < 0 or j < i:
+        return None
+    return s[i:j + len(end) + 1]
+
+
+def cross_block_in(path):
+    return _block_in(path, CROSS_BEGIN, CROSS_END)
+
+
+def verify_cross_block(path):
+    old = cross_block_in(path)
+    if old is None:
+        return False, "缺标记块"
+    return _verify(old, cross_block())
+
+
+def _rewrite_block(path, old, text, what):
+    assert old is not None, "%s 缺少标记" % path
+    with open(path, encoding="utf-8") as fh:
+        s = fh.read()
+    s2 = s.replace(old, text, 1)
+    assert len(s2) >= len(s)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(s2)
+    print("%s 已重新生成 → %s（%d 字节 → %d 字节）" % (what, path, len(s.encode("utf-8")), len(s2.encode("utf-8"))))
+
+
 def main():
     if "--emit-solver" in sys.argv:
         i = sys.argv.index("--emit-solver")
@@ -372,7 +451,16 @@ def main():
         if tgt == "-":
             sys.stdout.write(text)
         else:
-            write_solver_block(tgt, text)
+            _rewrite_block(tgt, solver_block_in(tgt), text, "det-solver 块")
+        return 0
+    if "--emit-cross" in sys.argv:
+        i = sys.argv.index("--emit-cross")
+        tgt = sys.argv[i + 1] if len(sys.argv) > i + 1 else AGDA_CROSS
+        text = cross_block()
+        if tgt == "-":
+            sys.stdout.write(text)
+        else:
+            _rewrite_block(tgt, cross_block_in(tgt), text, "cross-det 块")
         return 0
     # ---- 甲 ----
     bad, dist, expect, singular = check_rank_levels()
@@ -419,6 +507,10 @@ def main():
     if os.path.exists(AGDA_DET):
         same, msg = verify_solver_block(AGDA_DET)
         print("M29 求解器块对账(%s): %s" % (os.path.basename(AGDA_DET), msg))
+        assert same
+    if os.path.exists(AGDA_CROSS):
+        same, msg = verify_cross_block(AGDA_CROSS)
+        print("5b 行列式恒等式块对账(%s): %s" % (os.path.basename(AGDA_CROSS), msg))
         assert same
     print("Matrix3 det/minor oracle: ALL_PASS")
     return 0
