@@ -17,6 +17,8 @@
              ★ factor₂₃（主元非零 + det A = 0 ⟹ SumOf 2 A; 消元块 = a⁻¹·交叉子式, 用 cross-det-0 与 factor₂）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3RankGF3.agda (M33, F-T5b ④)
              ★★ rankF : ∀ A → RankF A（rk / upper / lower; 秩 = 能拼成的最少片数）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SigmaRankGF3.agda (M34, F-T5c)
+             ★★ Σ-rank（首因子由 N 个片拼成 ⟹ Σ 秩 ≤ N）、★★ laderman-Σrk（= 31）、★ laderman-30→⊥
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且**非空转**（枚举总数、负对照的反例数 > 0）;
@@ -47,6 +49,7 @@ AGDA_CROSS = os.path.join(LIN, "Matrix3CrossGF3.agda")
 AGDA_F2 = os.path.join(LIN, "Matrix3Factor2GF3.agda")
 AGDA_F23 = os.path.join(LIN, "Matrix3Factor23GF3.agda")
 AGDA_RANK = os.path.join(LIN, "Matrix3RankGF3.agda")
+AGDA_SIG = os.path.join(LIN, "Matrix3SigmaRankGF3.agda")
 
 
 def load_oracle():
@@ -342,6 +345,26 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertIn("det-sumOf≤2", code)
         self.assertIn("minor-sumOf≤1", code)
         self.assertIn("xminor-minor", code)
+
+    def test_agda_sigma_file_and_signatures(self):
+        """M34（5c）: 聚合 ★★ Σ-rank 与 Laderman 上的读法（Σ 秩 = 31, 30 片拼不出）"""
+        text = read(AGDA_SIG)
+        for name in ("Σℕ-cong", "Σℕ-zero", "Σℕ-mono", "δN-eq", "δN-neq", "Σℕ-point", "rk-cong", "rk-sub",
+                     "matP", "tailP", "tailA", "pieces-tail", "pieces-head-tail", "term-bound",
+                     "Σ-rank", "laderman-Σrk", "laderman-30→⊥", "laderman-pieces=Σrk"):
+            self.assertTrue(sig_in(text, name), name)
+        code = strip_comments(text)
+        self.assertNotRegex(code, r"(?m)^\s*postulate\b")
+        self.assertNotIn("{-# REWRITE", text)
+        self.assertNotRegex(code, r"(?m)^\s*[^ \t-][^\n]*?\s\?\s*$")     # 顶层洞
+        self.assertNotRegex(code, r"(?m)\bwith\b")                      # 情形分解不用 with
+        self.assertRegex(code, r"Σ-rank : ∀ N \{r\} \(a : Fin r → Pos 3 → Trit\) \(pc : Pieces 3 N r a\) → "
+                               r"Σℕ \(λ t → rk \(rankF \(matP a t\)\)\) ≤ N")
+        self.assertRegex(code, r"laderman-Σrk : Σℕ \(λ t → rk \(rankF \(matP \(ra ρL\) t\)\)\) ≡ 31")
+        self.assertRegex(code, r"laderman-30→⊥ : Pieces 3 30 23 \(ra ρL\) → ⊥")
+        # 两轨的数字一致: M28 的 31 片 = 内核里的 Σ 秩
+        _, per, _ = self.mod.C.laderman_pieces()
+        self.assertEqual(sum(per), 31)
 
 
 if __name__ == "__main__":

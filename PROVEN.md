@@ -1610,7 +1610,27 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 对着 Agda 表与 oracle 的矩阵逐项核对后确认是生成脚本的错（两边矩阵相同、行列式都非零）。**数值结论先核对输入再怀疑内核**。
 通用名 `col-decomp` / `col-sum` 与别处同名不同型（查重报出），加了下标 ₃。
 
-**下一步**：5c 聚合 `Pieces 3 N r a ⟹ Σₜ rk (a t) ≤ N`（拼接引理 ★ `sumOf-++` 与 `RankF` 都已入库，还差「只改一点的和」的 ℕ 引理），
-之后「Laderman 分解的 Δ = 4」与「真实分解的 Σ 秩 ≥ 27」才从 oracle 事实变成内核定理。
+**追加（同日）：M34 `Matrix3SigmaRankGF3.agda`（220 行；exit=0，0 postulate / 0 REWRITE 规则 / 0 洞）**——聚合（F-T5c 主体）：
 
-**它不改进什么**：没有新的下界，没有新的张量秩定理；只是把「秩」的下界一侧与拼接引理先放进内核，为 5b / 5c 铺路。
+- ℕ 值的和 `Σℕ` 与三条引理：`Σℕ-mono`（逐项 ≤ ⟹ 和 ≤）、`Σℕ-cong`、★ `Σℕ-point`（只给一项加 1, 和恰加 1）；`δN`（按结构递归的「是不是 t₀」）。
+- `rk-cong`（点态相等 ⟹ 秩相同）、`rk-sub`（`rk (X ⊕ u ⊗ v) ≤ rk X + 1`；由 `RankF` 的 upper / lower 直接得到，不用行列式）。
+- ★★ **`Σ-rank`**：`Pieces 3 N r a → Σℕ (λ t → rk (rankF (matP a t))) ≤ N`——首因子由 N 个秩一片块拼成 ⟹ 秩的和 ≤ N。
+  对 N 归纳：去掉第一片（属于第 t₀ 项），其余片拼出 a′；第 t₀ 项的秩至多加一（`rk-sub`），其余项不变（`rk-cong`）；
+  再用 `Σℕ-point` 与 `Σℕ-mono`。
+- ★★ **`laderman-Σrk`**：Laderman 的 23 个首因子的秩之和 = 31（内核计算）；★ **`laderman-30→⊥`**：`Pieces 3 30 23 (ra ρL)` 是空类型——
+  **M28 的 31 片少一片就拼不出来**。也就是「Laderman 分解的 Σ 秩 = 31 = 27 + 4」现在是内核定理。
+- 检查件 `~/work/checks/CheckMatrix3SigmaRank.agda`（约 20 条）exit=0：M28 上 Σ 秩 ≤ 31 且 = 31；一个一片的小 Pieces（Σ 秩 = 1 ≤ 1）、零片的 Pieces 不存在；
+  `Σℕ-point` / `rk-sub` / `rk-cong` 在具体值上的读法。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 21 项）。
+
+**诚实边界**：「对真实分解 Σ 秩 ≥ n³」还差一步（下面）。没有证秩的其它等价刻画；不改进任何下界数字。
+
+**新坑（这一块）**：`Pieces` 的项是 `Fin r → Pos 3 → Trit`（`Pos 3 = Fin 3 × Fin 3`），与 `Mat₃ = Fin 3 → Fin 3 → Trit` **不是同一个类型**
+（ curry / uncurry）, 中间要有一个显式换形 `matP a t i j = a t (i , j)`；`f a b {c}` 解析成 `((f a) b) {c}`（花括号参数归给整个应用）, 要给内层就加括号 `(g {c})`；
+`+-monoˡ-≤` 的第一个显式参数是不变的那个加数（`+-monoˡ-≤ 1 le`）；`≤-antisym` 两个参数的顺序是「m ≤ n」「n ≤ m」；
+`<⇒≱` 的隐式参数名是 `x` `y`；`open M using (…) renaming (a to b)` 是 `using` 之后的另一个子句, 不是 `using` 里面的；
+隐式变量 `{r}` 要在左边写成模式才能在函数体里用（`Σ-rank zero {r} a pc`）。通用名 `mat` / `head-tail` 与别处同名不同型（查重报出），改名 `matP` / `pieces-head-tail`。
+
+**下一步**：「对真实分解 Σ 秩 ≥ n³」还差把每一项的 `SumOf (rk t) (a t)` 拼成一个 `Pieces 3 (Σℕ rk) r a`（对 r 归纳；stdlib `splitAt` + 库内 `sumFin-↑`），
+再接 M27 的 `rank-budget` 得 `27 ≤ Σₜ rk (ra ρ t)`。做完之后「真实的 19 项分解若 Σ 秩 = 27 则剖面是五种之一」才从 oracle 事实变成内核定理。
+
+**它不改进什么**：没有新的下界，没有新的张量秩定理；只是把「秩」放进内核并与片数接上。
