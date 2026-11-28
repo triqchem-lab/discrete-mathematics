@@ -9,14 +9,19 @@
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3SliceRankGF3.agda (M39, 立项书 F-T6d)
              ★ rows-le / row₁ / row₂ / elim₂₀ / elim₂₁ / row-dep→sum₂ / row₃ / ★ SL-rows / ★ row-wit
              ★★ SL-sum-rank / rk-3 / ★★ SL-det≥9
-  · 检查件 : ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda（不在仓库里）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3F27GF3.agda (M40)
+             ★ F27-det（27 个行列式逐个算）/ F27-inj / H₈ / w / orth / W-eq / W-eq? / W-eq→span
+             ★★ F27-cap（首因子落在 W = F27^⊥ 里的项数 N 满足 N + 11 ≤ r）/ F27-cap⊥
+  · 检查件 : ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
+             ~/work/checks/CheckMatrix3F27.agda（不在仓库里）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且非空转（枚举总数、负对照的反例数 > 0）;
   2. oracle 有区分力: 见证搜索少一步、嵌入时行指标的次序写反、转置恒等式写错, 都必须被抓到;
   3. Agda 件在盘上、主签名原样在、零 postulate、零 REWRITE 规则、零洞;
   4. 两轨的数字一致: 行无关见证的搜索在全枚举上给出 n = rk(A), 嵌进切片后的 3n 行线性无关且恰是切片的全部行秩;
-     无迹超平面实例的读数（八个生成元、Laderman 里迹为零的首因子 N = 12）与检查件逐一相同。
+     无迹超平面实例的读数（八个生成元、Laderman 里迹为零的首因子 N = 12）与检查件逐一相同;
+     F27 的 26 个非零元全可逆、W 的六个生成元与 F27 正交、三条方程定义 729 个矩阵、Laderman 里 N = 1（检查件 chk-N 由内核归约得到同一个数）。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
 """
 
@@ -34,6 +39,7 @@ ORACLE = os.path.join(ROOT, "engineering", "oracle_matrix_subspace_gf3.py")
 LIN = os.path.join(ROOT, "src", "Sovereign", "Algebra", "LinearAlgebra")
 AGDA_SUB = os.path.join(LIN, "Matrix3SubspaceGF3.agda")
 AGDA_SR = os.path.join(LIN, "Matrix3SliceRankGF3.agda")
+AGDA_F27 = os.path.join(LIN, "Matrix3F27GF3.agda")
 
 
 def load_oracle():
@@ -99,12 +105,19 @@ class Matrix3SubspaceOracle(unittest.TestCase):
                        r"Laderman (\d+) 项里迹为零的首因子 N = (\d+), N \+ 9 = (\d+) ≤ 23", out)
         self.assertIsNotNone(tl)
         self.assertEqual(tl.groups(), ("8", "8", "6561", "23", "12", "21"))
+        f27 = re.search(r"F27: (\d+) 个元素里非零且不可逆 (\d+) 个; W 的六个生成元里满足三条方程 (\d+) 个, 秩 (\d+), "
+                        r"与 I/N/N² 正交的对数 (\d+) / 18; 三条方程定义的集合 (\d+) 个（= 3⁶）, 其中与 F27 不正交 (\d+) 个, "
+                        r"第 2 行因变量公式不成立 (\d+) 个; Laderman 里落在集合里的首因子 N = (\d+), N \+ 11 = (\d+) ≤ 23; "
+                        r"负对照: 去掉 w₀ 的修正项后 ⟨w₀, I⟩ = (\d+), 少一条方程后集合 (\d+) 个", out)
+        self.assertIsNotNone(f27)
+        self.assertEqual(f27.groups(), ("27", "0", "6", "6", "18", "729", "0", "0", "1", "12", "1", "2187"))
 
     def test_values(self):
         M = self.mod
         self.assertEqual(M.check_row_wit(), (19683, 0, 0, 0, 0, 2600))
         self.assertEqual(M.check_transpose(), (0, 0, 1594323, 0, 11232))
         self.assertEqual(M.check_traceless(), (8, 8, 6561, 12, 23))
+        self.assertEqual(M.check_f27(), (27, 0, 6, 6, 18, 729, 0, 0, 1, 1, 2187))
 
     # ---- 2. 区分力 ----------------------------------------------------------
 
@@ -148,6 +161,19 @@ class Matrix3SubspaceOracle(unittest.TestCase):
                        if M.xminor(at, r, c, p, q) != M.xminor(a, r, c, p, q))
         self.assertGreater(bad, 0)
 
+    def test_oracle_catches_broken_generator_and_equations(self):
+        # 生成元少一个修正项: 不再满足方程（与 I 不正交）; 少一条方程: 集合从 3⁶ 变成 3⁷, 不再与 F27 正交
+        M = self.mod
+        w0 = M.w_gen(0)
+        broken = tuple((v - (2 if k == 8 else 0)) % 3 for k, v in enumerate(w0))
+        self.assertEqual(M.eqs(w0), (0, 0, 0))
+        self.assertNotEqual(M.eqs(broken), (0, 0, 0))
+        self.assertNotEqual(M.H.dot3(broken, M.I3), 0)
+        big = [a for a in M.H.MATS3[::9] if M.eqs(a)[:2] == (0, 0) and any(M.H.dot3(a, f) != 0 for f in M.F27)]
+        self.assertGreater(len(big), 0)
+        # x³ + 2x + 2 在 GF(3) 上没有根（友矩阵的 26 个非零多项式全可逆的数值前提）
+        self.assertEqual([(x ** 3 + 2 * x + 2) % 3 for x in range(3)], [2, 2, 2])
+
     # ---- 3. Agda 件 ---------------------------------------------------------
 
     def test_agda_subspace_file_and_signatures(self):
@@ -177,6 +203,21 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIn("对应的是 A 的**列**", text)
         self.assertIn("不知道 3 = 0", text)
 
+    def test_agda_f27_file_and_signatures(self):
+        self.assertTrue(os.path.exists(AGDA_F27), AGDA_F27)
+        text = read(AGDA_F27)
+        for name in ("N₃", "N²₃", "F27", "par-pick", "par-val", "par-read", "tri₀", "tri₁", "tri₂", "F27-inj",
+                     "par-val-zero", "F27-det", "F27-det-par", "H₈", "w", "orth", "e₁", "W-eq",
+                     "W-eq?", "W-eq→span", "F27-cap", "F27-cap⊥"):
+            self.assertTrue(sig_in(text, name), "签名缺失: " + name)
+        no_axioms(self, text)
+        code = strip_comments(text)
+        self.assertIn("e₁ e₂ e₃ : (Pos 3 → Trit) → Trit", code)      # 三个名字共用一行签名
+        self.assertIn("(yesCnt P?) + 11 ≤ r", code)
+        # 头部如实标着没有进内核的那一步
+        self.assertIn("[直觉·未验证: 缺 dot₃ 的读法引理]", text)
+        self.assertIn("[未验证·路线推测: 这个 3 维轨道的证书数值", text)
+
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 
     def test_check_file_readings(self):
@@ -204,6 +245,13 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(sorted(sum(r) for r in rows), [0, 0, 0, 0, 0, 0, 1, 1, 1])
         self.assertEqual(M.O.gf3_rank([tuple(r) for r in rows]), 3)
         self.assertEqual(M.O.gf3_rank([tuple(r) for r in M.slice_rows(I3)]), 9)
+        # 检查件 ~/work/checks/CheckMatrix3F27.agda: 内核归约出的 N = 1; 逐个指出是哪一项
+        # 落在 W 里的是第 15 项: 首因子 000201200 = 2·E₁₀ + E₁₂ + 2·E₂₀（实测; 我先猜的是第 6 项）
+        self.assertEqual([k for k, u in enumerate(first) if M.in_W(u)], [15])
+        self.assertEqual("".join(map(str, first[15])), "000201200")
+        self.assertEqual(M.eqs(I3), (0, 0, 2))                       # I₃ 不在 W 里（第三条方程）
+        self.assertEqual([M.eqs(M.w_gen(sv)) for sv in range(6)], [(0, 0, 0)] * 6)
+        self.assertEqual(M.w_gen(0), (1, 0, 0, 0, 0, 0, 1, 0, 2))      # E₀₀ + E₂₀ − E₂₂
 
 
 if __name__ == "__main__":

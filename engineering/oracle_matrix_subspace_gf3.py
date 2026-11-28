@@ -5,11 +5,14 @@
 对应的 Agda 件:
   · src/Sovereign/Algebra/LinearAlgebra/Matrix3SubspaceGF3.agda（M38, 立项书 F-T6c）
       ★ sub-le（切片族至少 (u+1)+n 项）、★★ cap-sub（#{P-项} + (u+1+n) ≤ r）、cap₃、full-le11′（= M37 的 11）
+  · src/Sovereign/Algebra/LinearAlgebra/Matrix3F27GF3.agda（M40）
+      ★ F27-det（27 个行列式逐个算, 26 个非零元全可逆）、F27-inj、H₈、w / orth、W-eq / W-eq? / W-eq→span、
+      ★★ F27-cap（首因子落在 W 里的项数 N 满足 N + 11 ≤ r）、F27-cap⊥
   · src/Sovereign/Algebra/LinearAlgebra/Matrix3SliceRankGF3.agda（M39, 立项书 F-T6d）
       ★ rows-le（线性无关的行数 ≤ 项数）、row₁ / row₂ / row-dep→sum₂ / row₃（行无关见证的三种情形）、
       ★ SL-rows（行族嵌进切片的行）、★ row-wit（见证的搜索）、★★ SL-sum-rank（3·rk ≤ m）、★★ SL-det≥9
 
-本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住三件事, 每条都打印「前提成立数」并断言 > 0:
+本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住四件事, 每条都打印「前提成立数」并断言 > 0:
   甲  行无关见证的搜索（与 row-wit 同形的三步搜索, 用在 Aᵀ 上）在全枚举 19683 个 A 上:
       选出的 n 个 Aᵀ 的行（= A 的列）线性无关; n = rk(A)（与 RankF 一致, 用独立的 RREF 秩 gf3_rank 对账）;
       把它们嵌进切片的行 (σₜ, b) 后这 3n 行线性无关, 且 3n = rank(切片) —— SL-sum-rank 在每个 A 上取等。
@@ -17,6 +20,10 @@
   乙  转置恒等式全枚举: det(Aᵀ) = det(A)（19683 个）; xminor(Aᵀ; r,c,p,q) = xminor(A; c,r,q,p)（19683 × 81 组）; rk(Aᵀ) = rk(A)。
   丙  无迹超平面实例（检查件 chk-traceless-9 的数值对应）: 八个生成元都与 I₃ 正交、秩为 8（无迹矩阵共 3⁸ = 6561 个,
       所以无迹超平面是 8 维, 生成元恰好张满）; Laderman 23 项分解里迹为零的首因子 N = 12 个, N + 9 = 21 ≤ 23（余 2）。
+  丁  F27 = span{I, N, N²}（N 是 x³ + 2x + 2 的友矩阵）: 27 个元素里非零且不可逆的 0 个; W 的六个生成元（与 Agda 件的 w
+      出自同一张表）都满足三条定义方程、秩 6、与 I、N、N² 正交; 三条方程定义的集合有 3⁶ = 729 个矩阵且全部与 I、N、N² 正交
+      （所以 W-eq 恰是 F27^⊥）; 第 2 行的三个因变量公式在集合上全部成立; Laderman 23 项里满足三条方程的首因子 N = 1, N + 11 = 12 ≤ 23。
+      负对照: 去掉 w₀ 的一个修正项后与 I 不正交; 少一条方程后集合不是 729 个。
   （rank(切片) = 3·rk(A) 的全枚举在 M36 oracle 的乙里, 这里不重复; SL-det≥9 是它在 det ≠ 0 情形的读法:
       det ≠ 0 ⟹ rk = 3 ⟹ 切片秩 9。可逆矩阵的个数 11232 = |GL(3,3)| = 26·18·24 在乙里顺带核对。）
 
@@ -155,6 +162,66 @@ def check_traceless():
     return orth, rk, ntr, n0, len(first)
 
 
+N3 = (0, 0, 1, 1, 0, 1, 0, 1, 0)                 # x³ + 2x + 2 的友矩阵
+N2 = (0, 1, 0, 0, 1, 1, 1, 0, 1)                 # N·N
+I3 = (1, 0, 0, 0, 1, 0, 0, 0, 1)
+F27 = (I3, N3, N2)
+# W 的六个生成元: [((行, 列), 系数), …]（与 Matrix3F27GF3.agda 的 w 逐项相同）
+W_TERMS = (
+    (((0, 0), 1), ((2, 0), 1), ((2, 2), 2)),
+    (((0, 1), 1), ((2, 0), 2)),
+    (((0, 2), 1), ((2, 1), 2)),
+    (((1, 0), 1), ((2, 1), 2)),
+    (((1, 1), 1), ((2, 2), 2)),
+    (((1, 2), 1), ((2, 0), 2), ((2, 1), 2)),
+)
+
+
+def w_gen(sv):
+    u = [0] * 9
+    for (p, c) in W_TERMS[sv]:
+        u[3 * p[0] + p[1]] = c
+    return tuple(u)
+
+
+def eqs(a):
+    """W 的三条定义方程的左边"""
+    return ((a[0] + a[4] + a[8]) % 3, (a[2] + a[3] + a[5] + a[7]) % 3, (a[1] + a[4] + a[5] + a[6] + a[8]) % 3)
+
+
+def in_W(a):
+    return eqs(a) == (0, 0, 0)
+
+
+def check_f27():
+    """丁: 返回 (F27 的元素数, 非零且不可逆的个数, 满足三条方程的生成元数, 生成元的秩, 与 F27 正交的 (生成元, 基矩阵) 对数,
+    三条方程定义的集合的大小, 其中与 F27 不正交的个数, 第 2 行因变量公式不成立的个数, Laderman 里落在集合里的首因子数,
+    负对照: 去掉 w₀ 的修正项 −E₂₂ 后与 I 的内积, 少一条方程后的集合大小)"""
+    elems = set()
+    bad = 0
+    for x in range(3):
+        for y in range(3):
+            for z in range(3):
+                a = tuple((x * F27[0][k] + y * F27[1][k] + z * F27[2][k]) % 3 for k in range(9))
+                elems.add(a)
+                if (x, y, z) != (0, 0, 0) and det3(a) == 0:
+                    bad += 1
+    gens = [w_gen(sv) for sv in range(6)]
+    ok_eq = sum(1 for u in gens if in_W(u))
+    rk = O.gf3_rank(gens)
+    orth = sum(1 for u in gens for f in F27 if H.dot3(u, f) == 0)
+    ws = [a for a in H.MATS3 if in_W(a)]
+    notorth = sum(1 for a in ws for f in F27 if H.dot3(a, f) != 0)
+    dep_bad = sum(1 for a in ws if (a[6] - (a[0] - a[1] - a[5])) % 3 != 0
+                  or (a[7] - (-a[2] - a[3] - a[5])) % 3 != 0 or (a[8] - (-a[0] - a[4])) % 3 != 0)
+    A, _, _, _ = C.laderman()
+    first = [H.as_mat9(M) for M in A]
+    n0 = sum(1 for u in first if in_W(u))
+    w0_broken = tuple((v - (2 if k == 8 else 0)) % 3 for k, v in enumerate(gens[0]))   # 去掉 2·E₂₂
+    two_eq = sum(1 for a in H.MATS3 if eqs(a)[:2] == (0, 0))
+    return len(elems), bad, ok_eq, rk, orth, len(ws), notorth, dep_bad, n0, H.dot3(w0_broken, I3), two_eq
+
+
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
     print("M39 甲 行无关见证的搜索: 全部 %d 个 A 上, 见证行不独立 %d 个, n ≠ rk(A) %d 个, "
@@ -171,6 +238,14 @@ def main():
           "Laderman %d 项里迹为零的首因子 N = %d, N + 9 = %d ≤ 23"
           % (orth, rk, ntr, tot, n0, n0 + 9))
     assert orth == 8 and rk == 8 and ntr == 3 ** 8 and tot == 23 and n0 == 12 and n0 + 9 <= 23
+    el, bad, ok_eq, rk, orth, nws, notorth, dep_bad, n0, broke, two_eq = check_f27()
+    print("M40 丁 F27: %d 个元素里非零且不可逆 %d 个; W 的六个生成元里满足三条方程 %d 个, 秩 %d, 与 I/N/N² 正交的对数 %d / 18; "
+          "三条方程定义的集合 %d 个（= 3⁶）, 其中与 F27 不正交 %d 个, 第 2 行因变量公式不成立 %d 个; "
+          "Laderman 里落在集合里的首因子 N = %d, N + 11 = %d ≤ 23; 负对照: 去掉 w₀ 的修正项后 ⟨w₀, I⟩ = %d, 少一条方程后集合 %d 个"
+          % (el, bad, ok_eq, rk, orth, nws, notorth, dep_bad, n0, n0 + 11, broke, two_eq))
+    assert el == 27 and bad == 0 and ok_eq == 6 and rk == 6 and orth == 18
+    assert nws == 3 ** 6 and notorth == 0 and dep_bad == 0 and n0 == 1 and n0 + 11 <= 23
+    assert broke != 0 and two_eq != 3 ** 6
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 
