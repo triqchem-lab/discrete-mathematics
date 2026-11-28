@@ -20,6 +20,11 @@
       负对照: RREF 秩为 2 的矩阵、秩为 3 的矩阵, 都各有非零子式（8112 / 11232 个, 一个不漏）。
   丁  Laderman 的 23 个首因子: 「行列式–子式层级」的逐项值与 M28 的逐项片块数逐项相同
       （1 的 17 项 / 2 的 4 项 / 3 的 2 项, Σ = 31）。
+  以下两条是下一步（5b: 秩函数 + 上界一侧）的预核对, Agda 侧未做:
+  戊  闭式秩分解（factor3）在全部 19683 个矩阵上片数 = RREF 秩、逐项重建; 交叉子式判据 ⟺ 秩 ≥ 2;
+      秩 2 的矩阵的消元块 B' 行列式为 0。
+  己  行列式恒等式 μ(S₀T₀)·μ(S₁T₁) − μ(S₀T₁)·μ(S₁T₀) = (−1)^{r+c}·a·det A（μ 是以 (r, c) 为主元的交叉子式）
+      对 19683 × 9 个 (矩阵, 位置) 成立; 去掉符号 (−1)^{r+c} 就不成立。
 
 诚实边界: 甲–丁 是全枚举的数值事实, 不是证明; 定理以 Agda 件为准。
 用法: python3 engineering/oracle_matrix_rank3_gf3.py                       # 四条判据 + 与 Agda 件里的求解器块逐字对账
@@ -171,6 +176,100 @@ def check_laderman_levels():
     return [level(M) for M in A], per
 
 
+INV = {1: 1, 2: 2}
+
+
+def other(r):
+    """{0, 1, 2} ∖ {r}, 按升序"""
+    return [p for p in range(3) if p != r]
+
+
+def factor2(x, y, z, w):
+    """2×2 奇异矩阵 [[x, y], [z, w]] 的秩一分解, 返回 (u, v): [[x, y], [z, w]] = u ⊗ v"""
+    assert (x * w - y * z) % 3 == 0
+    if x:
+        return [x, z], [1, y * INV[x] % 3]
+    if z == 0:                      # 第一列全零
+        return [y, w], [0, 1]
+    assert y == 0                   # 第一行全零
+    return [0, 1], [z, w]
+
+
+def cross(A, r, c, p, q):
+    """交叉子式 μ(p, q) = a·A(p,q) − A(p,c)·A(r,q), a = A(r,c)"""
+    return (A[r][c] * A[p][q] - A[p][c] * A[r][q]) % 3
+
+
+def factor3(A):
+    """3×3 矩阵的闭式秩分解: 返回片块 [(u, v)]（A = Σ u ⊗ v）, 片数 = 秩。
+    · 秩 3: 列分解 A = Σₖ colₖ(A) ⊗ eₖ;
+    · 秩 ≤ 2: 取第一个非零元 (r, c) 作主元, 看交叉子式 μ(p, q)（p ≠ r, q ≠ c）:
+      全为零 ⟹ 秩 1, A = col_c(A) ⊗ (a⁻¹·row_r(A));
+      否则 ⟹ 秩 2, k_p = A(p,c)·a⁻¹（p ≠ r）, 消元块 B'(p,q) = A(p,q) − k_p·A(r,q)（p ≠ r, q ≠ c）的行列式为 0,
+        B' = u' ⊗ v'（factor2）, A = (e_r + k) ⊗ row_r(A) + u ⊗ v（u、v 是 u'、v' 的嵌入, 在第 r 行 / 第 c 列补零）。"""
+    if det3(A):
+        return [([A[i][k] for i in range(3)], [1 if j == k else 0 for j in range(3)]) for k in range(3)]
+    nz = [(i, j) for i in range(3) for j in range(3) if A[i][j]]
+    if not nz:
+        return []
+    r, c = nz[0]
+    a = A[r][c]
+    S, T = other(r), other(c)
+    if not any(cross(A, r, c, p, q) for p in S for q in T):
+        return [([A[i][c] for i in range(3)], [INV[a] * A[r][j] % 3 for j in range(3)])]
+    k = [0 if p == r else A[p][c] * INV[a] % 3 for p in range(3)]
+    Bp = [[(A[p][q] - k[p] * A[r][q]) % 3 for q in T] for p in S]
+    up, vp = factor2(Bp[0][0], Bp[0][1], Bp[1][0], Bp[1][1])
+    u0 = [(1 if p == r else 0) + k[p] for p in range(3)]
+    return [(u0, [A[r][q] for q in range(3)]),
+            ([up[S.index(p)] if p != r else 0 for p in range(3)], [vp[T.index(q)] if q != c else 0 for q in range(3)])]
+
+
+def check_closed_form():
+    """5b 预核对: 闭式分解在全部 19683 个矩阵上片数 = RREF 秩、逐项重建; 交叉子式判据 ⟺ 秩 ≥ 2;
+    秩 2 的矩阵的消元块 B' 行列式为 0。
+    返回 (矩阵数, 片数 ≠ 秩, 重建失配, 交叉子式判据失配, 秩 2 的个数, 其中消元块行列式非零的个数)"""
+    n = badn = bad = badpivot = n2 = badblk = 0
+    for A in all_matrices():
+        n += 1
+        rk = O.gf3_rank(A)
+        pcs = factor3(A)
+        badn += len(pcs) != rk
+        S = [[sum(u[i] * v[j] for (u, v) in pcs) % 3 for j in range(3)] for i in range(3)]
+        bad += S != A
+        nz = [(i, j) for i in range(3) for j in range(3) if A[i][j]]
+        if nz:
+            r, c = nz[0]
+            has = any(cross(A, r, c, p, q) for p in other(r) for q in other(c))
+            badpivot += has != (rk >= 2)
+            if rk == 2:
+                n2 += 1
+                a = A[r][c]
+                Bp = [[(A[p][q] - A[p][c] * INV[a] * A[r][q]) % 3 for q in other(c)] for p in other(r)]
+                badblk += (Bp[0][0] * Bp[1][1] - Bp[0][1] * Bp[1][0]) % 3 != 0
+    return n, badn, bad, badpivot, n2, badblk
+
+
+def check_cross_det():
+    """5b 预核对: 行列式恒等式 μ(S₀T₀)·μ(S₁T₁) − μ(S₀T₁)·μ(S₁T₀) = (−1)^{r+c}·a·det A
+    对全部 19683 个矩阵 × 9 个位置成立; 少了符号 (−1)^{r+c} 就不成立。
+    返回 (带符号的失配数, 不带符号的失配数, 前提 a·det A ≠ 0 的 (矩阵, 位置) 数)"""
+    signed = unsigned = prem = 0
+    for A in all_matrices():
+        d = det3(A)
+        for r in range(3):
+            for c in range(3):
+                S, T = other(r), other(c)
+                a = A[r][c]
+                lhs = (cross(A, r, c, S[0], T[0]) * cross(A, r, c, S[1], T[1])
+                       - cross(A, r, c, S[0], T[1]) * cross(A, r, c, S[1], T[0])) % 3
+                sgn = 1 if (r + c) % 2 == 0 else 2
+                signed += lhs != sgn * a * d % 3
+                unsigned += lhs != a * d % 3
+                prem += a * d != 0
+    return signed, unsigned, prem
+
+
 AGDA_DET = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src", "Sovereign",
                         "Algebra", "LinearAlgebra", "Matrix3DetGF3.agda")
 SOLV_BEGIN = "-- BEGIN det-solver —— 由 engineering/oracle_matrix_rank3_gf3.py --emit-solver 生成, 勿手改"
@@ -307,6 +406,15 @@ def main():
     print("M29 丁 Laderman 23 个首因子的行列式–子式层级: 1 / 2 / 3 各 %d / %d / %d 项, Σ = %d; 与 M28 逐项片块数%s"
           % (lv.count(1), lv.count(2), lv.count(3), sum(lv), "逐项相同" if lv == per else "不同 ✗"))
     assert lv == per and (lv.count(1), lv.count(2), lv.count(3)) == (17, 4, 2) and sum(lv) == 31
+    # ---- 5b 预核对（闭式秩分解 / 行列式恒等式; Agda 侧未做）----
+    n, badn, bad, badpivot, n2, badblk = check_closed_form()
+    print("5b 预核对 闭式秩分解: 全部 %d 个矩阵, 片数 ≠ RREF 秩 %d 个, 重建失配 %d 个, 交叉子式判据失配 %d 个; "
+          "秩 2 的 %d 个矩阵里消元块 B' 行列式非零的 %d 个" % (n, badn, bad, badpivot, n2, badblk))
+    assert n == 3 ** 9 and badn == 0 and bad == 0 and badpivot == 0 and n2 == 8112 and badblk == 0
+    signed, unsigned, prem = check_cross_det()
+    print("5b 预核对 行列式恒等式 μ₀₀μ₁₁ − μ₀₁μ₁₀ = (−1)^{r+c}·a·det A: %d 个 (矩阵, 位置) 里带符号失配 %d 个; "
+          "去掉符号后失配 %d 个; 前提 a·det A ≠ 0 的 %d 个" % (n * 9, signed, unsigned, prem))
+    assert signed == 0 and unsigned > 0 and prem > 0
     # ---- Agda 件里的求解器块: 缺省运行时逐字对账 ----
     if os.path.exists(AGDA_DET):
         same, msg = verify_solver_block(AGDA_DET)

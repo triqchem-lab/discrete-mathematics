@@ -13,7 +13,9 @@
   2. oracle 有区分力: 行列式少一项、子式写错号、把「两片」换成「三片」都必须被抓到;
   3. Agda 件在盘上、主签名原样在、零 postulate、零 REWRITE 规则、零洞;
      求解器块与 oracle 生成的一致（改一个字符就不一致）;
-  4. 两轨的数字一致: 分布 (1, 338, 8112, 11232); 像的大小 8451 / 339; Laderman 的 17 / 4 / 2 = 31。
+  4. 两轨的数字一致: 分布 (1, 338, 8112, 11232); 像的大小 8451 / 339; Laderman 的 17 / 4 / 2 = 31;
+  5. 5b 预核对（Agda 侧未做）: 闭式秩分解在全枚举上片数 = 秩、逐项重建;
+     行列式恒等式 μ₀₀μ₁₁ − μ₀₁μ₁₀ = (−1)^{r+c}·a·det A 带符号成立、去掉符号就不成立。
 """
 
 import importlib.util
@@ -86,6 +88,14 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertRegex(out, r"秩 2 的 8112 个矩阵都有非零子式（8112 个）; RREF 秩 3 的 11232 个矩阵行列式都非零")
         self.assertRegex(out, r"1 / 2 / 3 各 17 / 4 / 2 项, Σ = 31; 与 M28 逐项片块数逐项相同")
         self.assertRegex(out, r"求解器块对账\(Matrix3DetGF3\.agda\): \d+ 行逐字一致")
+        # 5b 预核对（Agda 侧未做）: 闭式秩分解、带符号的行列式恒等式
+        self.assertRegex(out, r"5b 预核对 闭式秩分解: 全部 19683 个矩阵, 片数 ≠ RREF 秩 0 个, 重建失配 0 个, "
+                               r"交叉子式判据失配 0 个; 秩 2 的 8112 个矩阵里消元块 B' 行列式非零的 0 个")
+        cross = re.search(r"5b 预核对 行列式恒等式 [^:]*: 177147 个 \(矩阵, 位置\) 里带符号失配 0 个; "
+                          r"去掉符号后失配 (\d+) 个; 前提 a·det A ≠ 0 的 (\d+) 个", out)
+        self.assertIsNotNone(cross)
+        self.assertGreater(int(cross.group(1)), 0)      # 符号 (−1)^{r+c} 少不得
+        self.assertGreater(int(cross.group(2)), 0)      # 前提非空转
 
     def test_rank_levels_exact(self):
         bad, dist, expect, singular = self.mod.check_rank_levels()
@@ -114,6 +124,43 @@ class Matrix3DetOracle(unittest.TestCase):
         self.assertEqual(m.minor2(A, 0, 1, 0, 2), 1)                     # 1·1 − 0·0 = 1
         self.assertEqual([m.rank_count_formula(2, 2, 2, r) for r in range(3)], [1, 9, 6])   # F₂ 上 2×2
         self.assertEqual(m.rank_count_formula(3, 1, 3, 1), 26)           # 非零 1×3 向量
+
+    # ---- 1b. 5b 预核对（闭式秩分解 / 行列式恒等式; Agda 侧未做）------------------
+
+    def test_closed_form_values(self):
+        # (矩阵数, 片数 ≠ 秩, 重建失配, 交叉子式判据失配, 秩 2 的个数, 其中消元块行列式非零的个数)
+        self.assertEqual(self.mod.check_closed_form(), (19683, 0, 0, 0, 8112, 0))
+
+    def test_cross_det_values(self):
+        signed, unsigned, prem = self.mod.check_cross_det()
+        self.assertEqual(signed, 0)
+        self.assertGreater(unsigned, 0)
+        self.assertGreater(prem, 0)
+
+    def test_factor3_by_hand(self):
+        """闭式分解在三个具体矩阵上的读法: 零矩阵 0 片、秩一 1 片、秩二 2 片、单位阵 3 片"""
+        m = self.mod
+        Z = [[0] * 3 for _ in range(3)]
+        I3 = [[1 if i == j else 0 for j in range(3)] for i in range(3)]
+        R1 = m.rank1((1, 1, 1), (1, 2, 0))
+        R2 = [[1, 0, 0], [0, 1, 0], [1, 1, 0]]
+        self.assertEqual(m.factor3(Z), [])
+        self.assertEqual(len(m.factor3(I3)), 3)
+        self.assertEqual(len(m.factor3(R1)), 1)
+        self.assertEqual(len(m.factor3(R2)), 2)
+        for A in (I3, R1, R2):
+            S = [[sum(u[i] * v[j] for (u, v) in m.factor3(A)) % 3 for j in range(3)] for i in range(3)]
+            self.assertEqual(S, A)
+
+    def test_oracle_catches_broken_factor2(self):
+        """2×2 奇异分解写错（右向量不除以 x）: 闭式分解的重建必须失配"""
+        m = self.mod
+        good = m.factor2
+        m.factor2 = lambda x, y, z, w: ([x, z], [1, y])     # 第二项应为 y·x⁻¹
+        try:
+            self.assertGreater(m.check_closed_form()[2], 0)
+        finally:
+            m.factor2 = good
 
     # ---- 2. 区分力（负对照）--------------------------------------------------
 
