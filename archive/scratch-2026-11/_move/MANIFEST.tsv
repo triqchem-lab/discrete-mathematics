@@ -27,7 +27,7 @@
 /Users/zesheng/work/checks/CheckTensorRankPlaneFlat.agda	engineering/kernel_checks/CheckTensorRankPlaneFlat.agda	11472	搬 → engineering/kernel_checks/CheckTensorRankPlaneFlat.agda
 /Users/zesheng/work/checks/CheckTensorRankTransport.agda	engineering/kernel_checks/CheckTensorRankTransport.agda	20908	搬 → engineering/kernel_checks/CheckTensorRankTransport.agda
 /Users/zesheng/work/checks/README.txt		6774	不搬: 改写成 kernel_checks/README.md（命令改成与机器无关的写法）
-/Users/zesheng/work/checks/probe-capacity/README.txt		2476	不搬: 改写成 kernel_checks/README.md（命令改成与机器无关的写法）
+/Users/zesheng/work/checks/probe-capacity/README.txt	engineering/kernel_checks/probe-capacity/README.txt	2476	搬 → engineering/kernel_checks/probe-capacity/README.txt（搬运规则起初把所有 README.txt 都当成顶层说明跳过了, 入库后补搬）
 /Users/zesheng/work/checks/probe-capacity/build.log		0	不搬: 内容已在仓库 archive/probes-tmp-2026-10/_ProbeSum3.agda
 /Users/zesheng/work/checks/probe-capacity/build_repo.log	engineering/kernel_checks/probe-capacity/build_repo.log	64	搬 → engineering/kernel_checks/probe-capacity/build_repo.log
 /Users/zesheng/work/checks/probe-capacity/check_external.log	engineering/kernel_checks/probe-capacity/check_external.log	484	搬 → engineering/kernel_checks/probe-capacity/check_external.log
@@ -69,7 +69,7 @@
 /Users/zesheng/work/checks/probe-capacity/probe9_s13.log	engineering/kernel_checks/probe-capacity/probe9_s13.log	722	搬 → engineering/kernel_checks/probe-capacity/probe9_s13.log
 /Users/zesheng/work/checks/probe-capacity/repo_probe.log	engineering/kernel_checks/probe-capacity/repo_probe.log	972	搬 → engineering/kernel_checks/probe-capacity/repo_probe.log
 /Users/zesheng/work/checks/probe-ft7/NOTES.txt	engineering/kernel_checks/probe-ft7/NOTES.txt	1164	搬 → engineering/kernel_checks/probe-ft7/NOTES.txt
-/Users/zesheng/work/checks/probe-ft7/README.txt		1849	不搬: 改写成 kernel_checks/README.md（命令改成与机器无关的写法）
+/Users/zesheng/work/checks/probe-ft7/README.txt	engineering/kernel_checks/probe-ft7/README.txt	1849	搬 → engineering/kernel_checks/probe-ft7/README.txt（搬运规则起初把所有 README.txt 都当成顶层说明跳过了, 入库后补搬）
 /Users/zesheng/work/checks/probe-ft7/agg_all.txt		0	不搬: 内容已在仓库 archive/probes-tmp-2026-10/_ProbeSum3.agda
 /Users/zesheng/work/checks/probe-ft7/dp.log	engineering/kernel_checks/probe-ft7/dp.log	2418	搬 → engineering/kernel_checks/probe-ft7/dp.log
 /Users/zesheng/work/checks/probe-ft7/dp_techniques.py	engineering/kernel_checks/probe-ft7/dp_techniques.py	6308	搬 → engineering/kernel_checks/probe-ft7/dp_techniques.py
