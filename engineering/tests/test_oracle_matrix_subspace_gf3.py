@@ -29,14 +29,20 @@
              ★ restrict-basis（V 上的分解限制到 A 给出的子空间; leaf-coef 的反向）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3DegenerateGF3.agda（M56; 实例, 生成器）
              证书 d = 3 的 39 条 degenerate 条目（另 2 条轨道 19 / 22 在 M46）: 目标轨道 13 / 16 / 17, 界 11 / 11 / 12: ★★ V-bound
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3Heavy<轨道>{Data,Part<k>,}GF3.agda（M55 的重条目分册; 生成器）
+             证书 d = 3 的 18 条回溯重条目（轨道 32 / 35 / 36 / 39 / 40 / 41 / 43 / 44 / 45 / 49 / 50 / 55 / 58 / 60 / 65 / 69 / 70 / 88）:
+             叶子数 ≤ 1000 的 13 条单独一个模块（写法同轻条目）; 其余 5 条 = 共享数据 + 3 个树模块（每个 ≤ 1000 片叶子, 带自己叶子的定义）
+             + 主模块（★★ V-bound）; 拆开是为了编译的峰值内存（全库门禁默认 8 路并行）
+  · 检查件 : ~/work/checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3FlatGF3.agda（M57; 实例, 生成器）
              证书 d = 3 的 4 条 flatten 条目（轨道 18 / 21 / 26 / 42 ≥ 9, SubMatrix e = 3）: ★★ V-bound
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3TreeGF3.agda（M55; 实例, 生成器）
              证书 d = 3 的 15 条轻 backtracking 条目（轨道 23 / 24 / 25 / 27 / 29 / 30 / 33 / 37 / 38 / 51 / 71 / 73 / 79 / 100 / 101,
              界 10 / 10 / 10 / 10 / 10 / 10 / 12 / 11 / 11 / 12 / 12 / 12 / 13 / 13 / 13）: ★★ V₂₃-bound … V₁₀₁-bound;
              M49 的增补（tab₁ / tab₂ / tab₃ 与单射引理、kids / kids-tab / upto）
+  · 生成器 : engineering/gen_tensor_rank_leaves/（gen_m53 / gen_m55 + m55_emit / gen_m56 / gen_m57 / build_heavy.sh）
   · 检查件 : ~/work/checks/CheckTensorRankTransport.agda（M49 增补 / M54 / M55）、
-             ~/work/checks/CheckTensorRankLeaves3Rest.agda（M56 / M57）、
+             ~/work/checks/CheckTensorRankLeaves3Rest.agda（M56 / M57）、~/work/checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）、
              ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
              ~/work/checks/CheckMatrix3F27.agda、~/work/checks/CheckTensorRankForced3.agda、
              ~/work/checks/CheckTensorRankForced3b.agda、~/work/checks/CheckTensorRankForcedExact.agda（不在仓库里）
@@ -53,7 +59,8 @@
      两片叶子的精确秩: 显式分解（12 项 / 9 项）在全部点上逐点正确、无冗余项, 与内核的下界相合。
      d = 3 的回溯轻条目: 每块的两条矩阵等式与修正后公式的逐点等式在数值上成立; 第一版公式在 104 个块上不成立
      （检查件 chk-pt-L / chk-pt-new / chk-pt-old / chk-old-no 由内核归约给出同一点的三个读数 0 / 0 / 1）;
-     d = 3 的 39 条 degenerate: 加的约束独立、搬来的基张成超平面、两条矩阵等式成立; d = 3 的 4 条 flatten: 沿 y 的展平秩 = 9 = 界, 子矩阵可逆。
+     d = 3 的 39 条 degenerate: 加的约束独立、搬来的基张成超平面、两条矩阵等式成立; d = 3 的 4 条 flatten: 沿 y 的展平秩 = 9 = 界, 子矩阵可逆;
+     d = 3 的 18 条回溯重条目: 同样的逐块核对, 树模块里叶子的分配合起来恰是全部叶子。**证书里 d = 3 的 84 条全部是内核定理**。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
 """
@@ -62,7 +69,9 @@ import importlib.util
 import io
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 
@@ -88,6 +97,7 @@ AGDA_TP = os.path.join(LIN, "TensorRankTransportGF3.agda")
 AGDA_L3T = os.path.join(LIN, "TensorRankLeaves3TreeGF3.agda")
 AGDA_L3D = os.path.join(LIN, "TensorRankLeaves3DegenerateGF3.agda")
 AGDA_L3F = os.path.join(LIN, "TensorRankLeaves3FlatGF3.agda")
+GEN = os.path.join(ROOT, "engineering", "gen_tensor_rank_leaves")
 
 
 def load_oracle():
@@ -669,8 +679,10 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
         no_axioms(self, text)
         code = strip_comments(text)
-        want = {23: 10, 24: 10, 25: 10, 27: 10, 29: 10, 30: 10, 33: 12, 37: 11, 38: 11, 51: 12, 71: 12, 73: 12, 79: 13, 100: 13, 101: 13}
+        want = {23: 10, 24: 10, 25: 10, 27: 10, 29: 10, 30: 10, 31: 11, 33: 12, 37: 11, 38: 11, 51: 12, 64: 12, 67: 12,
+                71: 12, 73: 12, 79: 13, 100: 13, 101: 13}
         self.assertEqual(dict(zip(M.D3_LIGHT_TREES, [want[i] for i in M.D3_LIGHT_TREES])), want)
+        self.assertEqual(len(M.D3_LIGHT_TREES), 18)
         for idx, bound in want.items():
             n = str(idx).translate(sub)
             self.assertTrue(sig_in(text, "V" + n + "-bound"), "签名缺失: V%s-bound" % n)
@@ -687,14 +699,15 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             self.assertFalse(sig_in(text, "V" + n + "-bound"), "轨道 %s 已在 M46, 不得重做" % n)
         # 节点只写真实的孩子（不再有走不通的空分支）; mask 用通用引理
         self.assertNotIn("⊥-elim (idx-absurd", code)
-        self.assertEqual(code.count("upto (s≤s"), 338 - 15)                 # 内部节点数减去 15 个根
-        self.assertEqual(len(re.findall(r"^tree[₀-₉]+ = node ", code, re.M)), 15)
+        self.assertEqual(code.count("upto (s≤s"), 349 - 18)                 # 内部节点数（oracle: 349）减去 18 个根
+        self.assertEqual(len(re.findall(r"^tree[₀-₉]+ = node ", code, re.M)), 18)
         # 叶子节点数: 逐片写正交性的叶子（leaf）+ 用块的共用表的叶子（lf）= 380; 两种写法每片叶子恰居其一
         perleaf = len(re.findall(r"leaf [12] [0-9]+ A", code))
         shared = len(re.findall(r"\(lf[₀-₉]+ₚ[0-9]+ \(", code))
-        self.assertEqual(perleaf + shared, 380)
+        self.assertEqual(perleaf + shared, 419)
         self.assertGreater(shared, 0)
-        nleaves = {23: 13, 24: 13, 25: 13, 27: 17, 29: 13, 30: 13, 100: 13, 101: 13, 33: 24, 37: 39, 38: 39, 51: 24, 71: 61, 73: 61, 79: 24}
+        nleaves = {23: 13, 24: 13, 25: 13, 27: 17, 29: 13, 30: 13, 31: 13, 64: 13, 67: 13, 100: 13, 101: 13,
+                   33: 24, 37: 39, 38: 39, 51: 24, 71: 61, 73: 61, 79: 24}
         for n in [str(i).translate(sub) for i in want]:
             # 用共用表的块: Sel、o（2·s 条）、lf 齐全; 不用的块没有这三件
             for bn in re.findall(r"^(lf%sₚ([0-9]+) : )" % n, code, re.M):
@@ -711,15 +724,15 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIn("eqBc₅ : ∀ k i j → (mm₃ (mm₃ X₅ (Bc₅ k)) Y₅) i j ≡ (B₅ k i j)", code)
         self.assertEqual(code.count("(transport-mat Bc₅ X₅ Y₅ B₅ eqBc₅ (to-basis Bc₅ "), 8)
         self.assertIn("轨道 28、63 已在 M46", text)
-        self.assertIn("其余 21 条未做", text)
+        self.assertIn("其余 18 条（叶子数 133–2663）做法完全相同", text)
 
     def test_d3_light_trees(self):
         # oracle 子: 15 条轻条目的重放、分块、搬运数据; 与 Agda 件的块数一致
         M = self.mod
         orbits, archive, base, F = M.load_certificate()
         want = {23: (10, 13, 4), 24: (10, 13, 1), 25: (10, 13, 4), 27: (10, 17, 2), 29: (10, 13, 1), 30: (10, 13, 4),
-                33: (12, 24, 24), 37: (11, 39, 80), 38: (11, 39, 80), 51: (12, 24, 24), 71: (12, 61, 48), 73: (12, 61, 48),
-                79: (13, 24, 16), 100: (13, 13, 1), 101: (13, 13, 1)}
+                31: (11, 13, 5), 33: (12, 24, 24), 37: (11, 39, 80), 38: (11, 39, 80), 51: (12, 24, 24),
+                64: (12, 13, 3), 67: (12, 13, 3), 71: (12, 61, 48), 73: (12, 61, 48), 79: (13, 24, 16), 100: (13, 13, 1), 101: (13, 13, 1)}
         tot = [0] * 7
         bad = [0] * 3
         old = [0, 0]
@@ -733,8 +746,79 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             tot = [a + b for a, b in zip(tot, (r[1], r[2], r[3], r[4], r[5], r[6], r[7]))]
             bad = [a + b for a, b in zip(bad, r[8:11])]
             old = [a + b for a, b in zip(old, r[11:13])]
-        self.assertEqual(tot, [380, 338, 0, 380, 195, 5, 8])
-        self.assertEqual(old, [104, 4328])
+        self.assertEqual(tot, [419, 349, 0, 419, 234, 5, 8])
+        self.assertEqual(old, [137, 5566])
+
+    def test_d3_heavy_trees(self):
+        # oracle 子 续: 18 条重条目的重放、分块、搬运数据; 分册的模块结构（数据 / 树 / 主模块）与叶子的分配
+        M = self.mod
+        orbits, archive, base, F = M.load_certificate()
+        want = {32: (11, 275, 340), 35: (12, 2663, 3789), 36: (12, 2663, 3789), 39: (12, 2236, 2844), 40: (11, 668, 512), 41: (11, 668, 512),
+                43: (11, 570, 544), 44: (11, 305, 200), 45: (12, 2317, 2844), 49: (11, 346, 200), 50: (11, 243, 128), 55: (12, 847, 1035),
+                58: (12, 631, 576), 60: (12, 201, 243), 65: (12, 1978, 2385), 69: (11, 243, 128), 70: (12, 636, 576), 88: (13, 133, 192)}
+        sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+        tot = [0] * 7
+        old = [0, 0]
+        for idx in M.D3_HEAVY_TREES:
+            r = M.d3_tree_transport(orbits, archive, base, F, idx)
+            self.assertEqual(r[:3], want[idx], idx)
+            self.assertEqual(r[3] + r[4], r[1])
+            self.assertEqual(r[5], 13)
+            self.assertEqual(r[8:11], (0, 0, 0), idx)
+            tot = [a + b for a, b in zip(tot, (r[1], r[2], r[3], r[4], r[5], r[6], r[7]))]
+            old = [a + b for a, b in zip(old, r[11:13])]
+            n = str(idx).translate(sub)
+            base_name = "TensorRankLeaves3Heavy%d" % idx
+            bound_, nleaves_ = want[idx][0], want[idx][1]
+            main = read(os.path.join(LIN, base_name + "GF3.agda"))
+            no_axioms(self, main)
+            cmain = strip_comments(main)
+            self.assertIn("V%s-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B%s) r → %d ≤ r" % (n, n, bound_), cmain)
+            self.assertIn("tree%s : BT 13 %d 3 ω%s (Pos 3) (Out 3) T%s zero ε 13" % (n, bound_, n, n), cmain)
+            self.assertIn("bt-sound ω%s (Pos 3) (Out 3) T%s fzero cov%s tree%s r (rank-ix B%s ρ)" % ((n,) * 5), cmain)
+            split = nleaves_ > 1000                                        # 叶子数超过 1000 的才拆
+            self.assertEqual(os.path.exists(os.path.join(LIN, base_name + "DataGF3.agda")), split, idx)
+            parts = sorted(f for f in os.listdir(LIN) if f.startswith(base_name + "Part") and f.endswith(".agda"))
+            self.assertEqual(bool(parts), split, idx)
+            if not split:
+                # 单模块: 写法与轻条目相同, 基、13 个块的 eqA / eqB、每片叶子的定义、树都在这里
+                self.assertIn("B%s : Fin 3 → Mat₃" % n, cmain)
+                self.assertEqual(len(re.findall(r"^eqB%sₚ[0-9]+ fzero fzero fzero = refl" % n, cmain, re.M)), 13)
+                self.assertEqual(len(re.findall(r"^eqA%sₚ[0-9]+ fzero fzero fzero = refl" % n, cmain, re.M)), 13)
+                self.assertEqual(len(re.findall(r"^orth%sₗ[0-9]+ :" % n, cmain, re.M)) + len(re.findall(r"^s%sₗ[0-9]+ :" % n, cmain, re.M)), nleaves_)
+                self.assertNotIn("sub%s" % n, cmain)
+                continue
+            # 拆开: 共享数据模块只有基、候选、块; 每片叶子的定义跟着它的子树进了某个树模块; 主模块只有拼接与 V-bound
+            data = read(os.path.join(LIN, base_name + "DataGF3.agda"))
+            no_axioms(self, data)
+            cdata = strip_comments(data)
+            self.assertIn("B%s : Fin 3 → Mat₃" % n, cdata)
+            self.assertEqual(len(re.findall(r"^eqB%sₚ[0-9]+ fzero fzero fzero = refl" % n, cdata, re.M)), 13)
+            self.assertEqual(len(re.findall(r"^eqA%sₚ[0-9]+ fzero fzero fzero = refl" % n, cdata, re.M)), 13)
+            self.assertNotIn("orth%s" % n, cdata)
+            self.assertNotIn("tree%s" % n, cdata)
+            self.assertNotIn("B%s :" % n, cmain)                          # 主模块不重复定义任何数据
+            self.assertNotIn("eqA", cmain)
+            self.assertNotIn("leaf", cmain.replace("leaf′", ""))
+            leaves_in_parts = 0
+            defs_in_parts = 0
+            for f in parts:
+                ptext = read(os.path.join(LIN, f))
+                no_axioms(self, ptext)
+                cpt = strip_comments(ptext)
+                sizes = [int(x) for x in re.findall(r"^-- 子树 [0-9]+: 路径 .*?, ([0-9]+) 片叶子$", ptext, re.M)]
+                self.assertTrue(sizes, f)
+                self.assertLessEqual(sum(sizes), 1000, f)
+                leaves_in_parts += sum(sizes)
+                self.assertEqual(len(re.findall(r"^sub%sk[₀-₉]+t[₀-₉]+ : BT 13" % n, cpt, re.M)), len(sizes))
+                defs_in_parts += len(re.findall(r"^orth%sₗ[0-9]+ :" % n, cpt, re.M)) + len(re.findall(r"^s%sₗ[0-9]+ :" % n, cpt, re.M))
+                self.assertIn("open import Sovereign.Algebra.LinearAlgebra.%sDataGF3" % base_name, cpt)
+            self.assertEqual(leaves_in_parts, nleaves_, idx)             # 每片叶子恰属于一个树模块
+            self.assertEqual(defs_in_parts, nleaves_, idx)               # 它的定义也恰在那里
+            for f in parts:
+                self.assertIn("open import Sovereign.Algebra.LinearAlgebra.%s\n" % f[:-5], strip_comments(main))
+        self.assertEqual(tot, [17623, 20837, 3262, 14361, 234, 10, 3])
+        self.assertEqual(old, [188, 6434])
 
     def test_oracle_catches_wrong_transport(self):
         # oracle 子的区分力: 第一版公式（第三因子按 E_k′k 读）在有转置的块与 104 个无转置的块上不成立; 交叉读法用错也不成立
@@ -862,11 +946,15 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             self.assertLess(M.rank3(M.submatrix(Fm, list(range(9)), cols_all[:9]), 9), 9)
 
     def test_d3_coverage(self):
-        # 汇总: 证书里 d = 3 的 84 条里 63 条的界是内核定理（名字在下面五个模块里, 数值与证书逐条相同）, 21 条回溯重条目没有做
+        # 汇总: 证书里 d = 3 的 84 条的界全部是内核定理（名字在 M46 / M55 / M56 / M57 / M43 与 18 个重条目分册里, 数值与证书逐条相同）
         M = self.mod
         sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
         orbits, archive, base, F = M.load_certificate()
         files = {os.path.basename(p): read(p) for p in (AGDA_LV3, AGDA_L3T, AGDA_L3D, AGDA_L3F, AGDA_FP2)}
+        for idx in M.D3_HEAVY_TREES:
+            pth = os.path.join(LIN, "TensorRankLeaves3Heavy%dGF3.agda" % idx)
+            self.assertTrue(os.path.exists(pth), pth)
+            files[os.path.basename(pth)] = read(pth)
         d3 = [o for o in orbits if 9 - len(o["rows"]) == 3]
         self.assertEqual(len(d3), 84)
         kinds = {}
@@ -879,9 +967,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             name = {19: ("V₁₉-bound′", "TensorRankLeaves3GF3.agda"), 22: ("V₂₂-bound′", "TensorRankLeaves3GF3.agda"),
                     20: ("V₂₀-bound", "TensorRankForced3bGF3.agda")}.get(idx, ("V%s-bound" % n, None))
             where = [f for f, text in files.items() if sig_in(text, name[0])]
-            if kind == "backtracking" and not where:
-                heavy.append((idx, bound))
-                continue
+            self.assertTrue(where, (idx, name))                        # 84 条全部有了
             self.assertEqual(len(where), 1, (idx, name, where))
             if name[1] is not None:
                 self.assertEqual(where, [name[1]])
@@ -892,9 +978,41 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             self.assertTrue(re.search(r"^" + re.escape(stmt) + r"\s*$", code, re.M), (idx, stmt))
             done += 1
         self.assertEqual(kinds, {"backtracking": 38, "degenerate": 41, "flatten": 4, "forced": 1})
-        self.assertEqual(done, 63)
-        self.assertEqual(sorted(heavy), [(31, 11), (32, 11), (35, 12), (36, 12), (39, 12), (40, 11), (41, 11), (43, 11), (44, 11), (45, 12),
-                                         (49, 11), (50, 11), (55, 12), (58, 12), (60, 12), (64, 12), (65, 12), (67, 12), (69, 11), (70, 12), (88, 13)])
+        self.assertEqual(done, 84)
+        self.assertEqual(heavy, [])
+
+    def test_generated_files_reproducible(self):
+        # 生成的 Agda 件与仓库里的生成器逐字节相同（M53 / M55 / M56 / M57; 重条目分册要两分钟, 设 GEN_HEAVY=1 才一并比较）
+        M = self.mod
+        sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+        tmp = tempfile.mkdtemp()
+        light = [str(i) for i in M.D3_LIGHT_TREES]
+        jobs = [("gen_m53.py", ["TensorRankPlaneFlatGF3.agda"]),
+                ("gen_m55.py", ["TensorRankLeaves3TreeGF3.agda", "TensorRankLeaves3TreeGF3"] + light),
+                ("gen_m56.py", ["TensorRankLeaves3DegenerateGF3.agda", "TensorRankLeaves3DegenerateGF3"]),
+                ("gen_m57.py", ["TensorRankLeaves3FlatGF3.agda"])]
+        if os.environ.get("GEN_HEAVY") == "1":
+            jobs += [("gen_m55.py", ["TensorRankLeaves3Heavy%dGF3.agda" % i, "TensorRankLeaves3Heavy%dGF3" % i, str(i)])
+                     for i in M.D3_HEAVY_TREES]
+        compared = 0
+        for script, args in jobs:
+            out = os.path.join(tmp, args[0])
+            r = subprocess.run([sys.executable, "-I", os.path.join(GEN, script), ROOT, out] + args[1:],
+                               capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, (script, r.stderr[-1200:]))
+            stem = args[0][:-5]
+            names = [f for f in os.listdir(tmp) if f == args[0] or (f.startswith(stem + "Data") or f.startswith(stem + "Part"))
+                     and f.endswith(".agda")]
+            self.assertIn(args[0], names)
+            for f in names:
+                with open(os.path.join(tmp, f), "rb") as fh:
+                    a = fh.read()
+                with open(os.path.join(LIN, f), "rb") as fh:
+                    b = fh.read()
+                self.assertEqual(a, b, f)
+                self.assertGreater(len(b), 0)
+                compared += 1
+        self.assertGreaterEqual(compared, 4)
 
     def test_flat_entries(self):
         # oracle 癸: 十条 flatten 条目的数值与负对照

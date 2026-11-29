@@ -1,31 +1,33 @@
 {-# OPTIONS --rewriting --guardedness #-}
 
 -- | Sovereign.Algebra.LinearAlgebra.TensorRankLeaves3TreeGF3
--- M55: 证书里 d = 3 的 backtracking 条目进内核 —— 回溯树建在 M49 上, 平面叶子经 M54 的搬运定理（2026-11-29 登记; 立项书 F-T8b）。
+-- M55: 证书里 d = 3 的 backtracking 轻条目进内核 —— 回溯树建在 M49 上, 平面叶子经 M54 的搬运定理（2026-11-29 登记; 立项书 F-T8b）。
 --
 -- 数学背景
 --   d = 3（6 条约束的零空间）的 backtracking 条目共 38 条: 轨道 28、63 已在 M46（深度 1 的树）;
---   本件做其中 15 条（= 叶子数 ≤ 61 的轻条目去掉已在 M46 的 2 条）: 轨道 23, 24, 25, 27, 29, 30, 100, 101, 33, 51, 37, 38, 71, 73, 79, 界分别是 10, 10, 10, 10, 10, 10, 13, 13, 12, 12, 11, 11, 12, 12, 13。
---   合计 380 片叶子（直线 0、平面 380）、338 个内部节点、195 个平面块（每条恰 13 个 = V 的 13 个超平面, 按叶子子空间去重）;
---   8 条的树有叶子只选路径的一部分（一般 mask）; mask 的格数分布 {1: 207, 2: 90, 3: 48, 4: 3, 5: 32}。
+--   叶子数 ≤ 61 的一共 20 条, 去掉那 2 条是 18 条, 全在本件: 轨道 23, 24, 25, 27, 29, 30, 31, 33, 37, 38, 51, 64, 67, 71, 73, 79, 100, 101, 界分别是 10, 10, 10, 10, 10, 10, 11, 12, 11, 11, 12, 12, 12, 12, 12, 13, 13, 13。
+--   （更正 2026-11-29: 本件第一版只有 15 条, 漏了轨道 31 / 64 / 67——候选清单是凭印象列的; 现在清单由程序按叶子数给出。）
+--   合计 419 片叶子（直线 0、平面 419）、349 个内部节点、234 个平面块（每条恰 13 个 = V 的 13 个超平面, 按叶子子空间去重）;
+--   8 条的树有叶子只选路径的一部分（一般 mask）; mask 的格数分布 {1: 243, 2: 90, 3: 50, 4: 3, 5: 33}。
 --   · 候选 13 条 = V 的 13 个类。证书的「极小约束」是 V^⊥ 的陪集代表, 起作用的是它限制到 V 上的泛函 ⟨B_k, m_i⟩。
 --   · 树的形状（哪些节点是叶子、每片叶子的 mask）取自 .btp 轨迹的重放, 与验证端的 DFS 逐条一致。
 --     节点用 M49 的 ★ upto: 只写真实的孩子; mask 用 M49 的 tab₁ / tab₂ / tab₃ 与它们的单射引理（格数 ≥ 4 的叶子逐片写）;
---     平面叶子用 M49 的 ★ leaf′: 同一块的叶子共用一张按候选编号查的正交性表, 每片叶子只给「格 → 候选编号」。
+--     平面叶子用 M49 的 ★ leaf′: 同一块的叶子共用一张按候选编号查的正交性表, 每片叶子只给「格 → 候选编号」（按块择短）。
 --   · 直线叶子: 不搬运, 界由 M50 的 ★ line-bound≡ 给出（任何直线上都成立）。
 --   · 平面叶子: 证书给每片叶子存了见证 (q_l, q_t, s_r), 满足叶子子空间 W = {(q_lᵀ·N·s_r⁻ᵀ)^(ᵀ) : N ∈ V′}（V′ 是目标轨道的规范子空间）。
 --     每块给出 L = q_lᵀ、R = s_r⁻ᵀ 与它们的逆 L̂、R̂, 令 C_k = L·B′_k·R（有转置的 5 个块取转置）, A 是 C 在 V 的基上的坐标;
 --     两条闭项矩阵等式 eqA（Σ_l A k l ⊗ B l ≡ C k）与 eqB（L̂·C_k·R̂ ≡ B′_k, 同时核对 L̂、R̂ 确是逆）由内核归约核对,
 --     再由 M54 的 ★★ transport-mat（有转置: transport-matᵀ）搬到规范平面。同一个叶子子空间的多片叶子共用一个块（见证取第一片的）。
---     目标平面: 轨道 4（flatten, 6）; 轨道 5（forced, 9）; 轨道 6（flatten, 6）; 轨道 7（flatten, 9）; 轨道 8（backtracking, 8）; 轨道 9（flatten, 9）; 轨道 10（flatten, 9）; 轨道 11（backtracking, 10）; 轨道 12（flatten, 9）; 轨道 13（backtracking, 11）; 轨道 14（backtracking, 10）; 轨道 16（backtracking, 11）; 轨道 17（backtracking, 12）。其中 104 个块上第一版的错误公式（见 M54 头部）被数值核对否掉。
+--     目标平面: 轨道 4（flatten, 6）; 轨道 5（forced, 9）; 轨道 6（flatten, 6）; 轨道 7（flatten, 9）; 轨道 8（backtracking, 8）; 轨道 9（flatten, 9）; 轨道 10（flatten, 9）; 轨道 11（backtracking, 10）; 轨道 12（flatten, 9）; 轨道 13（backtracking, 11）; 轨道 14（backtracking, 10）; 轨道 16（backtracking, 11）; 轨道 17（backtracking, 12）。其中 137 个块上第一版的错误公式（见 M54 头部）被数值核对否掉。
 --   · 目标轨道 5 在库里的基（M41 的 B₅）不是证书规范代表的零空间基: 落到规范基 Bc₅ 之后再搬一次（§1 的 X₅、Y₅）才得到 B₅。
+--     轨道 5 的那几件（Bc₅、X₅、Y₅、eqBc₅）定义在本件, 重条目分册从这里 import。
+--   · 其余 18 条（叶子数 133–2663）做法完全相同, 一条一个模块: TensorRankLeaves3Heavy<轨道>GF3（同一个生成器）。
 --
 -- 本件给出的（都是内核定理, 名字逐条可查）
 --   每个轨道: B、ω、cov、平面块的 L / R / L̂ / R̂ / C / A / eqA / eqB / hyp, 每片叶子的 A / M / orth（/ hyp）, tree, ★★ V-bound（至少 L 项）。
 --
 -- 诚实边界
---   · 只是 15 条条目: 38 条里 2 条在 M46、15 条在此, 其余 21 条未做（叶子数在 133 到 2663 之间, 按片存数据体量太大）;
---     叶子的界都是下界, 不是真实秩。
+--   · 只是 18 条轻条目: 38 条里 2 条在 M46、18 条在此、18 条在重条目分册; 叶子的界都是下界, 不是真实秩。
 --   · 见证 (q_l, q_t, s_r) 的来源是证书, 本件只做闭项核对, 不自己搜索群元素, 也不证明 W = {L·N·R}。
 --   · 不改进全空间的内核下界（仍是 11, M37）。
 --
@@ -5525,1769 +5527,936 @@ V₃₀-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₃₀) r
 V₃₀-bound r ρ = bt-sound ω₃₀ (Pos 3) (Out 3) T₃₀ fzero cov₃₀ tree₃₀ r (rank-ix B₃₀ ρ)
 
 --------------------------------------------------------------------------------
--- §9 轨道 100: 212210100; 200001010; 120100001, 界 13
+-- §9 轨道 31: 002010100; 000000010; 000000001, 界 11
 --------------------------------------------------------------------------------
 
-B₁₀₀ : Fin 3 → Mat₃
-B₁₀₀ fzero i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-B₁₀₀ (fsuc fzero) i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-B₁₀₀ (fsuc (fsuc fzero)) i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+B₃₁ : Fin 3 → Mat₃
+B₃₁ fzero i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₃₁ (fsuc fzero) i j = (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))
+B₃₁ (fsuc (fsuc fzero)) i j = (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero)))))
 
-T₁₀₀ : Fin 3 → Pos 3 → Out 3 → Trit
-T₁₀₀ = ix B₁₀₀
+T₃₁ : Fin 3 → Pos 3 → Out 3 → Trit
+T₃₁ = ix B₃₁
 
 -- 十三条候选限制到 V 上的泛函
-ω₁₀₀ : Fin 13 → Fin 3 → Trit
-ω₁₀₀ fzero = vec₃ T₂ T₂ T₁
-ω₁₀₀ (fsuc fzero) = vec₃ T₁ T₀ T₂
-ω₁₀₀ (fsuc (fsuc fzero)) = vec₃ T₀ T₂ T₀
-ω₁₀₀ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₁ T₁
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₂ T₀ T₀
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₁ T₂ T₁
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₀ T₁ T₂
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₀ T₀ T₂
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₀
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₁ T₁ T₁
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₁ T₀ T₁
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₀ T₂ T₂
-ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₂ T₁ T₀
+ω₃₁ : Fin 13 → Fin 3 → Trit
+ω₃₁ fzero = vec₃ T₂ T₀ T₀
+ω₃₁ (fsuc fzero) = vec₃ T₀ T₁ T₀
+ω₃₁ (fsuc (fsuc fzero)) = vec₃ T₂ T₁ T₀
+ω₃₁ (fsuc (fsuc (fsuc fzero))) = vec₃ T₁ T₁ T₀
+ω₃₁ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₀ T₀ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₂ T₀ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₁ T₀ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₀ T₁ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₁ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₁ T₁ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₀ T₂ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₂ T₂ T₁
+ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₁ T₂ T₁
 
 -- 覆盖表: 26 个非零向量各自与哪条候选成比例
-go₁₀₀ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+go₃₁ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
   (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
-  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₀ i k))))
-go₁₀₀ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
-go₁₀₀ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-go₁₀₀ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-go₁₀₀ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₁₀₀ (fsuc (fsuc fzero))) refl refl refl k))
-go₁₀₀ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₁₀₀ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₁₀₀ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₁₀₀ (fsuc (fsuc fzero))) refl refl refl k))
-go₁₀₀ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₁₀₀ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₁₀₀ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₁₀₀ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₁₀₀ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₁ (ω₁₀₀ (fsuc fzero)) refl refl refl k))
-go₁₀₀ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₁₀₀ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
-go₁₀₀ T₁ T₁ T₂ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₁₀₀ fzero) refl refl refl k))
-go₁₀₀ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-go₁₀₀ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₁₀₀ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₁₀₀ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₁₀₀ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₂ (ω₁₀₀ (fsuc fzero)) refl refl refl k))
-go₁₀₀ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₁₀₀ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-go₁₀₀ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₁₀₀ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₁₀₀ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₁₀₀ T₂ T₂ T₁ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₁₀₀ fzero) refl refl refl k))
-go₁₀₀ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₃₁ i k))))
+go₃₁ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₃₁ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₃₁ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₃₁ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₁ (ω₃₁ (fsuc fzero)) refl refl refl k))
+go₃₁ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₃₁ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₃₁ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₂ (ω₃₁ (fsuc fzero)) refl refl refl k))
+go₃₁ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₃₁ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₃₁ T₁ T₀ T₀ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₃₁ fzero) refl refl refl k))
+go₃₁ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₃₁ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₃₁ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₁ (ω₃₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₃₁ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₃₁ T₁ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₃₁ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₃₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₃₁ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₃₁ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₃₁ T₂ T₀ T₀ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₃₁ fzero) refl refl refl k))
+go₃₁ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₃₁ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₃₁ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₃₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₃₁ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₃₁ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₃₁ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₂ (ω₃₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₃₁ T₂ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₃₁ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₃₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
 
-cov₁₀₀ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₀ i k))))
-cov₁₀₀ a (k , hk) = go₁₀₀ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+cov₃₁ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₃₁ i k))))
+cov₃₁ a (k , hk) = go₃₁ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
 
 -- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
---   块 0: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 201100112（无转置）
-L₁₀₀ₚ0 : Mat₃
-L₁₀₀ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ0 : Mat₃
-R₁₀₀ₚ0 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₀ₚ0 : Mat₃
-L̂₁₀₀ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ0 : Mat₃
-R̂₁₀₀ₚ0 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ0 : Fin 2 → Mat₃
-C₁₀₀ₚ0 k = (mm₃ L₁₀₀ₚ0 (mm₃ (B₁₇ k) R₁₀₀ₚ0))
-A₁₀₀ₚ0 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ0 fzero = vec₃ T₂ T₂ T₁
-A₁₀₀ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₂
-eqA₁₀₀ₚ0 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ0 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ0 k i j)
-eqA₁₀₀ₚ0 fzero fzero fzero = refl
-eqA₁₀₀ₚ0 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ0 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ0 (C₁₀₀ₚ0 k)) R̂₁₀₀ₚ0) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ0 fzero fzero fzero = refl
-eqB₁₀₀ₚ0 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ0 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ0 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ0 L̂₁₀₀ₚ0 R̂₁₀₀ₚ0 B₁₇ eqB₁₀₀ₚ0 (to-basis C₁₀₀ₚ0 (leaf-coef B₁₀₀ A₁₀₀ₚ0 C₁₀₀ₚ0 eqA₁₀₀ₚ0 ρ)))
+--   块 0: 目标轨道 4（flatten, 界 6）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200212222（无转置）
+L₃₁ₚ0 : Mat₃
+L₃₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ0 : Mat₃
+R₃₁ₚ0 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ0 : Mat₃
+L̂₃₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ0 : Mat₃
+R̂₃₁ₚ0 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ0 : Fin 2 → Mat₃
+C₃₁ₚ0 k = (mm₃ L₃₁ₚ0 (mm₃ (B₄ k) R₃₁ₚ0))
+A₃₁ₚ0 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ0 fzero = vec₃ T₀ T₂ T₁
+A₃₁ₚ0 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₃₁ₚ0 : ∀ k i j → sumFin (λ l → (A₃₁ₚ0 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ0 k i j)
+eqA₃₁ₚ0 fzero fzero fzero = refl
+eqA₃₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ0 (C₃₁ₚ0 k)) R̂₃₁ₚ0) i j ≡ (B₄ k i j)
+eqB₃₁ₚ0 fzero fzero fzero = refl
+eqB₃₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ0 c k) ⊗ (T₃₁ k y z))) r → 6 ≤ r
+hyp₃₁ₚ0 {r} ρ = V₄-bound r (transport-mat C₃₁ₚ0 L̂₃₁ₚ0 R̂₃₁ₚ0 B₄ eqB₃₁ₚ0 (to-basis C₃₁ₚ0 (leaf-coef B₃₁ A₃₁ₚ0 C₃₁ₚ0 eqA₃₁ₚ0 ρ)))
 
 
---   块 1: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 200020102（无转置）
-L₁₀₀ₚ1 : Mat₃
-L₁₀₀ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ1 : Mat₃
-R₁₀₀ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ1 : Mat₃
-L̂₁₀₀ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ1 : Mat₃
-R̂₁₀₀ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ1 : Fin 2 → Mat₃
-C₁₀₀ₚ1 k = (mm₃ L₁₀₀ₚ1 (mm₃ (B₁₇ k) R₁₀₀ₚ1))
-A₁₀₀ₚ1 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ1 fzero = vec₃ T₁ T₁ T₁
-A₁₀₀ₚ1 (fsuc fzero) = vec₃ T₁ T₀ T₁
-eqA₁₀₀ₚ1 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ1 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ1 k i j)
-eqA₁₀₀ₚ1 fzero fzero fzero = refl
-eqA₁₀₀ₚ1 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ1 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ1 (C₁₀₀ₚ1 k)) R̂₁₀₀ₚ1) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ1 fzero fzero fzero = refl
-eqB₁₀₀ₚ1 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ1 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ1 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ1 L̂₁₀₀ₚ1 R̂₁₀₀ₚ1 B₁₇ eqB₁₀₀ₚ1 (to-basis C₁₀₀ₚ1 (leaf-coef B₁₀₀ A₁₀₀ₚ1 C₁₀₀ₚ1 eqA₁₀₀ₚ1 ρ)))
+--   块 1: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200020202（无转置）
+L₃₁ₚ1 : Mat₃
+L₃₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ1 : Mat₃
+R₃₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ1 : Mat₃
+L̂₃₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ1 : Mat₃
+R̂₃₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ1 : Fin 2 → Mat₃
+C₃₁ₚ1 k = (mm₃ L₃₁ₚ1 (mm₃ (B₁₁ k) R₃₁ₚ1))
+A₃₁ₚ1 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ1 fzero = vec₃ T₂ T₀ T₁
+A₃₁ₚ1 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₃₁ₚ1 : ∀ k i j → sumFin (λ l → (A₃₁ₚ1 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ1 k i j)
+eqA₃₁ₚ1 fzero fzero fzero = refl
+eqA₃₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ1 (C₃₁ₚ1 k)) R̂₃₁ₚ1) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ1 fzero fzero fzero = refl
+eqB₃₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ1 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ1 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ1 L̂₃₁ₚ1 R̂₃₁ₚ1 B₁₁ eqB₃₁ₚ1 (to-basis C₃₁ₚ1 (leaf-coef B₃₁ A₃₁ₚ1 C₃₁ₚ1 eqA₃₁ₚ1 ρ)))
 
 
---   块 2: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 002220020（无转置）
-L₁₀₀ₚ2 : Mat₃
-L₁₀₀ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ2 : Mat₃
-R₁₀₀ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₀ₚ2 : Mat₃
-L̂₁₀₀ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ2 : Mat₃
-R̂₁₀₀ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-C₁₀₀ₚ2 : Fin 2 → Mat₃
-C₁₀₀ₚ2 k = (mm₃ L₁₀₀ₚ2 (mm₃ (B₁₇ k) R₁₀₀ₚ2))
-A₁₀₀ₚ2 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ2 fzero = vec₃ T₁ T₀ T₁
-A₁₀₀ₚ2 (fsuc fzero) = vec₃ T₀ T₀ T₁
-eqA₁₀₀ₚ2 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ2 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ2 k i j)
-eqA₁₀₀ₚ2 fzero fzero fzero = refl
-eqA₁₀₀ₚ2 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ2 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ2 (C₁₀₀ₚ2 k)) R̂₁₀₀ₚ2) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ2 fzero fzero fzero = refl
-eqB₁₀₀ₚ2 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ2 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ2 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ2 L̂₁₀₀ₚ2 R̂₁₀₀ₚ2 B₁₇ eqB₁₀₀ₚ2 (to-basis C₁₀₀ₚ2 (leaf-coef B₁₀₀ A₁₀₀ₚ2 C₁₀₀ₚ2 eqA₁₀₀ₚ2 ρ)))
+--   块 2: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200120202（无转置）
+L₃₁ₚ2 : Mat₃
+L₃₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ2 : Mat₃
+R₃₁ₚ2 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ2 : Mat₃
+L̂₃₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ2 : Mat₃
+R̂₃₁ₚ2 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ2 : Fin 2 → Mat₃
+C₃₁ₚ2 k = (mm₃ L₃₁ₚ2 (mm₃ (B₁₁ k) R₃₁ₚ2))
+A₃₁ₚ2 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ2 fzero = vec₃ T₂ T₂ T₁
+A₃₁ₚ2 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₃₁ₚ2 : ∀ k i j → sumFin (λ l → (A₃₁ₚ2 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ2 k i j)
+eqA₃₁ₚ2 fzero fzero fzero = refl
+eqA₃₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ2 (C₃₁ₚ2 k)) R̂₃₁ₚ2) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ2 fzero fzero fzero = refl
+eqB₃₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ2 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ2 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ2 L̂₃₁ₚ2 R̂₃₁ₚ2 B₁₁ eqB₃₁ₚ2 (to-basis C₃₁ₚ2 (leaf-coef B₃₁ A₃₁ₚ2 C₃₁ₚ2 eqA₃₁ₚ2 ρ)))
 
 
---   块 3: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 202210122（无转置）
-L₁₀₀ₚ3 : Mat₃
-L₁₀₀ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ3 : Mat₃
-R₁₀₀ₚ3 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ3 : Mat₃
-L̂₁₀₀ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ3 : Mat₃
-R̂₁₀₀ₚ3 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ3 : Fin 2 → Mat₃
-C₁₀₀ₚ3 k = (mm₃ L₁₀₀ₚ3 (mm₃ (B₁₇ k) R₁₀₀ₚ3))
-A₁₀₀ₚ3 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ3 fzero = vec₃ T₀ T₂ T₁
-A₁₀₀ₚ3 (fsuc fzero) = vec₃ T₁ T₁ T₀
-eqA₁₀₀ₚ3 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ3 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ3 k i j)
-eqA₁₀₀ₚ3 fzero fzero fzero = refl
-eqA₁₀₀ₚ3 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ3 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ3 (C₁₀₀ₚ3 k)) R̂₁₀₀ₚ3) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ3 fzero fzero fzero = refl
-eqB₁₀₀ₚ3 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ3 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ3 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ3 L̂₁₀₀ₚ3 R̂₁₀₀ₚ3 B₁₇ eqB₁₀₀ₚ3 (to-basis C₁₀₀ₚ3 (leaf-coef B₁₀₀ A₁₀₀ₚ3 C₁₀₀ₚ3 eqA₁₀₀ₚ3 ρ)))
+--   块 3: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200220202（无转置）
+L₃₁ₚ3 : Mat₃
+L₃₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ3 : Mat₃
+R₃₁ₚ3 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ3 : Mat₃
+L̂₃₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ3 : Mat₃
+R̂₃₁ₚ3 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ3 : Fin 2 → Mat₃
+C₃₁ₚ3 k = (mm₃ L₃₁ₚ3 (mm₃ (B₁₁ k) R₃₁ₚ3))
+A₃₁ₚ3 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ3 fzero = vec₃ T₂ T₁ T₁
+A₃₁ₚ3 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₃₁ₚ3 : ∀ k i j → sumFin (λ l → (A₃₁ₚ3 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ3 k i j)
+eqA₃₁ₚ3 fzero fzero fzero = refl
+eqA₃₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ3 (C₃₁ₚ3 k)) R̂₃₁ₚ3) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ3 fzero fzero fzero = refl
+eqB₃₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ3 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ3 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ3 L̂₃₁ₚ3 R̂₃₁ₚ3 B₁₁ eqB₃₁ₚ3 (to-basis C₃₁ₚ3 (leaf-coef B₃₁ A₃₁ₚ3 C₃₁ₚ3 eqA₃₁ₚ3 ρ)))
 
 
---   块 4: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 020002200（无转置）
-L₁₀₀ₚ4 : Mat₃
-L₁₀₀ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ4 : Mat₃
-R₁₀₀ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-L̂₁₀₀ₚ4 : Mat₃
-L̂₁₀₀ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ4 : Mat₃
-R̂₁₀₀ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₀ₚ4 : Fin 2 → Mat₃
-C₁₀₀ₚ4 k = (mm₃ L₁₀₀ₚ4 (mm₃ (B₁₇ k) R₁₀₀ₚ4))
-A₁₀₀ₚ4 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ4 fzero = vec₃ T₀ T₁ T₁
-A₁₀₀ₚ4 (fsuc fzero) = vec₃ T₀ T₁ T₀
-eqA₁₀₀ₚ4 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ4 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ4 k i j)
-eqA₁₀₀ₚ4 fzero fzero fzero = refl
-eqA₁₀₀ₚ4 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ4 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ4 (C₁₀₀ₚ4 k)) R̂₁₀₀ₚ4) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ4 fzero fzero fzero = refl
-eqB₁₀₀ₚ4 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ4 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ4 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ4 L̂₁₀₀ₚ4 R̂₁₀₀ₚ4 B₁₇ eqB₁₀₀ₚ4 (to-basis C₁₀₀ₚ4 (leaf-coef B₁₀₀ A₁₀₀ₚ4 C₁₀₀ₚ4 eqA₁₀₀ₚ4 ρ)))
+--   块 4: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 010100001, q_t = 000000000, s_r = 100002220（无转置）
+L₃₁ₚ4 : Mat₃
+L₃₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ4 : Mat₃
+R₃₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₃₁ₚ4 : Mat₃
+L̂₃₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ4 : Mat₃
+R̂₃₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₃₁ₚ4 : Fin 2 → Mat₃
+C₃₁ₚ4 k = (mm₃ L₃₁ₚ4 (mm₃ (B₁₁ k) R₃₁ₚ4))
+A₃₁ₚ4 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ4 fzero = vec₃ T₁ T₂ T₀
+A₃₁ₚ4 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₃₁ₚ4 : ∀ k i j → sumFin (λ l → (A₃₁ₚ4 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ4 k i j)
+eqA₃₁ₚ4 fzero fzero fzero = refl
+eqA₃₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ4 (C₃₁ₚ4 k)) R̂₃₁ₚ4) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ4 fzero fzero fzero = refl
+eqB₃₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ4 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ4 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ4 L̂₃₁ₚ4 R̂₃₁ₚ4 B₁₁ eqB₃₁ₚ4 (to-basis C₃₁ₚ4 (leaf-coef B₃₁ A₃₁ₚ4 C₃₁ₚ4 eqA₃₁ₚ4 ρ)))
 
 
---   块 5: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 211101212（无转置）
-L₁₀₀ₚ5 : Mat₃
-L₁₀₀ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ5 : Mat₃
-R₁₀₀ₚ5 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ5 : Mat₃
-L̂₁₀₀ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ5 : Mat₃
-R̂₁₀₀ₚ5 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ5 : Fin 2 → Mat₃
-C₁₀₀ₚ5 k = (mm₃ L₁₀₀ₚ5 (mm₃ (B₁₇ k) R₁₀₀ₚ5))
-A₁₀₀ₚ5 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ5 fzero = vec₃ T₁ T₂ T₁
-A₁₀₀ₚ5 (fsuc fzero) = vec₃ T₂ T₀ T₁
-eqA₁₀₀ₚ5 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ5 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ5 k i j)
-eqA₁₀₀ₚ5 fzero fzero fzero = refl
-eqA₁₀₀ₚ5 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ5 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ5 (C₁₀₀ₚ5 k)) R̂₁₀₀ₚ5) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ5 fzero fzero fzero = refl
-eqB₁₀₀ₚ5 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ5 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ5 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ5 L̂₁₀₀ₚ5 R̂₁₀₀ₚ5 B₁₇ eqB₁₀₀ₚ5 (to-basis C₁₀₀ₚ5 (leaf-coef B₁₀₀ A₁₀₀ₚ5 C₁₀₀ₚ5 eqA₁₀₀ₚ5 ρ)))
+--   块 5: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 010100001, q_t = 000000000, s_r = 100102220（无转置）
+L₃₁ₚ5 : Mat₃
+L₃₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ5 : Mat₃
+R₃₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₃₁ₚ5 : Mat₃
+L̂₃₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ5 : Mat₃
+R̂₃₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₃₁ₚ5 : Fin 2 → Mat₃
+C₃₁ₚ5 k = (mm₃ L₃₁ₚ5 (mm₃ (B₁₁ k) R₃₁ₚ5))
+A₃₁ₚ5 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ5 fzero = vec₃ T₁ T₂ T₁
+A₃₁ₚ5 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₃₁ₚ5 : ∀ k i j → sumFin (λ l → (A₃₁ₚ5 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ5 k i j)
+eqA₃₁ₚ5 fzero fzero fzero = refl
+eqA₃₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ5 (C₃₁ₚ5 k)) R̂₃₁ₚ5) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ5 fzero fzero fzero = refl
+eqB₃₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ5 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ5 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ5 L̂₃₁ₚ5 R̂₃₁ₚ5 B₁₁ eqB₃₁ₚ5 (to-basis C₃₁ₚ5 (leaf-coef B₃₁ A₃₁ₚ5 C₃₁ₚ5 eqA₃₁ₚ5 ρ)))
 
 
---   块 6: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 221102012（无转置）
-L₁₀₀ₚ6 : Mat₃
-L₁₀₀ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ6 : Mat₃
-R₁₀₀ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ6 : Mat₃
-L̂₁₀₀ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ6 : Mat₃
-R̂₁₀₀ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ6 : Fin 2 → Mat₃
-C₁₀₀ₚ6 k = (mm₃ L₁₀₀ₚ6 (mm₃ (B₁₇ k) R₁₀₀ₚ6))
-A₁₀₀ₚ6 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ6 fzero = vec₃ T₁ T₂ T₂
-A₁₀₀ₚ6 (fsuc fzero) = vec₃ T₁ T₁ T₁
-eqA₁₀₀ₚ6 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ6 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ6 k i j)
-eqA₁₀₀ₚ6 fzero fzero fzero = refl
-eqA₁₀₀ₚ6 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ6 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ6 (C₁₀₀ₚ6 k)) R̂₁₀₀ₚ6) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ6 fzero fzero fzero = refl
-eqB₁₀₀ₚ6 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ6 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ6 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ6 L̂₁₀₀ₚ6 R̂₁₀₀ₚ6 B₁₇ eqB₁₀₀ₚ6 (to-basis C₁₀₀ₚ6 (leaf-coef B₁₀₀ A₁₀₀ₚ6 C₁₀₀ₚ6 eqA₁₀₀ₚ6 ρ)))
+--   块 6: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 010100001, q_t = 000000000, s_r = 100202220（无转置）
+L₃₁ₚ6 : Mat₃
+L₃₁ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ6 : Mat₃
+R₃₁ₚ6 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₃₁ₚ6 : Mat₃
+L̂₃₁ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ6 : Mat₃
+R̂₃₁ₚ6 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₃₁ₚ6 : Fin 2 → Mat₃
+C₃₁ₚ6 k = (mm₃ L₃₁ₚ6 (mm₃ (B₁₁ k) R₃₁ₚ6))
+A₃₁ₚ6 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ6 fzero = vec₃ T₁ T₂ T₂
+A₃₁ₚ6 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₃₁ₚ6 : ∀ k i j → sumFin (λ l → (A₃₁ₚ6 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ6 k i j)
+eqA₃₁ₚ6 fzero fzero fzero = refl
+eqA₃₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ6 (C₃₁ₚ6 k)) R̂₃₁ₚ6) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ6 fzero fzero fzero = refl
+eqB₃₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ6 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ6 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ6 L̂₃₁ₚ6 R̂₃₁ₚ6 B₁₁ eqB₃₁ₚ6 (to-basis C₃₁ₚ6 (leaf-coef B₃₁ A₃₁ₚ6 C₃₁ₚ6 eqA₃₁ₚ6 ρ)))
 
 
---   块 7: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 220022002（无转置）
-L₁₀₀ₚ7 : Mat₃
-L₁₀₀ₚ7 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ7 : Mat₃
-R₁₀₀ₚ7 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ7 : Mat₃
-L̂₁₀₀ₚ7 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ7 : Mat₃
-R̂₁₀₀ₚ7 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ7 : Fin 2 → Mat₃
-C₁₀₀ₚ7 k = (mm₃ L₁₀₀ₚ7 (mm₃ (B₁₇ k) R₁₀₀ₚ7))
-A₁₀₀ₚ7 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ7 fzero = vec₃ T₀ T₁ T₀
-A₁₀₀ₚ7 (fsuc fzero) = vec₃ T₁ T₀ T₀
-eqA₁₀₀ₚ7 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ7 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ7 k i j)
-eqA₁₀₀ₚ7 fzero fzero fzero = refl
-eqA₁₀₀ₚ7 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ7 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ7 (C₁₀₀ₚ7 k)) R̂₁₀₀ₚ7) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ7 fzero fzero fzero = refl
-eqB₁₀₀ₚ7 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ7 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ7 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ7 L̂₁₀₀ₚ7 R̂₁₀₀ₚ7 B₁₇ eqB₁₀₀ₚ7 (to-basis C₁₀₀ₚ7 (leaf-coef B₁₀₀ A₁₀₀ₚ7 C₁₀₀ₚ7 eqA₁₀₀ₚ7 ρ)))
+--   块 7: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100210001, q_t = 000000000, s_r = 200022202（无转置）
+L₃₁ₚ7 : Mat₃
+L₃₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ7 : Mat₃
+R₃₁ₚ7 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ7 : Mat₃
+L̂₃₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ7 : Mat₃
+R̂₃₁ₚ7 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ7 : Fin 2 → Mat₃
+C₃₁ₚ7 k = (mm₃ L₃₁ₚ7 (mm₃ (B₁₁ k) R₃₁ₚ7))
+A₃₁ₚ7 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ7 fzero = vec₃ T₂ T₂ T₁
+A₃₁ₚ7 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₃₁ₚ7 : ∀ k i j → sumFin (λ l → (A₃₁ₚ7 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ7 k i j)
+eqA₃₁ₚ7 fzero fzero fzero = refl
+eqA₃₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ7 (C₃₁ₚ7 k)) R̂₃₁ₚ7) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ7 fzero fzero fzero = refl
+eqB₃₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ7 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ7 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ7 L̂₃₁ₚ7 R̂₃₁ₚ7 B₁₁ eqB₃₁ₚ7 (to-basis C₃₁ₚ7 (leaf-coef B₃₁ A₃₁ₚ7 C₃₁ₚ7 eqA₃₁ₚ7 ρ)))
 
 
---   块 8: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 022222220（无转置）
-L₁₀₀ₚ8 : Mat₃
-L₁₀₀ₚ8 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ8 : Mat₃
-R₁₀₀ₚ8 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ8 : Mat₃
-L̂₁₀₀ₚ8 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ8 : Mat₃
-R̂₁₀₀ₚ8 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₀ₚ8 : Fin 2 → Mat₃
-C₁₀₀ₚ8 k = (mm₃ L₁₀₀ₚ8 (mm₃ (B₁₇ k) R₁₀₀ₚ8))
-A₁₀₀ₚ8 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ8 fzero = vec₃ T₀ T₀ T₁
-A₁₀₀ₚ8 (fsuc fzero) = vec₃ T₂ T₁ T₀
-eqA₁₀₀ₚ8 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ8 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ8 k i j)
-eqA₁₀₀ₚ8 fzero fzero fzero = refl
-eqA₁₀₀ₚ8 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ8 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ8 (C₁₀₀ₚ8 k)) R̂₁₀₀ₚ8) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ8 fzero fzero fzero = refl
-eqB₁₀₀ₚ8 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ8 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ8 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ8 L̂₁₀₀ₚ8 R̂₁₀₀ₚ8 B₁₇ eqB₁₀₀ₚ8 (to-basis C₁₀₀ₚ8 (leaf-coef B₁₀₀ A₁₀₀ₚ8 C₁₀₀ₚ8 eqA₁₀₀ₚ8 ρ)))
+--   块 8: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100210001, q_t = 000000000, s_r = 200122202（无转置）
+L₃₁ₚ8 : Mat₃
+L₃₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ8 : Mat₃
+R₃₁ₚ8 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ8 : Mat₃
+L̂₃₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ8 : Mat₃
+R̂₃₁ₚ8 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ8 : Fin 2 → Mat₃
+C₃₁ₚ8 k = (mm₃ L₃₁ₚ8 (mm₃ (B₁₁ k) R₃₁ₚ8))
+A₃₁ₚ8 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ8 fzero = vec₃ T₂ T₁ T₁
+A₃₁ₚ8 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₃₁ₚ8 : ∀ k i j → sumFin (λ l → (A₃₁ₚ8 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ8 k i j)
+eqA₃₁ₚ8 fzero fzero fzero = refl
+eqA₃₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ8 (C₃₁ₚ8 k)) R̂₃₁ₚ8) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ8 fzero fzero fzero = refl
+eqB₃₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ8 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ8 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ8 L̂₃₁ₚ8 R̂₃₁ₚ8 B₁₁ eqB₃₁ₚ8 (to-basis C₃₁ₚ8 (leaf-coef B₃₁ A₃₁ₚ8 C₃₁ₚ8 eqA₃₁ₚ8 ρ)))
 
 
---   块 9: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 212211222（无转置）
-L₁₀₀ₚ9 : Mat₃
-L₁₀₀ₚ9 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ9 : Mat₃
-R₁₀₀ₚ9 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₀ₚ9 : Mat₃
-L̂₁₀₀ₚ9 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ9 : Mat₃
-R̂₁₀₀ₚ9 i j = (((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ9 : Fin 2 → Mat₃
-C₁₀₀ₚ9 k = (mm₃ L₁₀₀ₚ9 (mm₃ (B₁₇ k) R₁₀₀ₚ9))
-A₁₀₀ₚ9 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ9 fzero = vec₃ T₂ T₁ T₀
-A₁₀₀ₚ9 (fsuc fzero) = vec₃ T₀ T₁ T₂
-eqA₁₀₀ₚ9 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ9 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ9 k i j)
-eqA₁₀₀ₚ9 fzero fzero fzero = refl
-eqA₁₀₀ₚ9 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ9 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ9 (C₁₀₀ₚ9 k)) R̂₁₀₀ₚ9) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ9 fzero fzero fzero = refl
-eqB₁₀₀ₚ9 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ9 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ9 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ9 L̂₁₀₀ₚ9 R̂₁₀₀ₚ9 B₁₇ eqB₁₀₀ₚ9 (to-basis C₁₀₀ₚ9 (leaf-coef B₁₀₀ A₁₀₀ₚ9 C₁₀₀ₚ9 eqA₁₀₀ₚ9 ρ)))
+--   块 9: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100210001, q_t = 000000000, s_r = 200222202（无转置）
+L₃₁ₚ9 : Mat₃
+L₃₁ₚ9 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ9 : Mat₃
+R₃₁ₚ9 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ9 : Mat₃
+L̂₃₁ₚ9 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ9 : Mat₃
+R̂₃₁ₚ9 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ9 : Fin 2 → Mat₃
+C₃₁ₚ9 k = (mm₃ L₃₁ₚ9 (mm₃ (B₁₁ k) R₃₁ₚ9))
+A₃₁ₚ9 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ9 fzero = vec₃ T₂ T₀ T₁
+A₃₁ₚ9 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₃₁ₚ9 : ∀ k i j → sumFin (λ l → (A₃₁ₚ9 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ9 k i j)
+eqA₃₁ₚ9 fzero fzero fzero = refl
+eqA₃₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ9 (C₃₁ₚ9 k)) R̂₃₁ₚ9) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ9 fzero fzero fzero = refl
+eqB₃₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ9 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ9 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ9 L̂₃₁ₚ9 R̂₃₁ₚ9 B₁₁ eqB₃₁ₚ9 (to-basis C₃₁ₚ9 (leaf-coef B₃₁ A₃₁ₚ9 C₃₁ₚ9 eqA₃₁ₚ9 ρ)))
 
 
---   块 10: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 210021202（无转置）
-L₁₀₀ₚ10 : Mat₃
-L₁₀₀ₚ10 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ10 : Mat₃
-R₁₀₀ₚ10 i j = (((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ10 : Mat₃
-L̂₁₀₀ₚ10 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ10 : Mat₃
-R̂₁₀₀ₚ10 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ10 : Fin 2 → Mat₃
-C₁₀₀ₚ10 k = (mm₃ L₁₀₀ₚ10 (mm₃ (B₁₇ k) R₁₀₀ₚ10))
-A₁₀₀ₚ10 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ10 fzero = vec₃ T₁ T₀ T₂
-A₁₀₀ₚ10 (fsuc fzero) = vec₃ T₂ T₁ T₁
-eqA₁₀₀ₚ10 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ10 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ10 k i j)
-eqA₁₀₀ₚ10 fzero fzero fzero = refl
-eqA₁₀₀ₚ10 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ10 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ10 (C₁₀₀ₚ10 k)) R̂₁₀₀ₚ10) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ10 fzero fzero fzero = refl
-eqB₁₀₀ₚ10 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ10 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ10 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ10 L̂₁₀₀ₚ10 R̂₁₀₀ₚ10 B₁₇ eqB₁₀₀ₚ10 (to-basis C₁₀₀ₚ10 (leaf-coef B₁₀₀ A₁₀₀ₚ10 C₁₀₀ₚ10 eqA₁₀₀ₚ10 ρ)))
+--   块 10: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100110001, q_t = 000000000, s_r = 200021202（无转置）
+L₃₁ₚ10 : Mat₃
+L₃₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ10 : Mat₃
+R₃₁ₚ10 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ10 : Mat₃
+L̂₃₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ10 : Mat₃
+R̂₃₁ₚ10 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ10 : Fin 2 → Mat₃
+C₃₁ₚ10 k = (mm₃ L₃₁ₚ10 (mm₃ (B₁₁ k) R₃₁ₚ10))
+A₃₁ₚ10 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ10 fzero = vec₃ T₂ T₁ T₁
+A₃₁ₚ10 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₃₁ₚ10 : ∀ k i j → sumFin (λ l → (A₃₁ₚ10 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ10 k i j)
+eqA₃₁ₚ10 fzero fzero fzero = refl
+eqA₃₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ10 (C₃₁ₚ10 k)) R̂₃₁ₚ10) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ10 fzero fzero fzero = refl
+eqB₃₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ10 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ10 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ10 L̂₃₁ₚ10 R̂₃₁ₚ10 B₁₁ eqB₃₁ₚ10 (to-basis C₃₁ₚ10 (leaf-coef B₃₁ A₃₁ₚ10 C₃₁ₚ10 eqA₃₁ₚ10 ρ)))
 
 
---   块 11: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 222212022（无转置）
-L₁₀₀ₚ11 : Mat₃
-L₁₀₀ₚ11 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ11 : Mat₃
-R₁₀₀ₚ11 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ11 : Mat₃
-L̂₁₀₀ₚ11 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ11 : Mat₃
-R̂₁₀₀ₚ11 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₀ₚ11 : Fin 2 → Mat₃
-C₁₀₀ₚ11 k = (mm₃ L₁₀₀ₚ11 (mm₃ (B₁₇ k) R₁₀₀ₚ11))
-A₁₀₀ₚ11 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ11 fzero = vec₃ T₁ T₀ T₀
-A₁₀₀ₚ11 (fsuc fzero) = vec₃ T₁ T₂ T₁
-eqA₁₀₀ₚ11 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ11 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ11 k i j)
-eqA₁₀₀ₚ11 fzero fzero fzero = refl
-eqA₁₀₀ₚ11 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ11 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ11 (C₁₀₀ₚ11 k)) R̂₁₀₀ₚ11) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ11 fzero fzero fzero = refl
-eqB₁₀₀ₚ11 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ11 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ11 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ11 L̂₁₀₀ₚ11 R̂₁₀₀ₚ11 B₁₇ eqB₁₀₀ₚ11 (to-basis C₁₀₀ₚ11 (leaf-coef B₁₀₀ A₁₀₀ₚ11 C₁₀₀ₚ11 eqA₁₀₀ₚ11 ρ)))
+--   块 11: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100110001, q_t = 000000000, s_r = 200221202（无转置）
+L₃₁ₚ11 : Mat₃
+L₃₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ11 : Mat₃
+R₃₁ₚ11 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ11 : Mat₃
+L̂₃₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ11 : Mat₃
+R̂₃₁ₚ11 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ11 : Fin 2 → Mat₃
+C₃₁ₚ11 k = (mm₃ L₃₁ₚ11 (mm₃ (B₁₁ k) R₃₁ₚ11))
+A₃₁ₚ11 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ11 fzero = vec₃ T₂ T₂ T₁
+A₃₁ₚ11 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₃₁ₚ11 : ∀ k i j → sumFin (λ l → (A₃₁ₚ11 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ11 k i j)
+eqA₃₁ₚ11 fzero fzero fzero = refl
+eqA₃₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ11 (C₃₁ₚ11 k)) R̂₃₁ₚ11) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ11 fzero fzero fzero = refl
+eqB₃₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ11 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ11 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ11 L̂₃₁ₚ11 R̂₃₁ₚ11 B₁₁ eqB₃₁ₚ11 (to-basis C₃₁ₚ11 (leaf-coef B₃₁ A₃₁ₚ11 C₃₁ₚ11 eqA₃₁ₚ11 ρ)))
 
 
---   块 12: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 012221120（无转置）
-L₁₀₀ₚ12 : Mat₃
-L₁₀₀ₚ12 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₀ₚ12 : Mat₃
-R₁₀₀ₚ12 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₀ₚ12 : Mat₃
-L̂₁₀₀ₚ12 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₀ₚ12 : Mat₃
-R̂₁₀₀ₚ12 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₀ₚ12 : Fin 2 → Mat₃
-C₁₀₀ₚ12 k = (mm₃ L₁₀₀ₚ12 (mm₃ (B₁₇ k) R₁₀₀ₚ12))
-A₁₀₀ₚ12 : Fin 2 → Fin 3 → Trit
-A₁₀₀ₚ12 fzero = vec₃ T₂ T₂ T₀
-A₁₀₀ₚ12 (fsuc fzero) = vec₃ T₁ T₁ T₂
-eqA₁₀₀ₚ12 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ12 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ12 k i j)
-eqA₁₀₀ₚ12 fzero fzero fzero = refl
-eqA₁₀₀ₚ12 fzero fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ12 fzero (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) fzero fzero = refl
-eqA₁₀₀ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ12 (C₁₀₀ₚ12 k)) R̂₁₀₀ₚ12) i j ≡ (B₁₇ k i j)
-eqB₁₀₀ₚ12 fzero fzero fzero = refl
-eqB₁₀₀ₚ12 fzero fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 fzero (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) fzero fzero = refl
-eqB₁₀₀ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₀ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ12 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
-hyp₁₀₀ₚ12 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ12 L̂₁₀₀ₚ12 R̂₁₀₀ₚ12 B₁₇ eqB₁₀₀ₚ12 (to-basis C₁₀₀ₚ12 (leaf-coef B₁₀₀ A₁₀₀ₚ12 C₁₀₀ₚ12 eqA₁₀₀ₚ12 ρ)))
+--   块 12: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100110001, q_t = 000000000, s_r = 200121202（无转置）
+L₃₁ₚ12 : Mat₃
+L₃₁ₚ12 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₃₁ₚ12 : Mat₃
+R₃₁ₚ12 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₃₁ₚ12 : Mat₃
+L̂₃₁ₚ12 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₃₁ₚ12 : Mat₃
+R̂₃₁ₚ12 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₃₁ₚ12 : Fin 2 → Mat₃
+C₃₁ₚ12 k = (mm₃ L₃₁ₚ12 (mm₃ (B₁₁ k) R₃₁ₚ12))
+A₃₁ₚ12 : Fin 2 → Fin 3 → Trit
+A₃₁ₚ12 fzero = vec₃ T₂ T₀ T₁
+A₃₁ₚ12 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₃₁ₚ12 : ∀ k i j → sumFin (λ l → (A₃₁ₚ12 k l) ⊗ (B₃₁ l i j)) ≡ (C₃₁ₚ12 k i j)
+eqA₃₁ₚ12 fzero fzero fzero = refl
+eqA₃₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₃₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₃₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₃₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₃₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₃₁ₚ12 (C₃₁ₚ12 k)) R̂₃₁ₚ12) i j ≡ (B₁₁ k i j)
+eqB₃₁ₚ12 fzero fzero fzero = refl
+eqB₃₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₃₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₃₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₃₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₃₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₃₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₃₁ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₃₁ₚ12 c k) ⊗ (T₃₁ k y z))) r → 10 ≤ r
+hyp₃₁ₚ12 {r} ρ = V₁₁-bound r (transport-mat C₃₁ₚ12 L̂₃₁ₚ12 R̂₃₁ₚ12 B₁₁ eqB₃₁ₚ12 (to-basis C₃₁ₚ12 (leaf-coef B₃₁ A₃₁ₚ12 C₃₁ₚ12 eqA₃₁ₚ12 ρ)))
 
 
 -- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
---   叶 0: 路径 (0), 选格 [0], 平面, 块 0; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ0 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ0 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ fzero) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ0 fzero fzero = refl
-orth₁₀₀ₗ0 (fsuc fzero) fzero = refl
+--   叶 0: 路径 (0, 0, 0, 0, 0), 选格 [0, 1, 2, 3, 4], 平面, 块 0; 证书: 轨道 4（flatten, 6）
+M₃₁ₗ0 : Fin 5 → Fin 5
+M₃₁ₗ0 fzero = (fsuc (fsuc (fsuc (fsuc fzero))))
+M₃₁ₗ0 (fsuc fzero) = (fsuc (fsuc (fsuc fzero)))
+M₃₁ₗ0 (fsuc (fsuc fzero)) = (fsuc (fsuc fzero))
+M₃₁ₗ0 (fsuc (fsuc (fsuc fzero))) = (fsuc fzero)
+M₃₁ₗ0 (fsuc (fsuc (fsuc (fsuc fzero)))) = fzero
+orth₃₁ₗ0 : ∀ (c : Fin 2) (q : Fin 5) → sumFin (λ k → (A₃₁ₚ0 c k) ⊗ (ω₃₁ (path-nth (((((ε ▷ fzero) ▷ fzero) ▷ fzero) ▷ fzero) ▷ fzero) (M₃₁ₗ0 q)) k)) ≡ T₀
+orth₃₁ₗ0 fzero fzero = refl
+orth₃₁ₗ0 fzero (fsuc fzero) = refl
+orth₃₁ₗ0 fzero (fsuc (fsuc fzero)) = refl
+orth₃₁ₗ0 fzero (fsuc (fsuc (fsuc fzero))) = refl
+orth₃₁ₗ0 fzero (fsuc (fsuc (fsuc (fsuc fzero)))) = refl
+orth₃₁ₗ0 (fsuc fzero) fzero = refl
+orth₃₁ₗ0 (fsuc fzero) (fsuc fzero) = refl
+orth₃₁ₗ0 (fsuc fzero) (fsuc (fsuc fzero)) = refl
+orth₃₁ₗ0 (fsuc fzero) (fsuc (fsuc (fsuc fzero))) = refl
+orth₃₁ₗ0 (fsuc fzero) (fsuc (fsuc (fsuc (fsuc fzero)))) = refl
+M₃₁ₗ0-inj : ∀ q q′ → M₃₁ₗ0 q ≡ M₃₁ₗ0 q′ → q ≡ q′
+M₃₁ₗ0-inj fzero fzero refl = refl
+M₃₁ₗ0-inj fzero (fsuc fzero) ()
+M₃₁ₗ0-inj fzero (fsuc (fsuc fzero)) ()
+M₃₁ₗ0-inj fzero (fsuc (fsuc (fsuc fzero))) ()
+M₃₁ₗ0-inj fzero (fsuc (fsuc (fsuc (fsuc fzero)))) ()
+M₃₁ₗ0-inj (fsuc fzero) fzero ()
+M₃₁ₗ0-inj (fsuc fzero) (fsuc fzero) refl = refl
+M₃₁ₗ0-inj (fsuc fzero) (fsuc (fsuc fzero)) ()
+M₃₁ₗ0-inj (fsuc fzero) (fsuc (fsuc (fsuc fzero))) ()
+M₃₁ₗ0-inj (fsuc fzero) (fsuc (fsuc (fsuc (fsuc fzero)))) ()
+M₃₁ₗ0-inj (fsuc (fsuc fzero)) fzero ()
+M₃₁ₗ0-inj (fsuc (fsuc fzero)) (fsuc fzero) ()
+M₃₁ₗ0-inj (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) refl = refl
+M₃₁ₗ0-inj (fsuc (fsuc fzero)) (fsuc (fsuc (fsuc fzero))) ()
+M₃₁ₗ0-inj (fsuc (fsuc fzero)) (fsuc (fsuc (fsuc (fsuc fzero)))) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc fzero))) fzero ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc fzero))) (fsuc fzero) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc fzero))) (fsuc (fsuc fzero)) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc fzero))) (fsuc (fsuc (fsuc fzero))) refl = refl
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc fzero))) (fsuc (fsuc (fsuc (fsuc fzero)))) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc (fsuc fzero)))) fzero ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc (fsuc fzero)))) (fsuc fzero) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc (fsuc fzero)))) (fsuc (fsuc fzero)) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc (fsuc fzero)))) (fsuc (fsuc (fsuc fzero))) ()
+M₃₁ₗ0-inj (fsuc (fsuc (fsuc (fsuc fzero)))) (fsuc (fsuc (fsuc (fsuc fzero)))) refl = refl
 
---   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ1 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ1 fzero fzero = refl
-orth₁₀₀ₗ1 (fsuc fzero) fzero = refl
+--   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ1 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ1 fzero fzero = refl
+orth₃₁ₗ1 (fsuc fzero) fzero = refl
 
---   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ2 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ2 fzero fzero = refl
-orth₁₀₀ₗ2 (fsuc fzero) fzero = refl
+--   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ2 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ2 fzero fzero = refl
+orth₃₁ₗ2 (fsuc fzero) fzero = refl
 
---   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ3 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ3 fzero fzero = refl
-orth₁₀₀ₗ3 (fsuc fzero) fzero = refl
+--   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ3 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ3 fzero fzero = refl
+orth₃₁ₗ3 (fsuc fzero) fzero = refl
 
---   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ4 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ4 fzero fzero = refl
-orth₁₀₀ₗ4 (fsuc fzero) fzero = refl
+--   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ4 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ4 fzero fzero = refl
+orth₃₁ₗ4 (fsuc fzero) fzero = refl
 
---   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ5 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ5 fzero fzero = refl
-orth₁₀₀ₗ5 (fsuc fzero) fzero = refl
+--   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ5 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ5 fzero fzero = refl
+orth₃₁ₗ5 (fsuc fzero) fzero = refl
 
---   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ6 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ6 fzero fzero = refl
-orth₁₀₀ₗ6 (fsuc fzero) fzero = refl
+--   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ6 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ6 fzero fzero = refl
+orth₃₁ₗ6 (fsuc fzero) fzero = refl
 
---   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ7 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ7 fzero fzero = refl
-orth₁₀₀ₗ7 (fsuc fzero) fzero = refl
+--   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ7 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ7 fzero fzero = refl
+orth₃₁ₗ7 (fsuc fzero) fzero = refl
 
---   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ8 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ8 fzero fzero = refl
-orth₁₀₀ₗ8 (fsuc fzero) fzero = refl
+--   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ8 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ8 fzero fzero = refl
+orth₃₁ₗ8 (fsuc fzero) fzero = refl
 
---   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ9 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ9 fzero fzero = refl
-orth₁₀₀ₗ9 (fsuc fzero) fzero = refl
+--   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ9 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ9 fzero fzero = refl
+orth₃₁ₗ9 (fsuc fzero) fzero = refl
 
---   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ10 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ10 fzero fzero = refl
-orth₁₀₀ₗ10 (fsuc fzero) fzero = refl
+--   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ10 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ10 fzero fzero = refl
+orth₃₁ₗ10 (fsuc fzero) fzero = refl
 
---   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ11 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ11 fzero fzero = refl
-orth₁₀₀ₗ11 (fsuc fzero) fzero = refl
+--   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ11 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ11 fzero fzero = refl
+orth₃₁ₗ11 (fsuc fzero) fzero = refl
 
---   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 17（backtracking, 12）
-orth₁₀₀ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ12 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₀ₗ12 fzero fzero = refl
-orth₁₀₀ₗ12 (fsuc fzero) fzero = refl
-
--- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
-tree₁₀₀ : BT 13 13 3 ω₁₀₀ (Pos 3) (Out 3) T₁₀₀ zero ε 13
-tree₁₀₀ = node (s≤s (s≤s z≤n))
-  (λ {
-    fzero h → leaf 2 1 A₁₀₀ₚ0 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ0 12 hyp₁₀₀ₚ0 ≤-refl
-  ; (fsuc fzero) h → leaf 2 1 A₁₀₀ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ1 12 hyp₁₀₀ₚ1 ≤-refl
-  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₁₀₀ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ2 12 hyp₁₀₀ₚ2 ≤-refl
-  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₁₀₀ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ3 12 hyp₁₀₀ₚ3 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₁₀₀ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ4 12 hyp₁₀₀ₚ4 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₁₀₀ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ5 12 hyp₁₀₀ₚ5 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₁₀₀ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ6 12 hyp₁₀₀ₚ6 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₁₀₀ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ7 12 hyp₁₀₀ₚ7 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₁₀₀ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ8 12 hyp₁₀₀ₚ8 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₁₀₀ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ9 12 hyp₁₀₀ₚ9 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₁₀₀ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ10 12 hyp₁₀₀ₚ10 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₁₀₀ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ11 12 hyp₁₀₀ₚ11 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₁₀₀ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ12 12 hyp₁₀₀ₚ12 ≤-refl
-  })
-
--- ★★ 轨道 100 上的张量至少 13 项
-V₁₀₀-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₁₀₀) r → 13 ≤ r
-V₁₀₀-bound r ρ = bt-sound ω₁₀₀ (Pos 3) (Out 3) T₁₀₀ fzero cov₁₀₀ tree₁₀₀ r (rank-ix B₁₀₀ ρ)
-
---------------------------------------------------------------------------------
--- §10 轨道 101: 122110100; 110201010; 210200001, 界 13
---------------------------------------------------------------------------------
-
-B₁₀₁ : Fin 3 → Mat₃
-B₁₀₁ fzero i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-B₁₀₁ (fsuc fzero) i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-B₁₀₁ (fsuc (fsuc fzero)) i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-
-T₁₀₁ : Fin 3 → Pos 3 → Out 3 → Trit
-T₁₀₁ = ix B₁₀₁
-
--- 十三条候选限制到 V 上的泛函
-ω₁₀₁ : Fin 13 → Fin 3 → Trit
-ω₁₀₁ fzero = vec₃ T₁ T₁ T₂
-ω₁₀₁ (fsuc fzero) = vec₃ T₂ T₁ T₁
-ω₁₀₁ (fsuc (fsuc fzero)) = vec₃ T₀ T₂ T₀
-ω₁₀₁ (fsuc (fsuc (fsuc fzero))) = vec₃ T₁ T₀ T₂
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₂ T₀ T₀
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₀ T₁ T₂
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₁ T₂ T₁
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₁ T₁ T₁
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₀
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₀ T₀ T₂
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₀ T₂ T₂
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₁ T₀ T₁
-ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₂ T₁ T₀
-
--- 覆盖表: 26 个非零向量各自与哪条候选成比例
-go₁₀₁ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
-  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
-  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₁ i k))))
-go₁₀₁ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
-go₁₀₁ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
-go₁₀₁ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
-go₁₀₁ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₁₀₁ (fsuc (fsuc fzero))) refl refl refl k))
-go₁₀₁ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₁₀₁ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₁₀₁ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₁₀₁ (fsuc (fsuc fzero))) refl refl refl k))
-go₁₀₁ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₁₀₁ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₁₀₁ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₁₀₁ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₁₀₁ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₁₀₁ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₁₀₁ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-go₁₀₁ T₁ T₁ T₂ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₁ (ω₁₀₁ fzero) refl refl refl k))
-go₁₀₁ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-go₁₀₁ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₁₀₁ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₁₀₁ (fsuc fzero)) refl refl refl k))
-go₁₀₁ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₁₀₁ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₁₀₁ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₁₀₁ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-go₁₀₁ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₁₀₁ (fsuc fzero)) refl refl refl k))
-go₁₀₁ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₁₀₁ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₁₀₁ T₂ T₂ T₁ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₂ (ω₁₀₁ fzero) refl refl refl k))
-go₁₀₁ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-
-cov₁₀₁ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₁ i k))))
-cov₁₀₁ a (k , hk) = go₁₀₁ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
-
--- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
---   块 0: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 201100112（无转置）
-L₁₀₁ₚ0 : Mat₃
-L₁₀₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ0 : Mat₃
-R₁₀₁ₚ0 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₁ₚ0 : Mat₃
-L̂₁₀₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ0 : Mat₃
-R̂₁₀₁ₚ0 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ0 : Fin 2 → Mat₃
-C₁₀₁ₚ0 k = (mm₃ L₁₀₁ₚ0 (mm₃ (B₁₇ k) R₁₀₁ₚ0))
-A₁₀₁ₚ0 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ0 fzero = vec₃ T₂ T₂ T₁
-A₁₀₁ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₂
-eqA₁₀₁ₚ0 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ0 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ0 k i j)
-eqA₁₀₁ₚ0 fzero fzero fzero = refl
-eqA₁₀₁ₚ0 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ0 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ0 (C₁₀₁ₚ0 k)) R̂₁₀₁ₚ0) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ0 fzero fzero fzero = refl
-eqB₁₀₁ₚ0 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ0 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ0 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ0 L̂₁₀₁ₚ0 R̂₁₀₁ₚ0 B₁₇ eqB₁₀₁ₚ0 (to-basis C₁₀₁ₚ0 (leaf-coef B₁₀₁ A₁₀₁ₚ0 C₁₀₁ₚ0 eqA₁₀₁ₚ0 ρ)))
-
-
---   块 1: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 222020100, q_t = 000000000, s_r = 122202212（无转置）
-L₁₀₁ₚ1 : Mat₃
-L₁₀₁ₚ1 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R₁₀₁ₚ1 : Mat₃
-R₁₀₁ₚ1 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ1 : Mat₃
-L̂₁₀₁ₚ1 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₁₀₁ₚ1 : Mat₃
-R̂₁₀₁ₚ1 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ1 : Fin 2 → Mat₃
-C₁₀₁ₚ1 k = (mm₃ L₁₀₁ₚ1 (mm₃ (B₁₇ k) R₁₀₁ₚ1))
-A₁₀₁ₚ1 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ1 fzero = vec₃ T₁ T₀ T₁
-A₁₀₁ₚ1 (fsuc fzero) = vec₃ T₂ T₂ T₀
-eqA₁₀₁ₚ1 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ1 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ1 k i j)
-eqA₁₀₁ₚ1 fzero fzero fzero = refl
-eqA₁₀₁ₚ1 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ1 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ1 (C₁₀₁ₚ1 k)) R̂₁₀₁ₚ1) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ1 fzero fzero fzero = refl
-eqB₁₀₁ₚ1 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ1 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ1 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ1 L̂₁₀₁ₚ1 R̂₁₀₁ₚ1 B₁₇ eqB₁₀₁ₚ1 (to-basis C₁₀₁ₚ1 (leaf-coef B₁₀₁ A₁₀₁ₚ1 C₁₀₁ₚ1 eqA₁₀₁ₚ1 ρ)))
-
-
---   块 2: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 011010100, q_t = 000000000, s_r = 010220102（无转置）
-L₁₀₁ₚ2 : Mat₃
-L₁₀₁ₚ2 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R₁₀₁ₚ2 : Mat₃
-R₁₀₁ₚ2 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ2 : Mat₃
-L̂₁₀₁ₚ2 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ2 : Mat₃
-R̂₁₀₁ₚ2 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ2 : Fin 2 → Mat₃
-C₁₀₁ₚ2 k = (mm₃ L₁₀₁ₚ2 (mm₃ (B₁₇ k) R₁₀₁ₚ2))
-A₁₀₁ₚ2 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ2 fzero = vec₃ T₁ T₀ T₂
-A₁₀₁ₚ2 (fsuc fzero) = vec₃ T₁ T₀ T₁
-eqA₁₀₁ₚ2 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ2 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ2 k i j)
-eqA₁₀₁ₚ2 fzero fzero fzero = refl
-eqA₁₀₁ₚ2 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ2 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ2 (C₁₀₁ₚ2 k)) R̂₁₀₁ₚ2) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ2 fzero fzero fzero = refl
-eqB₁₀₁ₚ2 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ2 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ2 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ2 L̂₁₀₁ₚ2 R̂₁₀₁ₚ2 B₁₇ eqB₁₀₁ₚ2 (to-basis C₁₀₁ₚ2 (leaf-coef B₁₀₁ A₁₀₁ₚ2 C₁₀₁ₚ2 eqA₁₀₁ₚ2 ρ)))
-
-
---   块 3: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 112001100, q_t = 000000000, s_r = 101212012（无转置）
-L₁₀₁ₚ3 : Mat₃
-L₁₀₁ₚ3 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ3 : Mat₃
-R₁₀₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ3 : Mat₃
-L̂₁₀₁ₚ3 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₁₀₁ₚ3 : Mat₃
-R̂₁₀₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ3 : Fin 2 → Mat₃
-C₁₀₁ₚ3 k = (mm₃ L₁₀₁ₚ3 (mm₃ (B₁₇ k) R₁₀₁ₚ3))
-A₁₀₁ₚ3 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ3 fzero = vec₃ T₂ T₀ T₂
-A₁₀₁ₚ3 (fsuc fzero) = vec₃ T₂ T₂ T₂
-eqA₁₀₁ₚ3 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ3 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ3 k i j)
-eqA₁₀₁ₚ3 fzero fzero fzero = refl
-eqA₁₀₁ₚ3 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ3 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ3 (C₁₀₁ₚ3 k)) R̂₁₀₁ₚ3) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ3 fzero fzero fzero = refl
-eqB₁₀₁ₚ3 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ3 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ3 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ3 L̂₁₀₁ₚ3 R̂₁₀₁ₚ3 B₁₇ eqB₁₀₁ₚ3 (to-basis C₁₀₁ₚ3 (leaf-coef B₁₀₁ A₁₀₁ₚ3 C₁₀₁ₚ3 eqA₁₀₁ₚ3 ρ)))
-
-
---   块 4: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 002011100, q_t = 000000000, s_r = 112002020（无转置）
-L₁₀₁ₚ4 : Mat₃
-L₁₀₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ4 : Mat₃
-R₁₀₁ₚ4 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₁ₚ4 : Mat₃
-L̂₁₀₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ4 : Mat₃
-R̂₁₀₁ₚ4 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₁ₚ4 : Fin 2 → Mat₃
-C₁₀₁ₚ4 k = (mm₃ L₁₀₁ₚ4 (mm₃ (B₁₇ k) R₁₀₁ₚ4))
-A₁₀₁ₚ4 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ4 fzero = vec₃ T₀ T₂ T₁
-A₁₀₁ₚ4 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₁₀₁ₚ4 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ4 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ4 k i j)
-eqA₁₀₁ₚ4 fzero fzero fzero = refl
-eqA₁₀₁ₚ4 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ4 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ4 (C₁₀₁ₚ4 k)) R̂₁₀₁ₚ4) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ4 fzero fzero fzero = refl
-eqB₁₀₁ₚ4 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ4 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ4 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ4 L̂₁₀₁ₚ4 R̂₁₀₁ₚ4 B₁₇ eqB₁₀₁ₚ4 (to-basis C₁₀₁ₚ4 (leaf-coef B₁₀₁ A₁₀₁ₚ4 C₁₀₁ₚ4 eqA₁₀₁ₚ4 ρ)))
-
-
---   块 5: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 021022100, q_t = 000000000, s_r = 001101112（无转置）
-L₁₀₁ₚ5 : Mat₃
-L₁₀₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ5 : Mat₃
-R₁₀₁ₚ5 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₁ₚ5 : Mat₃
-L̂₁₀₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ5 : Mat₃
-R̂₁₀₁ₚ5 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ5 : Fin 2 → Mat₃
-C₁₀₁ₚ5 k = (mm₃ L₁₀₁ₚ5 (mm₃ (B₁₇ k) R₁₀₁ₚ5))
-A₁₀₁ₚ5 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ5 fzero = vec₃ T₂ T₂ T₂
-A₁₀₁ₚ5 (fsuc fzero) = vec₃ T₀ T₂ T₂
-eqA₁₀₁ₚ5 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ5 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ5 k i j)
-eqA₁₀₁ₚ5 fzero fzero fzero = refl
-eqA₁₀₁ₚ5 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ5 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ5 (C₁₀₁ₚ5 k)) R̂₁₀₁ₚ5) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ5 fzero fzero fzero = refl
-eqB₁₀₁ₚ5 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ5 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ5 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ5 L̂₁₀₁ₚ5 R̂₁₀₁ₚ5 B₁₇ eqB₁₀₁ₚ5 (to-basis C₁₀₁ₚ5 (leaf-coef B₁₀₁ A₁₀₁ₚ5 C₁₀₁ₚ5 eqA₁₀₁ₚ5 ρ)))
-
-
---   块 6: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 211012100, q_t = 000000000, s_r = 011021222（无转置）
-L₁₀₁ₚ6 : Mat₃
-L₁₀₁ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ6 : Mat₃
-R₁₀₁ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-L̂₁₀₁ₚ6 : Mat₃
-L̂₁₀₁ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₁₀₁ₚ6 : Mat₃
-R̂₁₀₁ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ6 : Fin 2 → Mat₃
-C₁₀₁ₚ6 k = (mm₃ L₁₀₁ₚ6 (mm₃ (B₁₇ k) R₁₀₁ₚ6))
-A₁₀₁ₚ6 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ6 fzero = vec₃ T₂ T₂ T₀
-A₁₀₁ₚ6 (fsuc fzero) = vec₃ T₁ T₀ T₂
-eqA₁₀₁ₚ6 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ6 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ6 k i j)
-eqA₁₀₁ₚ6 fzero fzero fzero = refl
-eqA₁₀₁ₚ6 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ6 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ6 (C₁₀₁ₚ6 k)) R̂₁₀₁ₚ6) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ6 fzero fzero fzero = refl
-eqB₁₀₁ₚ6 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ6 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ6 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ6 L̂₁₀₁ₚ6 R̂₁₀₁ₚ6 B₁₇ eqB₁₀₁ₚ6 (to-basis C₁₀₁ₚ6 (leaf-coef B₁₀₁ A₁₀₁ₚ6 C₁₀₁ₚ6 eqA₁₀₁ₚ6 ρ)))
-
-
---   块 7: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 201020100, q_t = 000000000, s_r = 222212220（无转置）
-L₁₀₁ₚ7 : Mat₃
-L₁₀₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R₁₀₁ₚ7 : Mat₃
-R₁₀₁ₚ7 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ7 : Mat₃
-L̂₁₀₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₁₀₁ₚ7 : Mat₃
-R̂₁₀₁ₚ7 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₁ₚ7 : Fin 2 → Mat₃
-C₁₀₁ₚ7 k = (mm₃ L₁₀₁ₚ7 (mm₃ (B₁₇ k) R₁₀₁ₚ7))
-A₁₀₁ₚ7 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ7 fzero = vec₃ T₀ T₁ T₂
-A₁₀₁ₚ7 (fsuc fzero) = vec₃ T₂ T₁ T₀
-eqA₁₀₁ₚ7 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ7 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ7 k i j)
-eqA₁₀₁ₚ7 fzero fzero fzero = refl
-eqA₁₀₁ₚ7 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ7 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ7 (C₁₀₁ₚ7 k)) R̂₁₀₁ₚ7) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ7 fzero fzero fzero = refl
-eqB₁₀₁ₚ7 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ7 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ7 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ7 L̂₁₀₁ₚ7 R̂₁₀₁ₚ7 B₁₇ eqB₁₀₁ₚ7 (to-basis C₁₀₁ₚ7 (leaf-coef B₁₀₁ A₁₀₁ₚ7 C₁₀₁ₚ7 eqA₁₀₁ₚ7 ρ)))
-
-
---   块 8: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 012010100, q_t = 000000000, s_r = 110222020（无转置）
-L₁₀₁ₚ8 : Mat₃
-L₁₀₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R₁₀₁ₚ8 : Mat₃
-R₁₀₁ₚ8 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₁₀₁ₚ8 : Mat₃
-L̂₁₀₁ₚ8 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ8 : Mat₃
-R̂₁₀₁ₚ8 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₁ₚ8 : Fin 2 → Mat₃
-C₁₀₁ₚ8 k = (mm₃ L₁₀₁ₚ8 (mm₃ (B₁₇ k) R₁₀₁ₚ8))
-A₁₀₁ₚ8 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ8 fzero = vec₃ T₁ T₂ T₂
-A₁₀₁ₚ8 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₁₀₁ₚ8 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ8 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ8 k i j)
-eqA₁₀₁ₚ8 fzero fzero fzero = refl
-eqA₁₀₁ₚ8 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ8 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ8 (C₁₀₁ₚ8 k)) R̂₁₀₁ₚ8) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ8 fzero fzero fzero = refl
-eqB₁₀₁ₚ8 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ8 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ8 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ8 L̂₁₀₁ₚ8 R̂₁₀₁ₚ8 B₁₇ eqB₁₀₁ₚ8 (to-basis C₁₀₁ₚ8 (leaf-coef B₁₀₁ A₁₀₁ₚ8 C₁₀₁ₚ8 eqA₁₀₁ₚ8 ρ)))
-
-
---   块 9: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 122002100, q_t = 000000000, s_r = 212221202（无转置）
-L₁₀₁ₚ9 : Mat₃
-L₁₀₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ9 : Mat₃
-R₁₀₁ₚ9 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ9 : Mat₃
-L̂₁₀₁ₚ9 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₁₀₁ₚ9 : Mat₃
-R̂₁₀₁ₚ9 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ9 : Fin 2 → Mat₃
-C₁₀₁ₚ9 k = (mm₃ L₁₀₁ₚ9 (mm₃ (B₁₇ k) R₁₀₁ₚ9))
-A₁₀₁ₚ9 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ9 fzero = vec₃ T₂ T₁ T₀
-A₁₀₁ₚ9 (fsuc fzero) = vec₃ T₀ T₂ T₀
-eqA₁₀₁ₚ9 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ9 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ9 k i j)
-eqA₁₀₁ₚ9 fzero fzero fzero = refl
-eqA₁₀₁ₚ9 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ9 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ9 (C₁₀₁ₚ9 k)) R̂₁₀₁ₚ9) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ9 fzero fzero fzero = refl
-eqB₁₀₁ₚ9 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ9 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ9 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ9 L̂₁₀₁ₚ9 R̂₁₀₁ₚ9 B₁₇ eqB₁₀₁ₚ9 (to-basis C₁₀₁ₚ9 (leaf-coef B₁₀₁ A₁₀₁ₚ9 C₁₀₁ₚ9 eqA₁₀₁ₚ9 ρ)))
-
-
---   块 10: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 001022100, q_t = 000000000, s_r = 200012120（无转置）
-L₁₀₁ₚ10 : Mat₃
-L₁₀₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ10 : Mat₃
-R₁₀₁ₚ10 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ10 : Mat₃
-L̂₁₀₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-R̂₁₀₁ₚ10 : Mat₃
-R̂₁₀₁ₚ10 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₁ₚ10 : Fin 2 → Mat₃
-C₁₀₁ₚ10 k = (mm₃ L₁₀₁ₚ10 (mm₃ (B₁₇ k) R₁₀₁ₚ10))
-A₁₀₁ₚ10 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ10 fzero = vec₃ T₁ T₂ T₁
-A₁₀₁ₚ10 (fsuc fzero) = vec₃ T₁ T₁ T₂
-eqA₁₀₁ₚ10 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ10 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ10 k i j)
-eqA₁₀₁ₚ10 fzero fzero fzero = refl
-eqA₁₀₁ₚ10 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ10 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ10 (C₁₀₁ₚ10 k)) R̂₁₀₁ₚ10) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ10 fzero fzero fzero = refl
-eqB₁₀₁ₚ10 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ10 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ10 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ10 L̂₁₀₁ₚ10 R̂₁₀₁ₚ10 B₁₇ eqB₁₀₁ₚ10 (to-basis C₁₀₁ₚ10 (leaf-coef B₁₀₁ A₁₀₁ₚ10 C₁₀₁ₚ10 eqA₁₀₁ₚ10 ρ)))
-
-
---   块 11: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 120011100, q_t = 000000000, s_r = 120100202（无转置）
-L₁₀₁ₚ11 : Mat₃
-L₁₀₁ₚ11 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ11 : Mat₃
-R₁₀₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ11 : Mat₃
-L̂₁₀₁ₚ11 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₁₀₁ₚ11 : Mat₃
-R̂₁₀₁ₚ11 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₁₀₁ₚ11 : Fin 2 → Mat₃
-C₁₀₁ₚ11 k = (mm₃ L₁₀₁ₚ11 (mm₃ (B₁₇ k) R₁₀₁ₚ11))
-A₁₀₁ₚ11 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ11 fzero = vec₃ T₁ T₀ T₂
-A₁₀₁ₚ11 (fsuc fzero) = vec₃ T₀ T₂ T₀
-eqA₁₀₁ₚ11 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ11 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ11 k i j)
-eqA₁₀₁ₚ11 fzero fzero fzero = refl
-eqA₁₀₁ₚ11 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ11 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ11 (C₁₀₁ₚ11 k)) R̂₁₀₁ₚ11) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ11 fzero fzero fzero = refl
-eqB₁₀₁ₚ11 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ11 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ11 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ11 L̂₁₀₁ₚ11 R̂₁₀₁ₚ11 B₁₇ eqB₁₀₁ₚ11 (to-basis C₁₀₁ₚ11 (leaf-coef B₁₀₁ A₁₀₁ₚ11 C₁₀₁ₚ11 eqA₁₀₁ₚ11 ρ)))
-
-
---   块 12: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 220001100, q_t = 000000000, s_r = 021202120（无转置）
-L₁₀₁ₚ12 : Mat₃
-L₁₀₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₁₀₁ₚ12 : Mat₃
-R₁₀₁ₚ12 i j = (((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₁₀₁ₚ12 : Mat₃
-L̂₁₀₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₁₀₁ₚ12 : Mat₃
-R̂₁₀₁ₚ12 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₁₀₁ₚ12 : Fin 2 → Mat₃
-C₁₀₁ₚ12 k = (mm₃ L₁₀₁ₚ12 (mm₃ (B₁₇ k) R₁₀₁ₚ12))
-A₁₀₁ₚ12 : Fin 2 → Fin 3 → Trit
-A₁₀₁ₚ12 fzero = vec₃ T₂ T₂ T₀
-A₁₀₁ₚ12 (fsuc fzero) = vec₃ T₁ T₁ T₂
-eqA₁₀₁ₚ12 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ12 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ12 k i j)
-eqA₁₀₁ₚ12 fzero fzero fzero = refl
-eqA₁₀₁ₚ12 fzero fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ12 fzero (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) fzero fzero = refl
-eqA₁₀₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ12 (C₁₀₁ₚ12 k)) R̂₁₀₁ₚ12) i j ≡ (B₁₇ k i j)
-eqB₁₀₁ₚ12 fzero fzero fzero = refl
-eqB₁₀₁ₚ12 fzero fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 fzero (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) fzero fzero = refl
-eqB₁₀₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₁₀₁ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ12 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
-hyp₁₀₁ₚ12 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ12 L̂₁₀₁ₚ12 R̂₁₀₁ₚ12 B₁₇ eqB₁₀₁ₚ12 (to-basis C₁₀₁ₚ12 (leaf-coef B₁₀₁ A₁₀₁ₚ12 C₁₀₁ₚ12 eqA₁₀₁ₚ12 ρ)))
-
-
--- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
---   叶 0: 路径 (0), 选格 [0], 平面, 块 0; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ0 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ0 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ fzero) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ0 fzero fzero = refl
-orth₁₀₁ₗ0 (fsuc fzero) fzero = refl
-
---   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ1 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ1 fzero fzero = refl
-orth₁₀₁ₗ1 (fsuc fzero) fzero = refl
-
---   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ2 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ2 fzero fzero = refl
-orth₁₀₁ₗ2 (fsuc fzero) fzero = refl
-
---   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ3 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ3 fzero fzero = refl
-orth₁₀₁ₗ3 (fsuc fzero) fzero = refl
-
---   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ4 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ4 fzero fzero = refl
-orth₁₀₁ₗ4 (fsuc fzero) fzero = refl
-
---   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ5 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ5 fzero fzero = refl
-orth₁₀₁ₗ5 (fsuc fzero) fzero = refl
-
---   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ6 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ6 fzero fzero = refl
-orth₁₀₁ₗ6 (fsuc fzero) fzero = refl
-
---   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ7 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ7 fzero fzero = refl
-orth₁₀₁ₗ7 (fsuc fzero) fzero = refl
-
---   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ8 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ8 fzero fzero = refl
-orth₁₀₁ₗ8 (fsuc fzero) fzero = refl
-
---   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ9 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ9 fzero fzero = refl
-orth₁₀₁ₗ9 (fsuc fzero) fzero = refl
-
---   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ10 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ10 fzero fzero = refl
-orth₁₀₁ₗ10 (fsuc fzero) fzero = refl
-
---   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ11 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ11 fzero fzero = refl
-orth₁₀₁ₗ11 (fsuc fzero) fzero = refl
-
---   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 17（backtracking, 12）
-orth₁₀₁ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ12 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₁₀₁ₗ12 fzero fzero = refl
-orth₁₀₁ₗ12 (fsuc fzero) fzero = refl
+--   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 11（backtracking, 10）
+orth₃₁ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₃₁ₚ12 c k) ⊗ (ω₃₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₃₁ₗ12 fzero fzero = refl
+orth₃₁ₗ12 (fsuc fzero) fzero = refl
 
 -- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
-tree₁₀₁ : BT 13 13 3 ω₁₀₁ (Pos 3) (Out 3) T₁₀₁ zero ε 13
-tree₁₀₁ = node (s≤s (s≤s z≤n))
+tree₃₁ : BT 13 11 3 ω₃₁ (Pos 3) (Out 3) T₃₁ zero ε 13
+tree₃₁ = node (s≤s (s≤s z≤n))
   (λ {
-    fzero h → leaf 2 1 A₁₀₁ₚ0 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ0 12 hyp₁₀₁ₚ0 ≤-refl
-  ; (fsuc fzero) h → leaf 2 1 A₁₀₁ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ1 12 hyp₁₀₁ₚ1 ≤-refl
-  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₁₀₁ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ2 12 hyp₁₀₁ₚ2 ≤-refl
-  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₁₀₁ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ3 12 hyp₁₀₁ₚ3 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₁₀₁ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ4 12 hyp₁₀₁ₚ4 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₁₀₁ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ5 12 hyp₁₀₁ₚ5 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₁₀₁ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ6 12 hyp₁₀₁ₚ6 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₁₀₁ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ7 12 hyp₁₀₁ₚ7 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₁₀₁ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ8 12 hyp₁₀₁ₚ8 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₁₀₁ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ9 12 hyp₁₀₁ₚ9 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₁₀₁ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ10 12 hyp₁₀₁ₚ10 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₁₀₁ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ11 12 hyp₁₀₁ₚ11 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₁₀₁ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ12 12 hyp₁₀₁ₚ12 ≤-refl
+    fzero h → upto (s≤s (s≤s (s≤s z≤n)))
+      (upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
+               (leaf 2 5 A₃₁ₚ0 (M₃₁ₗ0) (M₃₁ₗ0-inj) orth₃₁ₗ0 6 hyp₃₁ₚ0 ≤-refl
+               )
+            )
+         )
+      )
+  ; (fsuc fzero) h → leaf 2 1 A₃₁ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ1 10 hyp₃₁ₚ1 ≤-refl
+  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₃₁ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ2 10 hyp₃₁ₚ2 ≤-refl
+  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₃₁ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ3 10 hyp₃₁ₚ3 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₃₁ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ4 10 hyp₃₁ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₃₁ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ5 10 hyp₃₁ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₃₁ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ6 10 hyp₃₁ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₃₁ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ7 10 hyp₃₁ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₃₁ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ8 10 hyp₃₁ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₃₁ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ9 10 hyp₃₁ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₃₁ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ10 10 hyp₃₁ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₃₁ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ11 10 hyp₃₁ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₃₁ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₃₁ₗ12 10 hyp₃₁ₚ12 ≤-refl
   })
 
--- ★★ 轨道 101 上的张量至少 13 项
-V₁₀₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₁₀₁) r → 13 ≤ r
-V₁₀₁-bound r ρ = bt-sound ω₁₀₁ (Pos 3) (Out 3) T₁₀₁ fzero cov₁₀₁ tree₁₀₁ r (rank-ix B₁₀₁ ρ)
+-- ★★ 轨道 31 上的张量至少 11 项
+V₃₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₃₁) r → 11 ≤ r
+V₃₁-bound r ρ = bt-sound ω₃₁ (Pos 3) (Out 3) T₃₁ fzero cov₃₁ tree₃₁ r (rank-ix B₃₁ ρ)
 
 --------------------------------------------------------------------------------
--- §11 轨道 33: 002010100; 000002010; 000000001, 界 12
+-- §10 轨道 33: 002010100; 000002010; 000000001, 界 12
 --------------------------------------------------------------------------------
 
 B₃₃ : Fin 3 → Mat₃
@@ -8306,1026 +7475,7 @@ V₃₃-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₃₃) r
 V₃₃-bound r ρ = bt-sound ω₃₃ (Pos 3) (Out 3) T₃₃ fzero cov₃₃ tree₃₃ r (rank-ix B₃₃ ρ)
 
 --------------------------------------------------------------------------------
--- §12 轨道 51: 000020100; 002100010; 000000001, 界 12
---------------------------------------------------------------------------------
-
-B₅₁ : Fin 3 → Mat₃
-B₅₁ fzero i j = ((T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
-B₅₁ (fsuc fzero) i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-B₅₁ (fsuc (fsuc fzero)) i j = (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero)))))
-
-T₅₁ : Fin 3 → Pos 3 → Out 3 → Trit
-T₅₁ = ix B₅₁
-
--- 十三条候选限制到 V 上的泛函
-ω₅₁ : Fin 13 → Fin 3 → Trit
-ω₅₁ fzero = vec₃ T₀ T₂ T₀
-ω₅₁ (fsuc fzero) = vec₃ T₂ T₀ T₀
-ω₅₁ (fsuc (fsuc fzero)) = vec₃ T₂ T₂ T₀
-ω₅₁ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₁ T₀
-ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₀ T₀ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₀ T₂ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₀ T₁ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₂ T₀ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₂ T₁ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₁ T₀ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₁ T₂ T₁
-ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₁ T₁ T₁
-
--- 覆盖表: 26 个非零向量各自与哪条候选成比例
-go₅₁ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
-  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
-  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₅₁ i k))))
-go₅₁ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
-go₅₁ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₅₁ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
-go₅₁ T₀ T₁ T₀ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₅₁ fzero) refl refl refl k))
-go₅₁ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₅₁ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₅₁ T₀ T₂ T₀ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₅₁ fzero) refl refl refl k))
-go₅₁ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
-go₅₁ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
-go₅₁ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₅₁ (fsuc fzero)) refl refl refl k))
-go₅₁ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₅₁ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-go₅₁ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₅₁ (fsuc (fsuc fzero))) refl refl refl k))
-go₅₁ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-go₅₁ T₁ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₅₁ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₅₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₅₁ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₅₁ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
-go₅₁ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₅₁ (fsuc fzero)) refl refl refl k))
-go₅₁ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
-go₅₁ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
-go₅₁ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₅₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
-go₅₁ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
-go₅₁ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
-go₅₁ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₅₁ (fsuc (fsuc fzero))) refl refl refl k))
-go₅₁ T₂ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
-go₅₁ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
-
-cov₅₁ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₅₁ i k))))
-cov₅₁ a (k , hk) = go₅₁ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
-
--- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
---   块 0: 目标轨道 7（flatten, 界 9）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200202020（无转置）
-L₅₁ₚ0 : Mat₃
-L₅₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R₅₁ₚ0 : Mat₃
-R₅₁ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-L̂₅₁ₚ0 : Mat₃
-L̂₅₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₅₁ₚ0 : Mat₃
-R̂₅₁ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-C₅₁ₚ0 : Fin 2 → Mat₃
-C₅₁ₚ0 k = (mm₃ L₅₁ₚ0 (mm₃ (B₇ k) R₅₁ₚ0))
-A₅₁ₚ0 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ0 fzero = vec₃ T₂ T₀ T₁
-A₅₁ₚ0 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₅₁ₚ0 : ∀ k i j → sumFin (λ l → (A₅₁ₚ0 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ0 k i j)
-eqA₅₁ₚ0 fzero fzero fzero = refl
-eqA₅₁ₚ0 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ0 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ0 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ0 (C₅₁ₚ0 k)) R̂₅₁ₚ0) i j ≡ (B₇ k i j)
-eqB₅₁ₚ0 fzero fzero fzero = refl
-eqB₅₁ₚ0 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ0 c k) ⊗ (T₅₁ k y z))) r → 9 ≤ r
-hyp₅₁ₚ0 {r} ρ = V₇-bound r (transport-mat C₅₁ₚ0 L̂₅₁ₚ0 R̂₅₁ₚ0 B₇ eqB₅₁ₚ0 (to-basis C₅₁ₚ0 (leaf-coef B₅₁ A₅₁ₚ0 C₅₁ₚ0 eqA₅₁ₚ0 ρ)))
-
---   这一块的叶子用到的候选编号（升序）[0], 叶子 8 片: 正交性表按候选编号查, 每片叶子只给「格 → 编号」
-Sel₅₁ₚ0 : Fin 1 → Fin 13
-Sel₅₁ₚ0 fzero = fzero
-o₅₁ₚ0 : ∀ (c : Fin 2) (i : Fin 13) (w : Σ (Fin 1) (λ q → Sel₅₁ₚ0 q ≡ i)) → sumFin (λ k → (A₅₁ₚ0 c k) ⊗ (ω₅₁ i k)) ≡ T₀
-o₅₁ₚ0 fzero .(Sel₅₁ₚ0 fzero) (fzero , refl) = refl
-o₅₁ₚ0 (fsuc fzero) .(Sel₅₁ₚ0 fzero) (fzero , refl) = refl
-
--- 这一块的叶子构造器: 位置表 pos 与「格 → 编号」s 由叶子给, 其余（A、表、界、hyp）固定
-lf₅₁ₚ0 : ∀ {j : ℕ} {p : BPath 13 (suc j)} {b m : ℕ} (pos : Fin m → Fin (suc j)) → (∀ q q′ → pos q ≡ pos q′ → q ≡ q′) →
-  (s : Fin m → Fin 1) → (∀ q → path-nth p (pos q) ≡ Sel₅₁ₚ0 (s q)) → 12 ≤ m + 9 → BT 13 12 3 ω₅₁ (Pos 3) (Out 3) T₅₁ (suc j) p b
-lf₅₁ₚ0 pos pos-inj s pick h =
-  leaf′ A₅₁ₚ0 pos pos-inj (λ q → Sel₅₁ₚ0 (s q)) pick (λ c q → o₅₁ₚ0 c (Sel₅₁ₚ0 (s q)) (s q , refl)) 9 hyp₅₁ₚ0 h
-
---   块 1: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 020200022（无转置）
-L₅₁ₚ1 : Mat₃
-L₅₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R₅₁ₚ1 : Mat₃
-R₅₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ1 : Mat₃
-L̂₅₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₅₁ₚ1 : Mat₃
-R̂₅₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ1 : Fin 2 → Mat₃
-C₅₁ₚ1 k = (mm₃ L₅₁ₚ1 (mm₃ (B₁₁ k) R₅₁ₚ1))
-A₅₁ₚ1 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ1 fzero = vec₃ T₀ T₂ T₁
-A₅₁ₚ1 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₅₁ₚ1 : ∀ k i j → sumFin (λ l → (A₅₁ₚ1 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ1 k i j)
-eqA₅₁ₚ1 fzero fzero fzero = refl
-eqA₅₁ₚ1 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ1 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ1 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ1 (C₅₁ₚ1 k)) R̂₅₁ₚ1) i j ≡ (B₁₁ k i j)
-eqB₅₁ₚ1 fzero fzero fzero = refl
-eqB₅₁ₚ1 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
-hyp₅₁ₚ1 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ1 L̂₅₁ₚ1 R̂₅₁ₚ1 B₁₁ eqB₅₁ₚ1 (to-basis C₅₁ₚ1 (leaf-coef B₅₁ A₅₁ₚ1 C₅₁ₚ1 eqA₅₁ₚ1 ρ)))
-
-
---   块 2: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 210110122（无转置）
-L₅₁ₚ2 : Mat₃
-L₅₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R₅₁ₚ2 : Mat₃
-R₅₁ₚ2 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ2 : Mat₃
-L̂₅₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₅₁ₚ2 : Mat₃
-R̂₅₁ₚ2 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ2 : Fin 2 → Mat₃
-C₅₁ₚ2 k = (mm₃ L₅₁ₚ2 (mm₃ (B₁₁ k) R₅₁ₚ2))
-A₅₁ₚ2 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ2 fzero = vec₃ T₁ T₂ T₂
-A₅₁ₚ2 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₅₁ₚ2 : ∀ k i j → sumFin (λ l → (A₅₁ₚ2 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ2 k i j)
-eqA₅₁ₚ2 fzero fzero fzero = refl
-eqA₅₁ₚ2 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ2 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ2 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ2 (C₅₁ₚ2 k)) R̂₅₁ₚ2) i j ≡ (B₁₁ k i j)
-eqB₅₁ₚ2 fzero fzero fzero = refl
-eqB₅₁ₚ2 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
-hyp₅₁ₚ2 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ2 L̂₅₁ₚ2 R̂₅₁ₚ2 B₁₁ eqB₅₁ₚ2 (to-basis C₅₁ₚ2 (leaf-coef B₅₁ A₅₁ₚ2 C₅₁ₚ2 eqA₅₁ₚ2 ρ)))
-
-
---   块 3: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 110120222（无转置）
-L₅₁ₚ3 : Mat₃
-L₅₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R₅₁ₚ3 : Mat₃
-R₅₁ₚ3 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ3 : Mat₃
-L̂₅₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₅₁ₚ3 : Mat₃
-R̂₅₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ3 : Fin 2 → Mat₃
-C₅₁ₚ3 k = (mm₃ L₅₁ₚ3 (mm₃ (B₁₁ k) R₅₁ₚ3))
-A₅₁ₚ3 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ3 fzero = vec₃ T₂ T₂ T₂
-A₅₁ₚ3 (fsuc fzero) = vec₃ T₀ T₀ T₂
-eqA₅₁ₚ3 : ∀ k i j → sumFin (λ l → (A₅₁ₚ3 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ3 k i j)
-eqA₅₁ₚ3 fzero fzero fzero = refl
-eqA₅₁ₚ3 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ3 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ3 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ3 (C₅₁ₚ3 k)) R̂₅₁ₚ3) i j ≡ (B₁₁ k i j)
-eqB₅₁ₚ3 fzero fzero fzero = refl
-eqB₅₁ₚ3 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ3 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
-hyp₅₁ₚ3 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ3 L̂₅₁ₚ3 R̂₅₁ₚ3 B₁₁ eqB₅₁ₚ3 (to-basis C₅₁ₚ3 (leaf-coef B₅₁ A₅₁ₚ3 C₅₁ₚ3 eqA₅₁ₚ3 ρ)))
-
-
---   块 4: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200020002（无转置）
-L₅₁ₚ4 : Mat₃
-L₅₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R₅₁ₚ4 : Mat₃
-R₅₁ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ4 : Mat₃
-L̂₅₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-R̂₅₁ₚ4 : Mat₃
-R̂₅₁ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ4 : Fin 2 → Mat₃
-C₅₁ₚ4 k = (mm₃ L₅₁ₚ4 (mm₃ (B₁₆ k) R₅₁ₚ4))
-A₅₁ₚ4 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ4 fzero = vec₃ T₂ T₀ T₀
-A₅₁ₚ4 (fsuc fzero) = vec₃ T₀ T₂ T₀
-eqA₅₁ₚ4 : ∀ k i j → sumFin (λ l → (A₅₁ₚ4 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ4 k i j)
-eqA₅₁ₚ4 fzero fzero fzero = refl
-eqA₅₁ₚ4 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ4 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ4 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ4 (C₅₁ₚ4 k)) R̂₅₁ₚ4) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ4 fzero fzero fzero = refl
-eqB₅₁ₚ4 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ4 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ4 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ4 L̂₅₁ₚ4 R̂₅₁ₚ4 B₁₆ eqB₅₁ₚ4 (to-basis C₅₁ₚ4 (leaf-coef B₅₁ A₅₁ₚ4 C₅₁ₚ4 eqA₅₁ₚ4 ρ)))
-
-
---   块 5: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 201001010, q_t = 000000000, s_r = 010100002（无转置）
-L₅₁ₚ5 : Mat₃
-L₅₁ₚ5 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ5 : Mat₃
-R₅₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ5 : Mat₃
-L̂₅₁ₚ5 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ5 : Mat₃
-R̂₅₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ5 : Fin 2 → Mat₃
-C₅₁ₚ5 k = (mm₃ L₅₁ₚ5 (mm₃ (B₁₆ k) R₅₁ₚ5))
-A₅₁ₚ5 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ5 fzero = vec₃ T₂ T₀ T₀
-A₅₁ₚ5 (fsuc fzero) = vec₃ T₀ T₁ T₁
-eqA₅₁ₚ5 : ∀ k i j → sumFin (λ l → (A₅₁ₚ5 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ5 k i j)
-eqA₅₁ₚ5 fzero fzero fzero = refl
-eqA₅₁ₚ5 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ5 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ5 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ5 (C₅₁ₚ5 k)) R̂₅₁ₚ5) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ5 fzero fzero fzero = refl
-eqB₅₁ₚ5 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ5 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ5 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ5 L̂₅₁ₚ5 R̂₅₁ₚ5 B₁₆ eqB₅₁ₚ5 (to-basis C₅₁ₚ5 (leaf-coef B₅₁ A₅₁ₚ5 C₅₁ₚ5 eqA₅₁ₚ5 ρ)))
-
-
---   块 6: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 101001010, q_t = 000000000, s_r = 020200002（无转置）
-L₅₁ₚ6 : Mat₃
-L₅₁ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ6 : Mat₃
-R₅₁ₚ6 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ6 : Mat₃
-L̂₅₁ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ6 : Mat₃
-R̂₅₁ₚ6 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ6 : Fin 2 → Mat₃
-C₅₁ₚ6 k = (mm₃ L₅₁ₚ6 (mm₃ (B₁₆ k) R₅₁ₚ6))
-A₅₁ₚ6 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ6 fzero = vec₃ T₁ T₀ T₀
-A₅₁ₚ6 (fsuc fzero) = vec₃ T₀ T₂ T₁
-eqA₅₁ₚ6 : ∀ k i j → sumFin (λ l → (A₅₁ₚ6 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ6 k i j)
-eqA₅₁ₚ6 fzero fzero fzero = refl
-eqA₅₁ₚ6 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ6 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ6 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ6 (C₅₁ₚ6 k)) R̂₅₁ₚ6) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ6 fzero fzero fzero = refl
-eqB₅₁ₚ6 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ6 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ6 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ6 L̂₅₁ₚ6 R̂₅₁ₚ6 B₁₆ eqB₅₁ₚ6 (to-basis C₅₁ₚ6 (leaf-coef B₅₁ A₅₁ₚ6 C₅₁ₚ6 eqA₅₁ₚ6 ρ)))
-
-
---   块 7: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 110001010, q_t = 000000000, s_r = 020200102（无转置）
-L₅₁ₚ7 : Mat₃
-L₅₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ7 : Mat₃
-R₅₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ7 : Mat₃
-L̂₅₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ7 : Mat₃
-R̂₅₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ7 : Fin 2 → Mat₃
-C₅₁ₚ7 k = (mm₃ L₅₁ₚ7 (mm₃ (B₁₆ k) R₅₁ₚ7))
-A₅₁ₚ7 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ7 fzero = vec₃ T₁ T₀ T₁
-A₅₁ₚ7 (fsuc fzero) = vec₃ T₀ T₂ T₀
-eqA₅₁ₚ7 : ∀ k i j → sumFin (λ l → (A₅₁ₚ7 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ7 k i j)
-eqA₅₁ₚ7 fzero fzero fzero = refl
-eqA₅₁ₚ7 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ7 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ7 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ7 (C₅₁ₚ7 k)) R̂₅₁ₚ7) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ7 fzero fzero fzero = refl
-eqB₅₁ₚ7 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ7 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ7 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ7 L̂₅₁ₚ7 R̂₅₁ₚ7 B₁₆ eqB₅₁ₚ7 (to-basis C₅₁ₚ7 (leaf-coef B₅₁ A₅₁ₚ7 C₅₁ₚ7 eqA₅₁ₚ7 ρ)))
-
-
---   块 8: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 221001010, q_t = 000000000, s_r = 010100102（无转置）
-L₅₁ₚ8 : Mat₃
-L₅₁ₚ8 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ8 : Mat₃
-R₅₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ8 : Mat₃
-L̂₅₁ₚ8 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ8 : Mat₃
-R̂₅₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ8 : Fin 2 → Mat₃
-C₅₁ₚ8 k = (mm₃ L₅₁ₚ8 (mm₃ (B₁₆ k) R₅₁ₚ8))
-A₅₁ₚ8 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ8 fzero = vec₃ T₂ T₀ T₂
-A₅₁ₚ8 (fsuc fzero) = vec₃ T₀ T₁ T₁
-eqA₅₁ₚ8 : ∀ k i j → sumFin (λ l → (A₅₁ₚ8 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ8 k i j)
-eqA₅₁ₚ8 fzero fzero fzero = refl
-eqA₅₁ₚ8 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ8 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ8 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ8 (C₅₁ₚ8 k)) R̂₅₁ₚ8) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ8 fzero fzero fzero = refl
-eqB₅₁ₚ8 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ8 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ8 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ8 L̂₅₁ₚ8 R̂₅₁ₚ8 B₁₆ eqB₅₁ₚ8 (to-basis C₅₁ₚ8 (leaf-coef B₅₁ A₅₁ₚ8 C₅₁ₚ8 eqA₅₁ₚ8 ρ)))
-
-
---   块 9: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 111001010, q_t = 000000000, s_r = 020200102（无转置）
-L₅₁ₚ9 : Mat₃
-L₅₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ9 : Mat₃
-R₅₁ₚ9 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ9 : Mat₃
-L̂₅₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ9 : Mat₃
-R̂₅₁ₚ9 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ9 : Fin 2 → Mat₃
-C₅₁ₚ9 k = (mm₃ L₅₁ₚ9 (mm₃ (B₁₆ k) R₅₁ₚ9))
-A₅₁ₚ9 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ9 fzero = vec₃ T₁ T₀ T₁
-A₅₁ₚ9 (fsuc fzero) = vec₃ T₀ T₂ T₁
-eqA₅₁ₚ9 : ∀ k i j → sumFin (λ l → (A₅₁ₚ9 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ9 k i j)
-eqA₅₁ₚ9 fzero fzero fzero = refl
-eqA₅₁ₚ9 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ9 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ9 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ9 (C₅₁ₚ9 k)) R̂₅₁ₚ9) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ9 fzero fzero fzero = refl
-eqB₅₁ₚ9 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ9 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ9 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ9 L̂₅₁ₚ9 R̂₅₁ₚ9 B₁₆ eqB₅₁ₚ9 (to-basis C₅₁ₚ9 (leaf-coef B₅₁ A₅₁ₚ9 C₅₁ₚ9 eqA₅₁ₚ9 ρ)))
-
-
---   块 10: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 210001010, q_t = 000000000, s_r = 010100202（无转置）
-L₅₁ₚ10 : Mat₃
-L₅₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ10 : Mat₃
-R₅₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ10 : Mat₃
-L̂₅₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ10 : Mat₃
-R̂₅₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ10 : Fin 2 → Mat₃
-C₅₁ₚ10 k = (mm₃ L₅₁ₚ10 (mm₃ (B₁₆ k) R₅₁ₚ10))
-A₅₁ₚ10 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ10 fzero = vec₃ T₂ T₀ T₁
-A₅₁ₚ10 (fsuc fzero) = vec₃ T₀ T₁ T₀
-eqA₅₁ₚ10 : ∀ k i j → sumFin (λ l → (A₅₁ₚ10 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ10 k i j)
-eqA₅₁ₚ10 fzero fzero fzero = refl
-eqA₅₁ₚ10 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ10 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ10 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ10 (C₅₁ₚ10 k)) R̂₅₁ₚ10) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ10 fzero fzero fzero = refl
-eqB₅₁ₚ10 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ10 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ10 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ10 L̂₅₁ₚ10 R̂₅₁ₚ10 B₁₆ eqB₅₁ₚ10 (to-basis C₅₁ₚ10 (leaf-coef B₅₁ A₅₁ₚ10 C₅₁ₚ10 eqA₅₁ₚ10 ρ)))
-
-
---   块 11: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 211001010, q_t = 000000000, s_r = 010100202（无转置）
-L₅₁ₚ11 : Mat₃
-L₅₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ11 : Mat₃
-R₅₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ11 : Mat₃
-L̂₅₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ11 : Mat₃
-R̂₅₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ11 : Fin 2 → Mat₃
-C₅₁ₚ11 k = (mm₃ L₅₁ₚ11 (mm₃ (B₁₆ k) R₅₁ₚ11))
-A₅₁ₚ11 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ11 fzero = vec₃ T₂ T₀ T₁
-A₅₁ₚ11 (fsuc fzero) = vec₃ T₀ T₁ T₁
-eqA₅₁ₚ11 : ∀ k i j → sumFin (λ l → (A₅₁ₚ11 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ11 k i j)
-eqA₅₁ₚ11 fzero fzero fzero = refl
-eqA₅₁ₚ11 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ11 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ11 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ11 (C₅₁ₚ11 k)) R̂₅₁ₚ11) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ11 fzero fzero fzero = refl
-eqB₅₁ₚ11 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ11 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ11 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ11 L̂₅₁ₚ11 R̂₅₁ₚ11 B₁₆ eqB₅₁ₚ11 (to-basis C₅₁ₚ11 (leaf-coef B₅₁ A₅₁ₚ11 C₅₁ₚ11 eqA₅₁ₚ11 ρ)))
-
-
---   块 12: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 121001010, q_t = 000000000, s_r = 020200202（无转置）
-L₅₁ₚ12 : Mat₃
-L₅₁ₚ12 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R₅₁ₚ12 : Mat₃
-R₅₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-L̂₅₁ₚ12 : Mat₃
-L̂₅₁ₚ12 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
-R̂₅₁ₚ12 : Mat₃
-R̂₅₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
-C₅₁ₚ12 : Fin 2 → Mat₃
-C₅₁ₚ12 k = (mm₃ L₅₁ₚ12 (mm₃ (B₁₆ k) R₅₁ₚ12))
-A₅₁ₚ12 : Fin 2 → Fin 3 → Trit
-A₅₁ₚ12 fzero = vec₃ T₁ T₀ T₂
-A₅₁ₚ12 (fsuc fzero) = vec₃ T₀ T₂ T₁
-eqA₅₁ₚ12 : ∀ k i j → sumFin (λ l → (A₅₁ₚ12 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ12 k i j)
-eqA₅₁ₚ12 fzero fzero fzero = refl
-eqA₅₁ₚ12 fzero fzero (fsuc fzero) = refl
-eqA₅₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ12 fzero (fsuc fzero) fzero = refl
-eqA₅₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ12 (fsuc fzero) fzero fzero = refl
-eqA₅₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqA₅₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ12 (C₅₁ₚ12 k)) R̂₅₁ₚ12) i j ≡ (B₁₆ k i j)
-eqB₅₁ₚ12 fzero fzero fzero = refl
-eqB₅₁ₚ12 fzero fzero (fsuc fzero) = refl
-eqB₅₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 fzero (fsuc fzero) fzero = refl
-eqB₅₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 (fsuc fzero) fzero fzero = refl
-eqB₅₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
-eqB₅₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
-eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
-hyp₅₁ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ12 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
-hyp₅₁ₚ12 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ12 L̂₅₁ₚ12 R̂₅₁ₚ12 B₁₆ eqB₅₁ₚ12 (to-basis C₅₁ₚ12 (leaf-coef B₅₁ A₅₁ₚ12 C₅₁ₚ12 eqA₅₁ₚ12 ρ)))
-
-
--- 叶子（24 片: 直线 0、平面 24）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
---   叶 0: 路径 (0, 0, 0), 选格 [0, 1, 2], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ0 : Fin 3 → Fin 1
-s₅₁ₗ0 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 1: 路径 (1, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ1 : Fin 3 → Fin 1
-s₅₁ₗ1 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 2: 路径 (1, 1), 选格 [0, 1], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ2 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ2 fzero fzero = refl
-orth₅₁ₗ2 fzero (fsuc fzero) = refl
-orth₅₁ₗ2 (fsuc fzero) fzero = refl
-orth₅₁ₗ2 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 3: 路径 (2, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ3 : Fin 3 → Fin 1
-s₅₁ₗ3 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 4: 路径 (2, 1, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ4 : Fin 3 → Fin 1
-s₅₁ₗ4 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 5: 路径 (2, 1, 1), 选格 [1, 2], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ5 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc fzero))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ5 fzero fzero = refl
-orth₅₁ₗ5 fzero (fsuc fzero) = refl
-orth₅₁ₗ5 (fsuc fzero) fzero = refl
-orth₅₁ₗ5 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 6: 路径 (2, 2), 选格 [0, 1], 平面, 块 2; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ6 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc (fsuc fzero))) ▷ (fsuc (fsuc fzero))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ6 fzero fzero = refl
-orth₅₁ₗ6 fzero (fsuc fzero) = refl
-orth₅₁ₗ6 (fsuc fzero) fzero = refl
-orth₅₁ₗ6 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 7: 路径 (3, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ7 : Fin 3 → Fin 1
-s₅₁ₗ7 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 8: 路径 (3, 1, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ8 : Fin 3 → Fin 1
-s₅₁ₗ8 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 9: 路径 (3, 1, 1), 选格 [1, 2], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ9 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ9 fzero fzero = refl
-orth₅₁ₗ9 fzero (fsuc fzero) = refl
-orth₅₁ₗ9 (fsuc fzero) fzero = refl
-orth₅₁ₗ9 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 10: 路径 (3, 2, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ10 : Fin 3 → Fin 1
-s₅₁ₗ10 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 11: 路径 (3, 2, 1, 0, 0, 0), 选格 [3, 4, 5], 平面, 块 0; 证书: 轨道 7（flatten, 9）
---   格 → 编号: [0, 0, 0]
-s₅₁ₗ11 : Fin 3 → Fin 1
-s₅₁ₗ11 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
-
---   叶 12: 路径 (3, 2, 1, 1), 选格 [2, 3], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ12 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth ((((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc fzero))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ12 fzero fzero = refl
-orth₅₁ₗ12 fzero (fsuc fzero) = refl
-orth₅₁ₗ12 (fsuc fzero) fzero = refl
-orth₅₁ₗ12 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 13: 路径 (3, 2, 2), 选格 [1, 2], 平面, 块 2; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ13 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc fzero))) ▷ (fsuc (fsuc fzero))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ13 fzero fzero = refl
-orth₅₁ₗ13 fzero (fsuc fzero) = refl
-orth₅₁ₗ13 (fsuc fzero) fzero = refl
-orth₅₁ₗ13 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 14: 路径 (3, 3), 选格 [0, 1], 平面, 块 3; 证书: 轨道 11（backtracking, 10）
-orth₅₁ₗ14 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ3 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc (fsuc fzero)))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
-orth₅₁ₗ14 fzero fzero = refl
-orth₅₁ₗ14 fzero (fsuc fzero) = refl
-orth₅₁ₗ14 (fsuc fzero) fzero = refl
-orth₅₁ₗ14 (fsuc fzero) (fsuc fzero) = refl
-
---   叶 15: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ15 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ4 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ15 fzero fzero = refl
-orth₅₁ₗ15 (fsuc fzero) fzero = refl
-
---   叶 16: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ16 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ5 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ16 fzero fzero = refl
-orth₅₁ₗ16 (fsuc fzero) fzero = refl
-
---   叶 17: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ17 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ6 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ17 fzero fzero = refl
-orth₅₁ₗ17 (fsuc fzero) fzero = refl
-
---   叶 18: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ18 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ7 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ18 fzero fzero = refl
-orth₅₁ₗ18 (fsuc fzero) fzero = refl
-
---   叶 19: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ19 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ8 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ19 fzero fzero = refl
-orth₅₁ₗ19 (fsuc fzero) fzero = refl
-
---   叶 20: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ20 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ9 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ20 fzero fzero = refl
-orth₅₁ₗ20 (fsuc fzero) fzero = refl
-
---   叶 21: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ21 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ10 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ21 fzero fzero = refl
-orth₅₁ₗ21 (fsuc fzero) fzero = refl
-
---   叶 22: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ22 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ11 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ22 fzero fzero = refl
-orth₅₁ₗ22 (fsuc fzero) fzero = refl
-
---   叶 23: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 16（backtracking, 11）
-orth₅₁ₗ23 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ12 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
-orth₅₁ₗ23 fzero fzero = refl
-orth₅₁ₗ23 (fsuc fzero) fzero = refl
-
--- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
-tree₅₁ : BT 13 12 3 ω₅₁ (Pos 3) (Out 3) T₅₁ zero ε 13
-tree₅₁ = node (s≤s (s≤s z≤n))
-  (λ {
-    fzero h → upto (s≤s (s≤s (s≤s z≤n)))
-      (upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ0 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-         )
-      )
-  ; (fsuc fzero) h → upto (s≤s (s≤s (s≤s z≤n)))
-      (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ2 10 hyp₅₁ₚ1 ≤-refl
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ1 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-            )
-         )
-      )
-  ; (fsuc (fsuc fzero)) h → upto (s≤s (s≤s (s≤s z≤n)))
-      (leaf 2 2 A₅₁ₚ2 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ6 10 hyp₅₁ₚ2 ≤-refl
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ5 10 hyp₅₁ₚ1 ≤-refl
-          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
-               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ4 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-               )
-            )
-         )
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ3 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-            )
-         )
-      )
-  ; (fsuc (fsuc (fsuc fzero))) h → upto (s≤s (s≤s (s≤s z≤n)))
-      (leaf 2 2 A₅₁ₚ3 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ14 10 hyp₅₁ₚ3 ≤-refl
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (leaf 2 2 A₅₁ₚ2 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ13 10 hyp₅₁ₚ2 ≤-refl
-          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ12 10 hyp₅₁ₚ1 ≤-refl
-             , upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
-               (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))))
-                  ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ11 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-                  )
-               )
-            )
-          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
-               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ10 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-               )
-            )
-         )
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ9 10 hyp₅₁ₚ1 ≤-refl
-          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
-               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ8 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-               )
-            )
-         )
-       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
-         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
-            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ7 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
-            )
-         )
-      )
-  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₅₁ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ15 11 hyp₅₁ₚ4 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₅₁ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ16 11 hyp₅₁ₚ5 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₅₁ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ17 11 hyp₅₁ₚ6 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₅₁ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ18 11 hyp₅₁ₚ7 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₅₁ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ19 11 hyp₅₁ₚ8 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₅₁ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ20 11 hyp₅₁ₚ9 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₅₁ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ21 11 hyp₅₁ₚ10 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₅₁ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ22 11 hyp₅₁ₚ11 ≤-refl
-  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₅₁ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ23 11 hyp₅₁ₚ12 ≤-refl
-  })
-
--- ★★ 轨道 51 上的张量至少 12 项
-V₅₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₅₁) r → 12 ≤ r
-V₅₁-bound r ρ = bt-sound ω₅₁ (Pos 3) (Out 3) T₅₁ fzero cov₅₁ tree₅₁ r (rank-ix B₅₁ ρ)
-
---------------------------------------------------------------------------------
--- §13 轨道 37: 002010000; 000001000; 000000100, 界 11
+-- §11 轨道 37: 002010000; 000001000; 000000100, 界 11
 --------------------------------------------------------------------------------
 
 B₃₇ : Fin 3 → Mat₃
@@ -11070,7 +9220,7 @@ V₃₇-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₃₇) r
 V₃₇-bound r ρ = bt-sound ω₃₇ (Pos 3) (Out 3) T₃₇ fzero cov₃₇ tree₃₇ r (rank-ix B₃₇ ρ)
 
 --------------------------------------------------------------------------------
--- §14 轨道 38: 002010000; 000000100; 000002001, 界 11
+-- §12 轨道 38: 002010000; 000000100; 000002001, 界 11
 --------------------------------------------------------------------------------
 
 B₃₈ : Fin 3 → Mat₃
@@ -12815,7 +10965,2804 @@ V₃₈-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₃₈) r
 V₃₈-bound r ρ = bt-sound ω₃₈ (Pos 3) (Out 3) T₃₈ fzero cov₃₈ tree₃₈ r (rank-ix B₃₈ ρ)
 
 --------------------------------------------------------------------------------
--- §15 轨道 71: 020100000; 000002100; 001000010, 界 12
+-- §13 轨道 51: 000020100; 002100010; 000000001, 界 12
+--------------------------------------------------------------------------------
+
+B₅₁ : Fin 3 → Mat₃
+B₅₁ fzero i j = ((T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₅₁ (fsuc fzero) i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+B₅₁ (fsuc (fsuc fzero)) i j = (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero)))))
+
+T₅₁ : Fin 3 → Pos 3 → Out 3 → Trit
+T₅₁ = ix B₅₁
+
+-- 十三条候选限制到 V 上的泛函
+ω₅₁ : Fin 13 → Fin 3 → Trit
+ω₅₁ fzero = vec₃ T₀ T₂ T₀
+ω₅₁ (fsuc fzero) = vec₃ T₂ T₀ T₀
+ω₅₁ (fsuc (fsuc fzero)) = vec₃ T₂ T₂ T₀
+ω₅₁ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₁ T₀
+ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₀ T₀ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₀ T₂ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₀ T₁ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₂ T₀ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₂ T₁ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₁ T₀ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₁ T₂ T₁
+ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₁ T₁ T₁
+
+-- 覆盖表: 26 个非零向量各自与哪条候选成比例
+go₅₁ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₅₁ i k))))
+go₅₁ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₅₁ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₅₁ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₅₁ T₀ T₁ T₀ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₅₁ fzero) refl refl refl k))
+go₅₁ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₅₁ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₅₁ T₀ T₂ T₀ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₅₁ fzero) refl refl refl k))
+go₅₁ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₅₁ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₅₁ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₅₁ (fsuc fzero)) refl refl refl k))
+go₅₁ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₅₁ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₅₁ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₅₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₅₁ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₅₁ T₁ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₅₁ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₅₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₅₁ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₅₁ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₅₁ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₅₁ (fsuc fzero)) refl refl refl k))
+go₅₁ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₅₁ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₅₁ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₅₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₅₁ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₅₁ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₅₁ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₅₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₅₁ T₂ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₅₁ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₅₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+
+cov₅₁ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₅₁ i k))))
+cov₅₁ a (k , hk) = go₅₁ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+
+-- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
+--   块 0: 目标轨道 7（flatten, 界 9）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200202020（无转置）
+L₅₁ₚ0 : Mat₃
+L₅₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₅₁ₚ0 : Mat₃
+R₅₁ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₅₁ₚ0 : Mat₃
+L̂₅₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₅₁ₚ0 : Mat₃
+R̂₅₁ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₅₁ₚ0 : Fin 2 → Mat₃
+C₅₁ₚ0 k = (mm₃ L₅₁ₚ0 (mm₃ (B₇ k) R₅₁ₚ0))
+A₅₁ₚ0 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ0 fzero = vec₃ T₂ T₀ T₁
+A₅₁ₚ0 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₅₁ₚ0 : ∀ k i j → sumFin (λ l → (A₅₁ₚ0 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ0 k i j)
+eqA₅₁ₚ0 fzero fzero fzero = refl
+eqA₅₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ0 (C₅₁ₚ0 k)) R̂₅₁ₚ0) i j ≡ (B₇ k i j)
+eqB₅₁ₚ0 fzero fzero fzero = refl
+eqB₅₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ0 c k) ⊗ (T₅₁ k y z))) r → 9 ≤ r
+hyp₅₁ₚ0 {r} ρ = V₇-bound r (transport-mat C₅₁ₚ0 L̂₅₁ₚ0 R̂₅₁ₚ0 B₇ eqB₅₁ₚ0 (to-basis C₅₁ₚ0 (leaf-coef B₅₁ A₅₁ₚ0 C₅₁ₚ0 eqA₅₁ₚ0 ρ)))
+
+--   这一块的叶子用到的候选编号（升序）[0], 叶子 8 片: 正交性表按候选编号查, 每片叶子只给「格 → 编号」
+Sel₅₁ₚ0 : Fin 1 → Fin 13
+Sel₅₁ₚ0 fzero = fzero
+o₅₁ₚ0 : ∀ (c : Fin 2) (i : Fin 13) (w : Σ (Fin 1) (λ q → Sel₅₁ₚ0 q ≡ i)) → sumFin (λ k → (A₅₁ₚ0 c k) ⊗ (ω₅₁ i k)) ≡ T₀
+o₅₁ₚ0 fzero .(Sel₅₁ₚ0 fzero) (fzero , refl) = refl
+o₅₁ₚ0 (fsuc fzero) .(Sel₅₁ₚ0 fzero) (fzero , refl) = refl
+
+-- 这一块的叶子构造器: 位置表 pos 与「格 → 编号」s 由叶子给, 其余（A、表、界、hyp）固定
+lf₅₁ₚ0 : ∀ {j : ℕ} {p : BPath 13 (suc j)} {b m : ℕ} (pos : Fin m → Fin (suc j)) → (∀ q q′ → pos q ≡ pos q′ → q ≡ q′) →
+  (s : Fin m → Fin 1) → (∀ q → path-nth p (pos q) ≡ Sel₅₁ₚ0 (s q)) → 12 ≤ m + 9 → BT 13 12 3 ω₅₁ (Pos 3) (Out 3) T₅₁ (suc j) p b
+lf₅₁ₚ0 pos pos-inj s pick h =
+  leaf′ A₅₁ₚ0 pos pos-inj (λ q → Sel₅₁ₚ0 (s q)) pick (λ c q → o₅₁ₚ0 c (Sel₅₁ₚ0 (s q)) (s q , refl)) 9 hyp₅₁ₚ0 h
+
+--   块 1: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 020200022（无转置）
+L₅₁ₚ1 : Mat₃
+L₅₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₅₁ₚ1 : Mat₃
+R₅₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ1 : Mat₃
+L̂₅₁ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₅₁ₚ1 : Mat₃
+R̂₅₁ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ1 : Fin 2 → Mat₃
+C₅₁ₚ1 k = (mm₃ L₅₁ₚ1 (mm₃ (B₁₁ k) R₅₁ₚ1))
+A₅₁ₚ1 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ1 fzero = vec₃ T₀ T₂ T₁
+A₅₁ₚ1 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₅₁ₚ1 : ∀ k i j → sumFin (λ l → (A₅₁ₚ1 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ1 k i j)
+eqA₅₁ₚ1 fzero fzero fzero = refl
+eqA₅₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ1 (C₅₁ₚ1 k)) R̂₅₁ₚ1) i j ≡ (B₁₁ k i j)
+eqB₅₁ₚ1 fzero fzero fzero = refl
+eqB₅₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
+hyp₅₁ₚ1 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ1 L̂₅₁ₚ1 R̂₅₁ₚ1 B₁₁ eqB₅₁ₚ1 (to-basis C₅₁ₚ1 (leaf-coef B₅₁ A₅₁ₚ1 C₅₁ₚ1 eqA₅₁ₚ1 ρ)))
+
+
+--   块 2: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 210110122（无转置）
+L₅₁ₚ2 : Mat₃
+L₅₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₅₁ₚ2 : Mat₃
+R₅₁ₚ2 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ2 : Mat₃
+L̂₅₁ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₅₁ₚ2 : Mat₃
+R̂₅₁ₚ2 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ2 : Fin 2 → Mat₃
+C₅₁ₚ2 k = (mm₃ L₅₁ₚ2 (mm₃ (B₁₁ k) R₅₁ₚ2))
+A₅₁ₚ2 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ2 fzero = vec₃ T₁ T₂ T₂
+A₅₁ₚ2 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₅₁ₚ2 : ∀ k i j → sumFin (λ l → (A₅₁ₚ2 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ2 k i j)
+eqA₅₁ₚ2 fzero fzero fzero = refl
+eqA₅₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ2 (C₅₁ₚ2 k)) R̂₅₁ₚ2) i j ≡ (B₁₁ k i j)
+eqB₅₁ₚ2 fzero fzero fzero = refl
+eqB₅₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
+hyp₅₁ₚ2 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ2 L̂₅₁ₚ2 R̂₅₁ₚ2 B₁₁ eqB₅₁ₚ2 (to-basis C₅₁ₚ2 (leaf-coef B₅₁ A₅₁ₚ2 C₅₁ₚ2 eqA₅₁ₚ2 ρ)))
+
+
+--   块 3: 目标轨道 11（backtracking, 界 10）, 见证 q_l = 100010001, q_t = 000000000, s_r = 110120222（无转置）
+L₅₁ₚ3 : Mat₃
+L₅₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₅₁ₚ3 : Mat₃
+R₅₁ₚ3 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ3 : Mat₃
+L̂₅₁ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₅₁ₚ3 : Mat₃
+R̂₅₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ3 : Fin 2 → Mat₃
+C₅₁ₚ3 k = (mm₃ L₅₁ₚ3 (mm₃ (B₁₁ k) R₅₁ₚ3))
+A₅₁ₚ3 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ3 fzero = vec₃ T₂ T₂ T₂
+A₅₁ₚ3 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₅₁ₚ3 : ∀ k i j → sumFin (λ l → (A₅₁ₚ3 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ3 k i j)
+eqA₅₁ₚ3 fzero fzero fzero = refl
+eqA₅₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ3 (C₅₁ₚ3 k)) R̂₅₁ₚ3) i j ≡ (B₁₁ k i j)
+eqB₅₁ₚ3 fzero fzero fzero = refl
+eqB₅₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ3 c k) ⊗ (T₅₁ k y z))) r → 10 ≤ r
+hyp₅₁ₚ3 {r} ρ = V₁₁-bound r (transport-mat C₅₁ₚ3 L̂₅₁ₚ3 R̂₅₁ₚ3 B₁₁ eqB₅₁ₚ3 (to-basis C₅₁ₚ3 (leaf-coef B₅₁ A₅₁ₚ3 C₅₁ₚ3 eqA₅₁ₚ3 ρ)))
+
+
+--   块 4: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200020002（无转置）
+L₅₁ₚ4 : Mat₃
+L₅₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₅₁ₚ4 : Mat₃
+R₅₁ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ4 : Mat₃
+L̂₅₁ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₅₁ₚ4 : Mat₃
+R̂₅₁ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ4 : Fin 2 → Mat₃
+C₅₁ₚ4 k = (mm₃ L₅₁ₚ4 (mm₃ (B₁₆ k) R₅₁ₚ4))
+A₅₁ₚ4 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ4 fzero = vec₃ T₂ T₀ T₀
+A₅₁ₚ4 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₅₁ₚ4 : ∀ k i j → sumFin (λ l → (A₅₁ₚ4 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ4 k i j)
+eqA₅₁ₚ4 fzero fzero fzero = refl
+eqA₅₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ4 (C₅₁ₚ4 k)) R̂₅₁ₚ4) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ4 fzero fzero fzero = refl
+eqB₅₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ4 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ4 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ4 L̂₅₁ₚ4 R̂₅₁ₚ4 B₁₆ eqB₅₁ₚ4 (to-basis C₅₁ₚ4 (leaf-coef B₅₁ A₅₁ₚ4 C₅₁ₚ4 eqA₅₁ₚ4 ρ)))
+
+
+--   块 5: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 201001010, q_t = 000000000, s_r = 010100002（无转置）
+L₅₁ₚ5 : Mat₃
+L₅₁ₚ5 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ5 : Mat₃
+R₅₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ5 : Mat₃
+L̂₅₁ₚ5 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ5 : Mat₃
+R̂₅₁ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ5 : Fin 2 → Mat₃
+C₅₁ₚ5 k = (mm₃ L₅₁ₚ5 (mm₃ (B₁₆ k) R₅₁ₚ5))
+A₅₁ₚ5 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ5 fzero = vec₃ T₂ T₀ T₀
+A₅₁ₚ5 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₅₁ₚ5 : ∀ k i j → sumFin (λ l → (A₅₁ₚ5 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ5 k i j)
+eqA₅₁ₚ5 fzero fzero fzero = refl
+eqA₅₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ5 (C₅₁ₚ5 k)) R̂₅₁ₚ5) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ5 fzero fzero fzero = refl
+eqB₅₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ5 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ5 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ5 L̂₅₁ₚ5 R̂₅₁ₚ5 B₁₆ eqB₅₁ₚ5 (to-basis C₅₁ₚ5 (leaf-coef B₅₁ A₅₁ₚ5 C₅₁ₚ5 eqA₅₁ₚ5 ρ)))
+
+
+--   块 6: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 101001010, q_t = 000000000, s_r = 020200002（无转置）
+L₅₁ₚ6 : Mat₃
+L₅₁ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ6 : Mat₃
+R₅₁ₚ6 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ6 : Mat₃
+L̂₅₁ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ6 : Mat₃
+R̂₅₁ₚ6 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ6 : Fin 2 → Mat₃
+C₅₁ₚ6 k = (mm₃ L₅₁ₚ6 (mm₃ (B₁₆ k) R₅₁ₚ6))
+A₅₁ₚ6 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ6 fzero = vec₃ T₁ T₀ T₀
+A₅₁ₚ6 (fsuc fzero) = vec₃ T₀ T₂ T₁
+eqA₅₁ₚ6 : ∀ k i j → sumFin (λ l → (A₅₁ₚ6 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ6 k i j)
+eqA₅₁ₚ6 fzero fzero fzero = refl
+eqA₅₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ6 (C₅₁ₚ6 k)) R̂₅₁ₚ6) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ6 fzero fzero fzero = refl
+eqB₅₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ6 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ6 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ6 L̂₅₁ₚ6 R̂₅₁ₚ6 B₁₆ eqB₅₁ₚ6 (to-basis C₅₁ₚ6 (leaf-coef B₅₁ A₅₁ₚ6 C₅₁ₚ6 eqA₅₁ₚ6 ρ)))
+
+
+--   块 7: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 110001010, q_t = 000000000, s_r = 020200102（无转置）
+L₅₁ₚ7 : Mat₃
+L₅₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ7 : Mat₃
+R₅₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ7 : Mat₃
+L̂₅₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ7 : Mat₃
+R̂₅₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ7 : Fin 2 → Mat₃
+C₅₁ₚ7 k = (mm₃ L₅₁ₚ7 (mm₃ (B₁₆ k) R₅₁ₚ7))
+A₅₁ₚ7 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ7 fzero = vec₃ T₁ T₀ T₁
+A₅₁ₚ7 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₅₁ₚ7 : ∀ k i j → sumFin (λ l → (A₅₁ₚ7 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ7 k i j)
+eqA₅₁ₚ7 fzero fzero fzero = refl
+eqA₅₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ7 (C₅₁ₚ7 k)) R̂₅₁ₚ7) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ7 fzero fzero fzero = refl
+eqB₅₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ7 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ7 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ7 L̂₅₁ₚ7 R̂₅₁ₚ7 B₁₆ eqB₅₁ₚ7 (to-basis C₅₁ₚ7 (leaf-coef B₅₁ A₅₁ₚ7 C₅₁ₚ7 eqA₅₁ₚ7 ρ)))
+
+
+--   块 8: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 221001010, q_t = 000000000, s_r = 010100102（无转置）
+L₅₁ₚ8 : Mat₃
+L₅₁ₚ8 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ8 : Mat₃
+R₅₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ8 : Mat₃
+L̂₅₁ₚ8 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ8 : Mat₃
+R̂₅₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ8 : Fin 2 → Mat₃
+C₅₁ₚ8 k = (mm₃ L₅₁ₚ8 (mm₃ (B₁₆ k) R₅₁ₚ8))
+A₅₁ₚ8 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ8 fzero = vec₃ T₂ T₀ T₂
+A₅₁ₚ8 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₅₁ₚ8 : ∀ k i j → sumFin (λ l → (A₅₁ₚ8 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ8 k i j)
+eqA₅₁ₚ8 fzero fzero fzero = refl
+eqA₅₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ8 (C₅₁ₚ8 k)) R̂₅₁ₚ8) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ8 fzero fzero fzero = refl
+eqB₅₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ8 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ8 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ8 L̂₅₁ₚ8 R̂₅₁ₚ8 B₁₆ eqB₅₁ₚ8 (to-basis C₅₁ₚ8 (leaf-coef B₅₁ A₅₁ₚ8 C₅₁ₚ8 eqA₅₁ₚ8 ρ)))
+
+
+--   块 9: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 111001010, q_t = 000000000, s_r = 020200102（无转置）
+L₅₁ₚ9 : Mat₃
+L₅₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ9 : Mat₃
+R₅₁ₚ9 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ9 : Mat₃
+L̂₅₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ9 : Mat₃
+R̂₅₁ₚ9 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ9 : Fin 2 → Mat₃
+C₅₁ₚ9 k = (mm₃ L₅₁ₚ9 (mm₃ (B₁₆ k) R₅₁ₚ9))
+A₅₁ₚ9 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ9 fzero = vec₃ T₁ T₀ T₁
+A₅₁ₚ9 (fsuc fzero) = vec₃ T₀ T₂ T₁
+eqA₅₁ₚ9 : ∀ k i j → sumFin (λ l → (A₅₁ₚ9 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ9 k i j)
+eqA₅₁ₚ9 fzero fzero fzero = refl
+eqA₅₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ9 (C₅₁ₚ9 k)) R̂₅₁ₚ9) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ9 fzero fzero fzero = refl
+eqB₅₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ9 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ9 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ9 L̂₅₁ₚ9 R̂₅₁ₚ9 B₁₆ eqB₅₁ₚ9 (to-basis C₅₁ₚ9 (leaf-coef B₅₁ A₅₁ₚ9 C₅₁ₚ9 eqA₅₁ₚ9 ρ)))
+
+
+--   块 10: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 210001010, q_t = 000000000, s_r = 010100202（无转置）
+L₅₁ₚ10 : Mat₃
+L₅₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ10 : Mat₃
+R₅₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ10 : Mat₃
+L̂₅₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ10 : Mat₃
+R̂₅₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ10 : Fin 2 → Mat₃
+C₅₁ₚ10 k = (mm₃ L₅₁ₚ10 (mm₃ (B₁₆ k) R₅₁ₚ10))
+A₅₁ₚ10 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ10 fzero = vec₃ T₂ T₀ T₁
+A₅₁ₚ10 (fsuc fzero) = vec₃ T₀ T₁ T₀
+eqA₅₁ₚ10 : ∀ k i j → sumFin (λ l → (A₅₁ₚ10 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ10 k i j)
+eqA₅₁ₚ10 fzero fzero fzero = refl
+eqA₅₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ10 (C₅₁ₚ10 k)) R̂₅₁ₚ10) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ10 fzero fzero fzero = refl
+eqB₅₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ10 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ10 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ10 L̂₅₁ₚ10 R̂₅₁ₚ10 B₁₆ eqB₅₁ₚ10 (to-basis C₅₁ₚ10 (leaf-coef B₅₁ A₅₁ₚ10 C₅₁ₚ10 eqA₅₁ₚ10 ρ)))
+
+
+--   块 11: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 211001010, q_t = 000000000, s_r = 010100202（无转置）
+L₅₁ₚ11 : Mat₃
+L₅₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ11 : Mat₃
+R₅₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ11 : Mat₃
+L̂₅₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ11 : Mat₃
+R̂₅₁ₚ11 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ11 : Fin 2 → Mat₃
+C₅₁ₚ11 k = (mm₃ L₅₁ₚ11 (mm₃ (B₁₆ k) R₅₁ₚ11))
+A₅₁ₚ11 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ11 fzero = vec₃ T₂ T₀ T₁
+A₅₁ₚ11 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₅₁ₚ11 : ∀ k i j → sumFin (λ l → (A₅₁ₚ11 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ11 k i j)
+eqA₅₁ₚ11 fzero fzero fzero = refl
+eqA₅₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ11 (C₅₁ₚ11 k)) R̂₅₁ₚ11) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ11 fzero fzero fzero = refl
+eqB₅₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ11 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ11 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ11 L̂₅₁ₚ11 R̂₅₁ₚ11 B₁₆ eqB₅₁ₚ11 (to-basis C₅₁ₚ11 (leaf-coef B₅₁ A₅₁ₚ11 C₅₁ₚ11 eqA₅₁ₚ11 ρ)))
+
+
+--   块 12: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 121001010, q_t = 000000000, s_r = 020200202（无转置）
+L₅₁ₚ12 : Mat₃
+L₅₁ₚ12 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₅₁ₚ12 : Mat₃
+R₅₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₅₁ₚ12 : Mat₃
+L̂₅₁ₚ12 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₅₁ₚ12 : Mat₃
+R̂₅₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₅₁ₚ12 : Fin 2 → Mat₃
+C₅₁ₚ12 k = (mm₃ L₅₁ₚ12 (mm₃ (B₁₆ k) R₅₁ₚ12))
+A₅₁ₚ12 : Fin 2 → Fin 3 → Trit
+A₅₁ₚ12 fzero = vec₃ T₁ T₀ T₂
+A₅₁ₚ12 (fsuc fzero) = vec₃ T₀ T₂ T₁
+eqA₅₁ₚ12 : ∀ k i j → sumFin (λ l → (A₅₁ₚ12 k l) ⊗ (B₅₁ l i j)) ≡ (C₅₁ₚ12 k i j)
+eqA₅₁ₚ12 fzero fzero fzero = refl
+eqA₅₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₅₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₅₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₅₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₅₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₅₁ₚ12 (C₅₁ₚ12 k)) R̂₅₁ₚ12) i j ≡ (B₁₆ k i j)
+eqB₅₁ₚ12 fzero fzero fzero = refl
+eqB₅₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₅₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₅₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₅₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₅₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₅₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₅₁ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₅₁ₚ12 c k) ⊗ (T₅₁ k y z))) r → 11 ≤ r
+hyp₅₁ₚ12 {r} ρ = V₁₆-bound r (transport-mat C₅₁ₚ12 L̂₅₁ₚ12 R̂₅₁ₚ12 B₁₆ eqB₅₁ₚ12 (to-basis C₅₁ₚ12 (leaf-coef B₅₁ A₅₁ₚ12 C₅₁ₚ12 eqA₅₁ₚ12 ρ)))
+
+
+-- 叶子（24 片: 直线 0、平面 24）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
+--   叶 0: 路径 (0, 0, 0), 选格 [0, 1, 2], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ0 : Fin 3 → Fin 1
+s₅₁ₗ0 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 1: 路径 (1, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ1 : Fin 3 → Fin 1
+s₅₁ₗ1 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 2: 路径 (1, 1), 选格 [0, 1], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ2 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ2 fzero fzero = refl
+orth₅₁ₗ2 fzero (fsuc fzero) = refl
+orth₅₁ₗ2 (fsuc fzero) fzero = refl
+orth₅₁ₗ2 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 3: 路径 (2, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ3 : Fin 3 → Fin 1
+s₅₁ₗ3 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 4: 路径 (2, 1, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ4 : Fin 3 → Fin 1
+s₅₁ₗ4 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 5: 路径 (2, 1, 1), 选格 [1, 2], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ5 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc fzero))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ5 fzero fzero = refl
+orth₅₁ₗ5 fzero (fsuc fzero) = refl
+orth₅₁ₗ5 (fsuc fzero) fzero = refl
+orth₅₁ₗ5 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 6: 路径 (2, 2), 选格 [0, 1], 平面, 块 2; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ6 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc (fsuc fzero))) ▷ (fsuc (fsuc fzero))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ6 fzero fzero = refl
+orth₅₁ₗ6 fzero (fsuc fzero) = refl
+orth₅₁ₗ6 (fsuc fzero) fzero = refl
+orth₅₁ₗ6 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 7: 路径 (3, 0, 0, 0), 选格 [1, 2, 3], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ7 : Fin 3 → Fin 1
+s₅₁ₗ7 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 8: 路径 (3, 1, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ8 : Fin 3 → Fin 1
+s₅₁ₗ8 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 9: 路径 (3, 1, 1), 选格 [1, 2], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ9 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ9 fzero fzero = refl
+orth₅₁ₗ9 fzero (fsuc fzero) = refl
+orth₅₁ₗ9 (fsuc fzero) fzero = refl
+orth₅₁ₗ9 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 10: 路径 (3, 2, 0, 0, 0), 选格 [2, 3, 4], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ10 : Fin 3 → Fin 1
+s₅₁ₗ10 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 11: 路径 (3, 2, 1, 0, 0, 0), 选格 [3, 4, 5], 平面, 块 0; 证书: 轨道 7（flatten, 9）
+--   格 → 编号: [0, 0, 0]
+s₅₁ₗ11 : Fin 3 → Fin 1
+s₅₁ₗ11 = (λ { fzero → fzero ; (fsuc fzero) → fzero ; (fsuc (fsuc fzero)) → fzero })
+
+--   叶 12: 路径 (3, 2, 1, 1), 选格 [2, 3], 平面, 块 1; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ12 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ1 c k) ⊗ (ω₅₁ (path-nth ((((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc fzero))) ▷ (fsuc fzero)) ▷ (fsuc fzero)) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ12 fzero fzero = refl
+orth₅₁ₗ12 fzero (fsuc fzero) = refl
+orth₅₁ₗ12 (fsuc fzero) fzero = refl
+orth₅₁ₗ12 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 13: 路径 (3, 2, 2), 选格 [1, 2], 平面, 块 2; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ13 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ2 c k) ⊗ (ω₅₁ (path-nth (((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc fzero))) ▷ (fsuc (fsuc fzero))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ13 fzero fzero = refl
+orth₅₁ₗ13 fzero (fsuc fzero) = refl
+orth₅₁ₗ13 (fsuc fzero) fzero = refl
+orth₅₁ₗ13 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 14: 路径 (3, 3), 选格 [0, 1], 平面, 块 3; 证书: 轨道 11（backtracking, 10）
+orth₅₁ₗ14 : ∀ (c : Fin 2) (q : Fin 2) → sumFin (λ k → (A₅₁ₚ3 c k) ⊗ (ω₅₁ (path-nth ((ε ▷ (fsuc (fsuc (fsuc fzero)))) ▷ (fsuc (fsuc (fsuc fzero)))) (tab₂ (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₅₁ₗ14 fzero fzero = refl
+orth₅₁ₗ14 fzero (fsuc fzero) = refl
+orth₅₁ₗ14 (fsuc fzero) fzero = refl
+orth₅₁ₗ14 (fsuc fzero) (fsuc fzero) = refl
+
+--   叶 15: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ15 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ4 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ15 fzero fzero = refl
+orth₅₁ₗ15 (fsuc fzero) fzero = refl
+
+--   叶 16: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ16 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ5 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ16 fzero fzero = refl
+orth₅₁ₗ16 (fsuc fzero) fzero = refl
+
+--   叶 17: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ17 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ6 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ17 fzero fzero = refl
+orth₅₁ₗ17 (fsuc fzero) fzero = refl
+
+--   叶 18: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ18 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ7 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ18 fzero fzero = refl
+orth₅₁ₗ18 (fsuc fzero) fzero = refl
+
+--   叶 19: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ19 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ8 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ19 fzero fzero = refl
+orth₅₁ₗ19 (fsuc fzero) fzero = refl
+
+--   叶 20: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ20 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ9 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ20 fzero fzero = refl
+orth₅₁ₗ20 (fsuc fzero) fzero = refl
+
+--   叶 21: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ21 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ10 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ21 fzero fzero = refl
+orth₅₁ₗ21 (fsuc fzero) fzero = refl
+
+--   叶 22: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ22 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ11 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ22 fzero fzero = refl
+orth₅₁ₗ22 (fsuc fzero) fzero = refl
+
+--   叶 23: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 16（backtracking, 11）
+orth₅₁ₗ23 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₅₁ₚ12 c k) ⊗ (ω₅₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₅₁ₗ23 fzero fzero = refl
+orth₅₁ₗ23 (fsuc fzero) fzero = refl
+
+-- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
+tree₅₁ : BT 13 12 3 ω₅₁ (Pos 3) (Out 3) T₅₁ zero ε 13
+tree₅₁ = node (s≤s (s≤s z≤n))
+  (λ {
+    fzero h → upto (s≤s (s≤s (s≤s z≤n)))
+      (upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ0 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+         )
+      )
+  ; (fsuc fzero) h → upto (s≤s (s≤s (s≤s z≤n)))
+      (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ2 10 hyp₅₁ₚ1 ≤-refl
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ1 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+            )
+         )
+      )
+  ; (fsuc (fsuc fzero)) h → upto (s≤s (s≤s (s≤s z≤n)))
+      (leaf 2 2 A₅₁ₚ2 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ6 10 hyp₅₁ₚ2 ≤-refl
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ5 10 hyp₅₁ₚ1 ≤-refl
+          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
+               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ4 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+               )
+            )
+         )
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ3 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+            )
+         )
+      )
+  ; (fsuc (fsuc (fsuc fzero))) h → upto (s≤s (s≤s (s≤s z≤n)))
+      (leaf 2 2 A₅₁ₚ3 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ14 10 hyp₅₁ₚ3 ≤-refl
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (leaf 2 2 A₅₁ₚ2 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ13 10 hyp₅₁ₚ2 ≤-refl
+          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ12 10 hyp₅₁ₚ1 ≤-refl
+             , upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
+               (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))))
+                  ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ11 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+                  )
+               )
+            )
+          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
+               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ10 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+               )
+            )
+         )
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (leaf 2 2 A₅₁ₚ1 (tab₂ (fsuc fzero) fzero) (tab₂-inj (fsuc fzero) fzero (λ ())) orth₅₁ₗ9 10 hyp₅₁ₚ1 ≤-refl
+          , upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            (upto (s≤s (s≤s (s≤s (s≤s (s≤s (s≤s z≤n))))))
+               ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ8 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+               )
+            )
+         )
+       , upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (upto (s≤s (s≤s (s≤s (s≤s (s≤s z≤n)))))
+            ((lf₅₁ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) s₅₁ₗ7 (λ { fzero → refl ; (fsuc fzero) → refl ; (fsuc (fsuc fzero)) → refl }) ≤-refl)
+            )
+         )
+      )
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₅₁ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ15 11 hyp₅₁ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₅₁ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ16 11 hyp₅₁ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₅₁ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ17 11 hyp₅₁ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₅₁ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ18 11 hyp₅₁ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₅₁ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ19 11 hyp₅₁ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₅₁ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ20 11 hyp₅₁ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₅₁ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ21 11 hyp₅₁ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₅₁ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ22 11 hyp₅₁ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₅₁ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₅₁ₗ23 11 hyp₅₁ₚ12 ≤-refl
+  })
+
+-- ★★ 轨道 51 上的张量至少 12 项
+V₅₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₅₁) r → 12 ≤ r
+V₅₁-bound r ρ = bt-sound ω₅₁ (Pos 3) (Out 3) T₅₁ fzero cov₅₁ tree₅₁ r (rank-ix B₅₁ ρ)
+
+--------------------------------------------------------------------------------
+-- §14 轨道 64: 002000100; 000002010; 020100001, 界 12
+--------------------------------------------------------------------------------
+
+B₆₄ : Fin 3 → Mat₃
+B₆₄ fzero i j = ((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₆₄ (fsuc fzero) i j = ((T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+B₆₄ (fsuc (fsuc fzero)) i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+
+T₆₄ : Fin 3 → Pos 3 → Out 3 → Trit
+T₆₄ = ix B₆₄
+
+-- 十三条候选限制到 V 上的泛函
+ω₆₄ : Fin 13 → Fin 3 → Trit
+ω₆₄ fzero = vec₃ T₀ T₀ T₂
+ω₆₄ (fsuc fzero) = vec₃ T₂ T₀ T₀
+ω₆₄ (fsuc (fsuc fzero)) = vec₃ T₂ T₀ T₂
+ω₆₄ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₀ T₁
+ω₆₄ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₀ T₂ T₀
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₀ T₂ T₂
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₀ T₂ T₁
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₂ T₂ T₀
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₂
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₂ T₂ T₁
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₁ T₂ T₀
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₁ T₂ T₂
+ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₁ T₂ T₁
+
+-- 覆盖表: 26 个非零向量各自与哪条候选成比例
+go₆₄ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₆₄ i k))))
+go₆₄ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₆₄ T₀ T₀ T₁ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₂ (ω₆₄ fzero) refl refl refl k))
+go₆₄ T₀ T₀ T₂ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₁ (ω₆₄ fzero) refl refl refl k))
+go₆₄ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₆₄ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₆₄ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₆₄ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₆₄ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₆₄ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₆₄ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₆₄ (fsuc fzero)) refl refl refl k))
+go₆₄ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₂ (ω₆₄ (fsuc (fsuc fzero))) refl refl refl k))
+go₆₄ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₂ (ω₆₄ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₆₄ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₆₄ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₆₄ T₁ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₆₄ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₆₄ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₆₄ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₆₄ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₆₄ (fsuc fzero)) refl refl refl k))
+go₆₄ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₁ (ω₆₄ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₆₄ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₁ (ω₆₄ (fsuc (fsuc fzero))) refl refl refl k))
+go₆₄ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₆₄ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₆₄ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₆₄ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₆₄ T₂ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₆₄ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₁ (ω₆₄ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+
+cov₆₄ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₆₄ i k))))
+cov₆₄ a (k , hk) = go₆₄ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+
+-- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
+--   块 0: 目标轨道 10（flatten, 界 9）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200020002（无转置）
+L₆₄ₚ0 : Mat₃
+L₆₄ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ0 : Mat₃
+R₆₄ₚ0 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ0 : Mat₃
+L̂₆₄ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ0 : Mat₃
+R̂₆₄ₚ0 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ0 : Fin 2 → Mat₃
+C₆₄ₚ0 k = (mm₃ L₆₄ₚ0 (mm₃ (B₁₀ k) R₆₄ₚ0))
+A₆₄ₚ0 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ0 fzero = vec₃ T₂ T₀ T₀
+A₆₄ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₄ₚ0 : ∀ k i j → sumFin (λ l → (A₆₄ₚ0 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ0 k i j)
+eqA₆₄ₚ0 fzero fzero fzero = refl
+eqA₆₄ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ0 (C₆₄ₚ0 k)) R̂₆₄ₚ0) i j ≡ (B₁₀ k i j)
+eqB₆₄ₚ0 fzero fzero fzero = refl
+eqB₆₄ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ0 c k) ⊗ (T₆₄ k y z))) r → 9 ≤ r
+hyp₆₄ₚ0 {r} ρ = V₁₀-bound r (transport-mat C₆₄ₚ0 L̂₆₄ₚ0 R̂₆₄ₚ0 B₁₀ eqB₆₄ₚ0 (to-basis C₆₄ₚ0 (leaf-coef B₆₄ A₆₄ₚ0 C₆₄ₚ0 eqA₆₄ₚ0 ρ)))
+
+
+--   块 1: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100001010, q_t = 000000000, s_r = 200002020（无转置）
+L₆₄ₚ1 : Mat₃
+L₆₄ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₄ₚ1 : Mat₃
+R₆₄ₚ1 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₄ₚ1 : Mat₃
+L̂₆₄ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₄ₚ1 : Mat₃
+R̂₆₄ₚ1 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₄ₚ1 : Fin 2 → Mat₃
+C₆₄ₚ1 k = (mm₃ L₆₄ₚ1 (mm₃ (B₁₃ k) R₆₄ₚ1))
+A₆₄ₚ1 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ1 fzero = vec₃ T₀ T₀ T₂
+A₆₄ₚ1 (fsuc fzero) = vec₃ T₀ T₁ T₀
+eqA₆₄ₚ1 : ∀ k i j → sumFin (λ l → (A₆₄ₚ1 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ1 k i j)
+eqA₆₄ₚ1 fzero fzero fzero = refl
+eqA₆₄ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ1 (C₆₄ₚ1 k)) R̂₆₄ₚ1) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ1 fzero fzero fzero = refl
+eqB₆₄ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ1 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ1 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ1 L̂₆₄ₚ1 R̂₆₄ₚ1 B₁₃ eqB₆₄ₚ1 (to-basis C₆₄ₚ1 (leaf-coef B₆₄ A₆₄ₚ1 C₆₄ₚ1 eqA₆₄ₚ1 ρ)))
+
+
+--   块 2: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 200010021, q_t = 000000000, s_r = 100122202（无转置）
+L₆₄ₚ2 : Mat₃
+L₆₄ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ2 : Mat₃
+R₆₄ₚ2 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ2 : Mat₃
+L̂₆₄ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ2 : Mat₃
+R̂₆₄ₚ2 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ2 : Fin 2 → Mat₃
+C₆₄ₚ2 k = (mm₃ L₆₄ₚ2 (mm₃ (B₁₃ k) R₆₄ₚ2))
+A₆₄ₚ2 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ2 fzero = vec₃ T₁ T₂ T₂
+A₆₄ₚ2 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₄ₚ2 : ∀ k i j → sumFin (λ l → (A₆₄ₚ2 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ2 k i j)
+eqA₆₄ₚ2 fzero fzero fzero = refl
+eqA₆₄ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ2 (C₆₄ₚ2 k)) R̂₆₄ₚ2) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ2 fzero fzero fzero = refl
+eqB₆₄ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ2 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ2 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ2 L̂₆₄ₚ2 R̂₆₄ₚ2 B₁₃ eqB₆₄ₚ2 (to-basis C₆₄ₚ2 (leaf-coef B₆₄ A₆₄ₚ2 C₆₄ₚ2 eqA₆₄ₚ2 ρ)))
+
+
+--   块 3: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100010011, q_t = 000000000, s_r = 200121102（无转置）
+L₆₄ₚ3 : Mat₃
+L₆₄ₚ3 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ3 : Mat₃
+R₆₄ₚ3 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ3 : Mat₃
+L̂₆₄ₚ3 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ3 : Mat₃
+R̂₆₄ₚ3 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ3 : Fin 2 → Mat₃
+C₆₄ₚ3 k = (mm₃ L₆₄ₚ3 (mm₃ (B₁₃ k) R₆₄ₚ3))
+A₆₄ₚ3 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ3 fzero = vec₃ T₂ T₁ T₂
+A₆₄ₚ3 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₄ₚ3 : ∀ k i j → sumFin (λ l → (A₆₄ₚ3 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ3 k i j)
+eqA₆₄ₚ3 fzero fzero fzero = refl
+eqA₆₄ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ3 (C₆₄ₚ3 k)) R̂₆₄ₚ3) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ3 fzero fzero fzero = refl
+eqB₆₄ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ3 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ3 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ3 L̂₆₄ₚ3 R̂₆₄ₚ3 B₁₃ eqB₆₄ₚ3 (to-basis C₆₄ₚ3 (leaf-coef B₆₄ A₆₄ₚ3 C₆₄ₚ3 eqA₆₄ₚ3 ρ)))
+
+
+--   块 4: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 020001100, q_t = 000000000, s_r = 010002200（无转置）
+L₆₄ₚ4 : Mat₃
+L₆₄ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₄ₚ4 : Mat₃
+R₆₄ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+L̂₆₄ₚ4 : Mat₃
+L̂₆₄ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₆₄ₚ4 : Mat₃
+R̂₆₄ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₄ₚ4 : Fin 2 → Mat₃
+C₆₄ₚ4 k = (mm₃ L₆₄ₚ4 (mm₃ (B₁₃ k) R₆₄ₚ4))
+A₆₄ₚ4 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ4 fzero = vec₃ T₀ T₀ T₂
+A₆₄ₚ4 (fsuc fzero) = vec₃ T₁ T₀ T₀
+eqA₆₄ₚ4 : ∀ k i j → sumFin (λ l → (A₆₄ₚ4 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ4 k i j)
+eqA₆₄ₚ4 fzero fzero fzero = refl
+eqA₆₄ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ4 (C₆₄ₚ4 k)) R̂₆₄ₚ4) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ4 fzero fzero fzero = refl
+eqB₆₄ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ4 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ4 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ4 L̂₆₄ₚ4 R̂₆₄ₚ4 B₁₃ eqB₆₄ₚ4 (to-basis C₆₄ₚ4 (leaf-coef B₆₄ A₆₄ₚ4 C₆₄ₚ4 eqA₆₄ₚ4 ρ)))
+
+
+--   块 5: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 020100101, q_t = 000000000, s_r = 010221022（无转置）
+L₆₄ₚ5 : Mat₃
+L₆₄ₚ5 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ5 : Mat₃
+R₆₄ₚ5 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ5 : Mat₃
+L̂₆₄ₚ5 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ5 : Mat₃
+R̂₆₄ₚ5 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ5 : Fin 2 → Mat₃
+C₆₄ₚ5 k = (mm₃ L₆₄ₚ5 (mm₃ (B₁₃ k) R₆₄ₚ5))
+A₆₄ₚ5 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ5 fzero = vec₃ T₁ T₁ T₂
+A₆₄ₚ5 (fsuc fzero) = vec₃ T₂ T₀ T₀
+eqA₆₄ₚ5 : ∀ k i j → sumFin (λ l → (A₆₄ₚ5 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ5 k i j)
+eqA₆₄ₚ5 fzero fzero fzero = refl
+eqA₆₄ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ5 (C₆₄ₚ5 k)) R̂₆₄ₚ5) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ5 fzero fzero fzero = refl
+eqB₆₄ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ5 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ5 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ5 L̂₆₄ₚ5 R̂₆₄ₚ5 B₁₃ eqB₆₄ₚ5 (to-basis C₆₄ₚ5 (leaf-coef B₆₄ A₆₄ₚ5 C₆₄ₚ5 eqA₆₄ₚ5 ρ)))
+
+
+--   块 6: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 010100201, q_t = 000000000, s_r = 020222012（无转置）
+L₆₄ₚ6 : Mat₃
+L₆₄ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ6 : Mat₃
+R₆₄ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ6 : Mat₃
+L̂₆₄ₚ6 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ6 : Mat₃
+R̂₆₄ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ6 : Fin 2 → Mat₃
+C₆₄ₚ6 k = (mm₃ L₆₄ₚ6 (mm₃ (B₁₃ k) R₆₄ₚ6))
+A₆₄ₚ6 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ6 fzero = vec₃ T₂ T₂ T₂
+A₆₄ₚ6 (fsuc fzero) = vec₃ T₂ T₀ T₀
+eqA₆₄ₚ6 : ∀ k i j → sumFin (λ l → (A₆₄ₚ6 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ6 k i j)
+eqA₆₄ₚ6 fzero fzero fzero = refl
+eqA₆₄ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ6 (C₆₄ₚ6 k)) R̂₆₄ₚ6) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ6 fzero fzero fzero = refl
+eqB₆₄ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ6 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ6 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ6 L̂₆₄ₚ6 R̂₆₄ₚ6 B₁₃ eqB₆₄ₚ6 (to-basis C₆₄ₚ6 (leaf-coef B₆₄ A₆₄ₚ6 C₆₄ₚ6 eqA₆₄ₚ6 ρ)))
+
+
+--   块 7: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100001210, q_t = 000000000, s_r = 220002020（无转置）
+L₆₄ₚ7 : Mat₃
+L₆₄ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₄ₚ7 : Mat₃
+R₆₄ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₄ₚ7 : Mat₃
+L̂₆₄ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₄ₚ7 : Mat₃
+R̂₆₄ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₄ₚ7 : Fin 2 → Mat₃
+C₆₄ₚ7 k = (mm₃ L₆₄ₚ7 (mm₃ (B₁₃ k) R₆₄ₚ7))
+A₆₄ₚ7 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ7 fzero = vec₃ T₀ T₀ T₂
+A₆₄ₚ7 (fsuc fzero) = vec₃ T₂ T₁ T₀
+eqA₆₄ₚ7 : ∀ k i j → sumFin (λ l → (A₆₄ₚ7 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ7 k i j)
+eqA₆₄ₚ7 fzero fzero fzero = refl
+eqA₆₄ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ7 (C₆₄ₚ7 k)) R̂₆₄ₚ7) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ7 fzero fzero fzero = refl
+eqB₆₄ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ7 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ7 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ7 L̂₆₄ₚ7 R̂₆₄ₚ7 B₁₃ eqB₆₄ₚ7 (to-basis C₆₄ₚ7 (leaf-coef B₆₄ A₆₄ₚ7 C₆₄ₚ7 eqA₆₄ₚ7 ρ)))
+
+
+--   块 8: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 200210121, q_t = 000000000, s_r = 110102222（无转置）
+L₆₄ₚ8 : Mat₃
+L₆₄ₚ8 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ8 : Mat₃
+R₆₄ₚ8 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ8 : Mat₃
+L̂₆₄ₚ8 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ8 : Mat₃
+R̂₆₄ₚ8 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ8 : Fin 2 → Mat₃
+C₆₄ₚ8 k = (mm₃ L₆₄ₚ8 (mm₃ (B₁₃ k) R₆₄ₚ8))
+A₆₄ₚ8 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ8 fzero = vec₃ T₂ T₂ T₂
+A₆₄ₚ8 (fsuc fzero) = vec₃ T₁ T₂ T₀
+eqA₆₄ₚ8 : ∀ k i j → sumFin (λ l → (A₆₄ₚ8 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ8 k i j)
+eqA₆₄ₚ8 fzero fzero fzero = refl
+eqA₆₄ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ8 (C₆₄ₚ8 k)) R̂₆₄ₚ8) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ8 fzero fzero fzero = refl
+eqB₆₄ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ8 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ8 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ8 L̂₆₄ₚ8 R̂₆₄ₚ8 B₁₃ eqB₆₄ₚ8 (to-basis C₆₄ₚ8 (leaf-coef B₆₄ A₆₄ₚ8 C₆₄ₚ8 eqA₆₄ₚ8 ρ)))
+
+
+--   块 9: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100210211, q_t = 000000000, s_r = 220101112（无转置）
+L₆₄ₚ9 : Mat₃
+L₆₄ₚ9 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ9 : Mat₃
+R₆₄ₚ9 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ9 : Mat₃
+L̂₆₄ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ9 : Mat₃
+R̂₆₄ₚ9 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ9 : Fin 2 → Mat₃
+C₆₄ₚ9 k = (mm₃ L₆₄ₚ9 (mm₃ (B₁₃ k) R₆₄ₚ9))
+A₆₄ₚ9 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ9 fzero = vec₃ T₁ T₁ T₂
+A₆₄ₚ9 (fsuc fzero) = vec₃ T₁ T₂ T₀
+eqA₆₄ₚ9 : ∀ k i j → sumFin (λ l → (A₆₄ₚ9 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ9 k i j)
+eqA₆₄ₚ9 fzero fzero fzero = refl
+eqA₆₄ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ9 (C₆₄ₚ9 k)) R̂₆₄ₚ9) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ9 fzero fzero fzero = refl
+eqB₆₄ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ9 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ9 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ9 L̂₆₄ₚ9 R̂₆₄ₚ9 B₁₃ eqB₆₄ₚ9 (to-basis C₆₄ₚ9 (leaf-coef B₆₄ A₆₄ₚ9 C₆₄ₚ9 eqA₆₄ₚ9 ρ)))
+
+
+--   块 10: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100001110, q_t = 000000000, s_r = 210002020（无转置）
+L₆₄ₚ10 : Mat₃
+L₆₄ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₄ₚ10 : Mat₃
+R₆₄ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₄ₚ10 : Mat₃
+L̂₆₄ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₄ₚ10 : Mat₃
+R̂₆₄ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₄ₚ10 : Fin 2 → Mat₃
+C₆₄ₚ10 k = (mm₃ L₆₄ₚ10 (mm₃ (B₁₃ k) R₆₄ₚ10))
+A₆₄ₚ10 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ10 fzero = vec₃ T₀ T₀ T₂
+A₆₄ₚ10 (fsuc fzero) = vec₃ T₁ T₁ T₀
+eqA₆₄ₚ10 : ∀ k i j → sumFin (λ l → (A₆₄ₚ10 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ10 k i j)
+eqA₆₄ₚ10 fzero fzero fzero = refl
+eqA₆₄ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ10 (C₆₄ₚ10 k)) R̂₆₄ₚ10) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ10 fzero fzero fzero = refl
+eqB₆₄ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ10 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ10 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ10 L̂₆₄ₚ10 R̂₆₄ₚ10 B₁₃ eqB₆₄ₚ10 (to-basis C₆₄ₚ10 (leaf-coef B₆₄ A₆₄ₚ10 C₆₄ₚ10 eqA₆₄ₚ10 ρ)))
+
+
+--   块 11: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100110111, q_t = 000000000, s_r = 210111122（无转置）
+L₆₄ₚ11 : Mat₃
+L₆₄ₚ11 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ11 : Mat₃
+R₆₄ₚ11 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ11 : Mat₃
+L̂₆₄ₚ11 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ11 : Mat₃
+R̂₆₄ₚ11 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ11 : Fin 2 → Mat₃
+C₆₄ₚ11 k = (mm₃ L₆₄ₚ11 (mm₃ (B₁₃ k) R₆₄ₚ11))
+A₆₄ₚ11 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ11 fzero = vec₃ T₀ T₁ T₂
+A₆₄ₚ11 (fsuc fzero) = vec₃ T₂ T₂ T₀
+eqA₆₄ₚ11 : ∀ k i j → sumFin (λ l → (A₆₄ₚ11 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ11 k i j)
+eqA₆₄ₚ11 fzero fzero fzero = refl
+eqA₆₄ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ11 (C₆₄ₚ11 k)) R̂₆₄ₚ11) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ11 fzero fzero fzero = refl
+eqB₆₄ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ11 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ11 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ11 L̂₆₄ₚ11 R̂₆₄ₚ11 B₁₃ eqB₆₄ₚ11 (to-basis C₆₄ₚ11 (leaf-coef B₆₄ A₆₄ₚ11 C₆₄ₚ11 eqA₆₄ₚ11 ρ)))
+
+
+--   块 12: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 200110221, q_t = 000000000, s_r = 120112212（无转置）
+L₆₄ₚ12 : Mat₃
+L₆₄ₚ12 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₄ₚ12 : Mat₃
+R₆₄ₚ12 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₄ₚ12 : Mat₃
+L̂₆₄ₚ12 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₄ₚ12 : Mat₃
+R̂₆₄ₚ12 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₄ₚ12 : Fin 2 → Mat₃
+C₆₄ₚ12 k = (mm₃ L₆₄ₚ12 (mm₃ (B₁₃ k) R₆₄ₚ12))
+A₆₄ₚ12 : Fin 2 → Fin 3 → Trit
+A₆₄ₚ12 fzero = vec₃ T₀ T₂ T₂
+A₆₄ₚ12 (fsuc fzero) = vec₃ T₂ T₂ T₀
+eqA₆₄ₚ12 : ∀ k i j → sumFin (λ l → (A₆₄ₚ12 k l) ⊗ (B₆₄ l i j)) ≡ (C₆₄ₚ12 k i j)
+eqA₆₄ₚ12 fzero fzero fzero = refl
+eqA₆₄ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₆₄ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₆₄ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₆₄ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₄ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₆₄ₚ12 (C₆₄ₚ12 k)) R̂₆₄ₚ12) i j ≡ (B₁₃ k i j)
+eqB₆₄ₚ12 fzero fzero fzero = refl
+eqB₆₄ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₆₄ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₆₄ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₆₄ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₄ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₄ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₄ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₄ₚ12 c k) ⊗ (T₆₄ k y z))) r → 11 ≤ r
+hyp₆₄ₚ12 {r} ρ = V₁₃-bound r (transport-mat C₆₄ₚ12 L̂₆₄ₚ12 R̂₆₄ₚ12 B₁₃ eqB₆₄ₚ12 (to-basis C₆₄ₚ12 (leaf-coef B₆₄ A₆₄ₚ12 C₆₄ₚ12 eqA₆₄ₚ12 ρ)))
+
+
+-- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
+--   叶 0: 路径 (0, 0, 0), 选格 [0, 1, 2], 平面, 块 0; 证书: 轨道 10（flatten, 9）
+orth₆₄ₗ0 : ∀ (c : Fin 2) (q : Fin 3) → sumFin (λ k → (A₆₄ₚ0 c k) ⊗ (ω₆₄ (path-nth (((ε ▷ fzero) ▷ fzero) ▷ fzero) (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₆₄ₗ0 fzero fzero = refl
+orth₆₄ₗ0 fzero (fsuc fzero) = refl
+orth₆₄ₗ0 fzero (fsuc (fsuc fzero)) = refl
+orth₆₄ₗ0 (fsuc fzero) fzero = refl
+orth₆₄ₗ0 (fsuc fzero) (fsuc fzero) = refl
+orth₆₄ₗ0 (fsuc fzero) (fsuc (fsuc fzero)) = refl
+
+--   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ1 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ1 fzero fzero = refl
+orth₆₄ₗ1 (fsuc fzero) fzero = refl
+
+--   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ2 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ2 fzero fzero = refl
+orth₆₄ₗ2 (fsuc fzero) fzero = refl
+
+--   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ3 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ3 fzero fzero = refl
+orth₆₄ₗ3 (fsuc fzero) fzero = refl
+
+--   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ4 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ4 fzero fzero = refl
+orth₆₄ₗ4 (fsuc fzero) fzero = refl
+
+--   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ5 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ5 fzero fzero = refl
+orth₆₄ₗ5 (fsuc fzero) fzero = refl
+
+--   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ6 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ6 fzero fzero = refl
+orth₆₄ₗ6 (fsuc fzero) fzero = refl
+
+--   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ7 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ7 fzero fzero = refl
+orth₆₄ₗ7 (fsuc fzero) fzero = refl
+
+--   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ8 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ8 fzero fzero = refl
+orth₆₄ₗ8 (fsuc fzero) fzero = refl
+
+--   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ9 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ9 fzero fzero = refl
+orth₆₄ₗ9 (fsuc fzero) fzero = refl
+
+--   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ10 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ10 fzero fzero = refl
+orth₆₄ₗ10 (fsuc fzero) fzero = refl
+
+--   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ11 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ11 fzero fzero = refl
+orth₆₄ₗ11 (fsuc fzero) fzero = refl
+
+--   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 13（backtracking, 11）
+orth₆₄ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₄ₚ12 c k) ⊗ (ω₆₄ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₄ₗ12 fzero fzero = refl
+orth₆₄ₗ12 (fsuc fzero) fzero = refl
+
+-- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
+tree₆₄ : BT 13 12 3 ω₆₄ (Pos 3) (Out 3) T₆₄ zero ε 13
+tree₆₄ = node (s≤s (s≤s z≤n))
+  (λ {
+    fzero h → upto (s≤s (s≤s (s≤s z≤n)))
+      (upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (leaf 2 3 A₆₄ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) orth₆₄ₗ0 9 hyp₆₄ₚ0 ≤-refl
+         )
+      )
+  ; (fsuc fzero) h → leaf 2 1 A₆₄ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ1 11 hyp₆₄ₚ1 ≤-refl
+  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₆₄ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ2 11 hyp₆₄ₚ2 ≤-refl
+  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₆₄ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ3 11 hyp₆₄ₚ3 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₆₄ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ4 11 hyp₆₄ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₆₄ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ5 11 hyp₆₄ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₆₄ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ6 11 hyp₆₄ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₆₄ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ7 11 hyp₆₄ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₆₄ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ8 11 hyp₆₄ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₆₄ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ9 11 hyp₆₄ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₆₄ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ10 11 hyp₆₄ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₆₄ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ11 11 hyp₆₄ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₆₄ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₆₄ₗ12 11 hyp₆₄ₚ12 ≤-refl
+  })
+
+-- ★★ 轨道 64 上的张量至少 12 项
+V₆₄-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₆₄) r → 12 ≤ r
+V₆₄-bound r ρ = bt-sound ω₆₄ (Pos 3) (Out 3) T₆₄ fzero cov₆₄ tree₆₄ r (rank-ix B₆₄ ρ)
+
+--------------------------------------------------------------------------------
+-- §15 轨道 67: 002001100; 000002010; 010200001, 界 12
+--------------------------------------------------------------------------------
+
+B₆₇ : Fin 3 → Mat₃
+B₆₇ fzero i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₆₇ (fsuc fzero) i j = ((T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+B₆₇ (fsuc (fsuc fzero)) i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+
+T₆₇ : Fin 3 → Pos 3 → Out 3 → Trit
+T₆₇ = ix B₆₇
+
+-- 十三条候选限制到 V 上的泛函
+ω₆₇ : Fin 13 → Fin 3 → Trit
+ω₆₇ fzero = vec₃ T₀ T₀ T₁
+ω₆₇ (fsuc fzero) = vec₃ T₂ T₀ T₀
+ω₆₇ (fsuc (fsuc fzero)) = vec₃ T₂ T₀ T₁
+ω₆₇ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₀ T₂
+ω₆₇ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₁ T₂ T₀
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₁ T₂ T₁
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₁ T₂ T₂
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₀ T₂ T₀
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₀ T₂ T₁
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₀ T₂ T₂
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₂ T₂ T₀
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₂ T₂ T₁
+ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₂ T₂ T₂
+
+-- 覆盖表: 26 个非零向量各自与哪条候选成比例
+go₆₇ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₆₇ i k))))
+go₆₇ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₆₇ T₀ T₀ T₁ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₁ (ω₆₇ fzero) refl refl refl k))
+go₆₇ T₀ T₀ T₂ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₂ (ω₆₇ fzero) refl refl refl k))
+go₆₇ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₆₇ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₆₇ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₆₇ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₆₇ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₆₇ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₆₇ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₆₇ (fsuc fzero)) refl refl refl k))
+go₆₇ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₂ (ω₆₇ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₆₇ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₂ (ω₆₇ (fsuc (fsuc fzero))) refl refl refl k))
+go₆₇ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₆₇ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₆₇ T₁ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₆₇ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₆₇ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₆₇ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₆₇ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₆₇ (fsuc fzero)) refl refl refl k))
+go₆₇ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₁ (ω₆₇ (fsuc (fsuc fzero))) refl refl refl k))
+go₆₇ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₁ (ω₆₇ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₆₇ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₆₇ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₆₇ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₆₇ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₆₇ T₂ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₆₇ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₁ (ω₆₇ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+
+cov₆₇ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₆₇ i k))))
+cov₆₇ a (k , hk) = go₆₇ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+
+-- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
+--   块 0: 目标轨道 10（flatten, 界 9）, 见证 q_l = 100010001, q_t = 000000000, s_r = 200120002（无转置）
+L₆₇ₚ0 : Mat₃
+L₆₇ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₇ₚ0 : Mat₃
+R₆₇ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ0 : Mat₃
+L̂₆₇ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ0 : Mat₃
+R̂₆₇ₚ0 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₇ₚ0 : Fin 2 → Mat₃
+C₆₇ₚ0 k = (mm₃ L₆₇ₚ0 (mm₃ (B₁₀ k) R₆₇ₚ0))
+A₆₇ₚ0 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ0 fzero = vec₃ T₂ T₂ T₀
+A₆₇ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₇ₚ0 : ∀ k i j → sumFin (λ l → (A₆₇ₚ0 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ0 k i j)
+eqA₆₇ₚ0 fzero fzero fzero = refl
+eqA₆₇ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ0 (C₆₇ₚ0 k)) R̂₆₇ₚ0) i j ≡ (B₁₀ k i j)
+eqB₆₇ₚ0 fzero fzero fzero = refl
+eqB₆₇ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ0 c k) ⊗ (T₆₇ k y z))) r → 9 ≤ r
+hyp₆₇ₚ0 {r} ρ = V₁₀-bound r (transport-mat C₆₇ₚ0 L̂₆₇ₚ0 R̂₆₇ₚ0 B₁₀ eqB₆₇ₚ0 (to-basis C₆₇ₚ0 (leaf-coef B₆₇ A₆₇ₚ0 C₆₇ₚ0 eqA₆₇ₚ0 ρ)))
+
+
+--   块 1: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 200001010, q_t = 000000000, s_r = 100002020（无转置）
+L₆₇ₚ1 : Mat₃
+L₆₇ₚ1 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ1 : Mat₃
+R₆₇ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₇ₚ1 : Mat₃
+L̂₆₇ₚ1 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₇ₚ1 : Mat₃
+R̂₆₇ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ1 : Fin 2 → Mat₃
+C₆₇ₚ1 k = (mm₃ L₆₇ₚ1 (mm₃ (B₁₃ k) R₆₇ₚ1))
+A₆₇ₚ1 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ1 fzero = vec₃ T₀ T₀ T₂
+A₆₇ₚ1 (fsuc fzero) = vec₃ T₀ T₁ T₀
+eqA₆₇ₚ1 : ∀ k i j → sumFin (λ l → (A₆₇ₚ1 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ1 k i j)
+eqA₆₇ₚ1 fzero fzero fzero = refl
+eqA₆₇ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ1 (C₆₇ₚ1 k)) R̂₆₇ₚ1) i j ≡ (B₁₃ k i j)
+eqB₆₇ₚ1 fzero fzero fzero = refl
+eqB₆₇ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ1 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ1 {r} ρ = V₁₃-bound r (transport-mat C₆₇ₚ1 L̂₆₇ₚ1 R̂₆₇ₚ1 B₁₃ eqB₆₇ₚ1 (to-basis C₆₇ₚ1 (leaf-coef B₆₇ A₆₇ₚ1 C₆₇ₚ1 eqA₆₇ₚ1 ρ)))
+
+
+--   块 2: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 200010021, q_t = 000000000, s_r = 100022102（无转置）
+L₆₇ₚ2 : Mat₃
+L₆₇ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₇ₚ2 : Mat₃
+R₆₇ₚ2 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ2 : Mat₃
+L̂₆₇ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ2 : Mat₃
+R̂₆₇ₚ2 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₇ₚ2 : Fin 2 → Mat₃
+C₆₇ₚ2 k = (mm₃ L₆₇ₚ2 (mm₃ (B₁₃ k) R₆₇ₚ2))
+A₆₇ₚ2 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ2 fzero = vec₃ T₁ T₂ T₁
+A₆₇ₚ2 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₇ₚ2 : ∀ k i j → sumFin (λ l → (A₆₇ₚ2 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ2 k i j)
+eqA₆₇ₚ2 fzero fzero fzero = refl
+eqA₆₇ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ2 (C₆₇ₚ2 k)) R̂₆₇ₚ2) i j ≡ (B₁₃ k i j)
+eqB₆₇ₚ2 fzero fzero fzero = refl
+eqB₆₇ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ2 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ2 {r} ρ = V₁₃-bound r (transport-mat C₆₇ₚ2 L̂₆₇ₚ2 R̂₆₇ₚ2 B₁₃ eqB₆₇ₚ2 (to-basis C₆₇ₚ2 (leaf-coef B₆₇ A₆₇ₚ2 C₆₇ₚ2 eqA₆₇ₚ2 ρ)))
+
+
+--   块 3: 目标轨道 13（backtracking, 界 11）, 见证 q_l = 100010011, q_t = 000000000, s_r = 200021202（无转置）
+L₆₇ₚ3 : Mat₃
+L₆₇ₚ3 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R₆₇ₚ3 : Mat₃
+R₆₇ₚ3 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ3 : Mat₃
+L̂₆₇ₚ3 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ3 : Mat₃
+R̂₆₇ₚ3 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₆₇ₚ3 : Fin 2 → Mat₃
+C₆₇ₚ3 k = (mm₃ L₆₇ₚ3 (mm₃ (B₁₃ k) R₆₇ₚ3))
+A₆₇ₚ3 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ3 fzero = vec₃ T₂ T₁ T₁
+A₆₇ₚ3 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₆₇ₚ3 : ∀ k i j → sumFin (λ l → (A₆₇ₚ3 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ3 k i j)
+eqA₆₇ₚ3 fzero fzero fzero = refl
+eqA₆₇ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ3 (C₆₇ₚ3 k)) R̂₆₇ₚ3) i j ≡ (B₁₃ k i j)
+eqB₆₇ₚ3 fzero fzero fzero = refl
+eqB₆₇ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ3 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ3 {r} ρ = V₁₃-bound r (transport-mat C₆₇ₚ3 L̂₆₇ₚ3 R̂₆₇ₚ3 B₁₃ eqB₆₇ₚ3 (to-basis C₆₇ₚ3 (leaf-coef B₆₇ A₆₇ₚ3 C₆₇ₚ3 eqA₆₇ₚ3 ρ)))
+
+
+--   块 4: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 110001100, q_t = 000000000, s_r = 001010120（无转置）
+L₆₇ₚ4 : Mat₃
+L₆₇ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ4 : Mat₃
+R₆₇ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+L̂₆₇ₚ4 : Mat₃
+L̂₆₇ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₇ₚ4 : Mat₃
+R̂₆₇ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+C₆₇ₚ4 : Fin 2 → Mat₃
+C₆₇ₚ4 k = (mm₃ L₆₇ₚ4 (mm₃ (B₁₆ k) R₆₇ₚ4))
+A₆₇ₚ4 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ4 fzero = vec₃ T₂ T₂ T₀
+A₆₇ₚ4 (fsuc fzero) = vec₃ T₀ T₀ T₁
+eqA₆₇ₚ4 : ∀ k i j → sumFin (λ l → (A₆₇ₚ4 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ4 k i j)
+eqA₆₇ₚ4 fzero fzero fzero = refl
+eqA₆₇ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ4 (C₆₇ₚ4 k)) R̂₆₇ₚ4) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ4 fzero fzero fzero = refl
+eqB₆₇ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ4 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ4 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ4 L̂₆₇ₚ4 R̂₆₇ₚ4 B₁₆ eqB₆₇ₚ4 (to-basis C₆₇ₚ4 (leaf-coef B₆₇ A₆₇ₚ4 C₆₇ₚ4 eqA₆₇ₚ4 ρ)))
+
+
+--   块 5: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 111201100, q_t = 000000000, s_r = 122112120（无转置）
+L₆₇ₚ5 : Mat₃
+L₆₇ₚ5 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ5 : Mat₃
+R₆₇ₚ5 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ5 : Mat₃
+L̂₆₇ₚ5 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ5 : Mat₃
+R̂₆₇ₚ5 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ5 : Fin 2 → Mat₃
+C₆₇ₚ5 k = (mm₃ L₆₇ₚ5 (mm₃ (B₁₆ k) R₆₇ₚ5))
+A₆₇ₚ5 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ5 fzero = vec₃ T₁ T₁ T₀
+A₆₇ₚ5 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₆₇ₚ5 : ∀ k i j → sumFin (λ l → (A₆₇ₚ5 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ5 k i j)
+eqA₆₇ₚ5 fzero fzero fzero = refl
+eqA₆₇ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ5 (C₆₇ₚ5 k)) R̂₆₇ₚ5) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ5 fzero fzero fzero = refl
+eqB₆₇ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ5 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ5 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ5 L̂₆₇ₚ5 R̂₆₇ₚ5 B₁₆ eqB₆₇ₚ5 (to-basis C₆₇ₚ5 (leaf-coef B₆₇ A₆₇ₚ5 C₆₇ₚ5 eqA₆₇ₚ5 ρ)))
+
+
+--   块 6: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 221101100, q_t = 000000000, s_r = 121222120（无转置）
+L₆₇ₚ6 : Mat₃
+L₆₇ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ6 : Mat₃
+R₆₇ₚ6 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ6 : Mat₃
+L̂₆₇ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ6 : Mat₃
+R̂₆₇ₚ6 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ6 : Fin 2 → Mat₃
+C₆₇ₚ6 k = (mm₃ L₆₇ₚ6 (mm₃ (B₁₆ k) R₆₇ₚ6))
+A₆₇ₚ6 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ6 fzero = vec₃ T₂ T₂ T₀
+A₆₇ₚ6 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₆₇ₚ6 : ∀ k i j → sumFin (λ l → (A₆₇ₚ6 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ6 k i j)
+eqA₆₇ₚ6 fzero fzero fzero = refl
+eqA₆₇ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ6 (C₆₇ₚ6 k)) R̂₆₇ₚ6) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ6 fzero fzero fzero = refl
+eqB₆₇ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ6 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ6 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ6 L̂₆₇ₚ6 R̂₆₇ₚ6 B₁₆ eqB₆₇ₚ6 (to-basis C₆₇ₚ6 (leaf-coef B₆₇ A₆₇ₚ6 C₆₇ₚ6 eqA₆₇ₚ6 ρ)))
+
+
+--   块 7: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 100001210, q_t = 000000000, s_r = 001220020（无转置）
+L₆₇ₚ7 : Mat₃
+L₆₇ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ7 : Mat₃
+R₆₇ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₇ₚ7 : Mat₃
+L̂₆₇ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₇ₚ7 : Mat₃
+R̂₆₇ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+C₆₇ₚ7 : Fin 2 → Mat₃
+C₆₇ₚ7 k = (mm₃ L₆₇ₚ7 (mm₃ (B₁₆ k) R₆₇ₚ7))
+A₆₇ₚ7 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ7 fzero = vec₃ T₁ T₀ T₀
+A₆₇ₚ7 (fsuc fzero) = vec₃ T₀ T₀ T₁
+eqA₆₇ₚ7 : ∀ k i j → sumFin (λ l → (A₆₇ₚ7 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ7 k i j)
+eqA₆₇ₚ7 fzero fzero fzero = refl
+eqA₆₇ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ7 (C₆₇ₚ7 k)) R̂₆₇ₚ7) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ7 fzero fzero fzero = refl
+eqB₆₇ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ7 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ7 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ7 L̂₆₇ₚ7 R̂₆₇ₚ7 B₁₆ eqB₆₇ₚ7 (to-basis C₆₇ₚ7 (leaf-coef B₆₇ A₆₇ₚ7 C₆₇ₚ7 eqA₆₇ₚ7 ρ)))
+
+
+--   块 8: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 101211210, q_t = 000000000, s_r = 022121020（无转置）
+L₆₇ₚ8 : Mat₃
+L₆₇ₚ8 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ8 : Mat₃
+R₆₇ₚ8 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ8 : Mat₃
+L̂₆₇ₚ8 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ8 : Mat₃
+R̂₆₇ₚ8 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ8 : Fin 2 → Mat₃
+C₆₇ₚ8 k = (mm₃ L₆₇ₚ8 (mm₃ (B₁₆ k) R₆₇ₚ8))
+A₆₇ₚ8 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ8 fzero = vec₃ T₂ T₀ T₀
+A₆₇ₚ8 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₆₇ₚ8 : ∀ k i j → sumFin (λ l → (A₆₇ₚ8 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ8 k i j)
+eqA₆₇ₚ8 fzero fzero fzero = refl
+eqA₆₇ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ8 (C₆₇ₚ8 k)) R̂₆₇ₚ8) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ8 fzero fzero fzero = refl
+eqB₆₇ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ8 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ8 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ8 L̂₆₇ₚ8 R̂₆₇ₚ8 B₁₆ eqB₆₇ₚ8 (to-basis C₆₇ₚ8 (leaf-coef B₆₇ A₆₇ₚ8 C₆₇ₚ8 eqA₆₇ₚ8 ρ)))
+
+
+--   块 9: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 201121210, q_t = 000000000, s_r = 021211020（无转置）
+L₆₇ₚ9 : Mat₃
+L₆₇ₚ9 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ9 : Mat₃
+R₆₇ₚ9 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ9 : Mat₃
+L̂₆₇ₚ9 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ9 : Mat₃
+R̂₆₇ₚ9 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ9 : Fin 2 → Mat₃
+C₆₇ₚ9 k = (mm₃ L₆₇ₚ9 (mm₃ (B₁₆ k) R₆₇ₚ9))
+A₆₇ₚ9 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ9 fzero = vec₃ T₁ T₀ T₀
+A₆₇ₚ9 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₆₇ₚ9 : ∀ k i j → sumFin (λ l → (A₆₇ₚ9 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ9 k i j)
+eqA₆₇ₚ9 fzero fzero fzero = refl
+eqA₆₇ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ9 (C₆₇ₚ9 k)) R̂₆₇ₚ9) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ9 fzero fzero fzero = refl
+eqB₆₇ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ9 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ9 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ9 L̂₆₇ₚ9 R̂₆₇ₚ9 B₁₆ eqB₆₇ₚ9 (to-basis C₆₇ₚ9 (leaf-coef B₆₇ A₆₇ₚ9 C₆₇ₚ9 eqA₆₇ₚ9 ρ)))
+
+
+--   块 10: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 210001110, q_t = 000000000, s_r = 002120220（无转置）
+L₆₇ₚ10 : Mat₃
+L₆₇ₚ10 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ10 : Mat₃
+R₆₇ₚ10 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₆₇ₚ10 : Mat₃
+L̂₆₇ₚ10 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₆₇ₚ10 : Mat₃
+R̂₆₇ₚ10 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+C₆₇ₚ10 : Fin 2 → Mat₃
+C₆₇ₚ10 k = (mm₃ L₆₇ₚ10 (mm₃ (B₁₆ k) R₆₇ₚ10))
+A₆₇ₚ10 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ10 fzero = vec₃ T₁ T₂ T₀
+A₆₇ₚ10 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₆₇ₚ10 : ∀ k i j → sumFin (λ l → (A₆₇ₚ10 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ10 k i j)
+eqA₆₇ₚ10 fzero fzero fzero = refl
+eqA₆₇ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ10 (C₆₇ₚ10 k)) R̂₆₇ₚ10) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ10 fzero fzero fzero = refl
+eqB₆₇ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ10 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ10 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ10 L̂₆₇ₚ10 R̂₆₇ₚ10 B₁₆ eqB₆₇ₚ10 (to-basis C₆₇ₚ10 (leaf-coef B₆₇ A₆₇ₚ10 C₆₇ₚ10 eqA₆₇ₚ10 ρ)))
+
+
+--   块 11: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 121221110, q_t = 000000000, s_r = 222012220（无转置）
+L₆₇ₚ11 : Mat₃
+L₆₇ₚ11 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ11 : Mat₃
+R₆₇ₚ11 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ11 : Mat₃
+L̂₆₇ₚ11 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ11 : Mat₃
+R̂₆₇ₚ11 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ11 : Fin 2 → Mat₃
+C₆₇ₚ11 k = (mm₃ L₆₇ₚ11 (mm₃ (B₁₆ k) R₆₇ₚ11))
+A₆₇ₚ11 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ11 fzero = vec₃ T₁ T₂ T₀
+A₆₇ₚ11 (fsuc fzero) = vec₃ T₀ T₁ T₁
+eqA₆₇ₚ11 : ∀ k i j → sumFin (λ l → (A₆₇ₚ11 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ11 k i j)
+eqA₆₇ₚ11 fzero fzero fzero = refl
+eqA₆₇ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ11 (C₆₇ₚ11 k)) R̂₆₇ₚ11) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ11 fzero fzero fzero = refl
+eqB₆₇ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ11 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ11 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ11 L̂₆₇ₚ11 R̂₆₇ₚ11 B₁₆ eqB₆₇ₚ11 (to-basis C₆₇ₚ11 (leaf-coef B₆₇ A₆₇ₚ11 C₆₇ₚ11 eqA₆₇ₚ11 ρ)))
+
+
+--   块 12: 目标轨道 16（backtracking, 界 11）, 见证 q_l = 211111110, q_t = 000000000, s_r = 221022220（无转置）
+L₆₇ₚ12 : Mat₃
+L₆₇ₚ12 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₆₇ₚ12 : Mat₃
+R₆₇ₚ12 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₆₇ₚ12 : Mat₃
+L̂₆₇ₚ12 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₆₇ₚ12 : Mat₃
+R̂₆₇ₚ12 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₆₇ₚ12 : Fin 2 → Mat₃
+C₆₇ₚ12 k = (mm₃ L₆₇ₚ12 (mm₃ (B₁₆ k) R₆₇ₚ12))
+A₆₇ₚ12 : Fin 2 → Fin 3 → Trit
+A₆₇ₚ12 fzero = vec₃ T₂ T₁ T₀
+A₆₇ₚ12 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₆₇ₚ12 : ∀ k i j → sumFin (λ l → (A₆₇ₚ12 k l) ⊗ (B₆₇ l i j)) ≡ (C₆₇ₚ12 k i j)
+eqA₆₇ₚ12 fzero fzero fzero = refl
+eqA₆₇ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₆₇ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₆₇ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₆₇ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₆₇ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₆₇ₚ12 (C₆₇ₚ12 k)) R̂₆₇ₚ12) i j ≡ (B₁₆ k i j)
+eqB₆₇ₚ12 fzero fzero fzero = refl
+eqB₆₇ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₆₇ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₆₇ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₆₇ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₆₇ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₆₇ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₆₇ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₆₇ₚ12 c k) ⊗ (T₆₇ k y z))) r → 11 ≤ r
+hyp₆₇ₚ12 {r} ρ = V₁₆-bound r (transport-mat C₆₇ₚ12 L̂₆₇ₚ12 R̂₆₇ₚ12 B₁₆ eqB₆₇ₚ12 (to-basis C₆₇ₚ12 (leaf-coef B₆₇ A₆₇ₚ12 C₆₇ₚ12 eqA₆₇ₚ12 ρ)))
+
+
+-- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
+--   叶 0: 路径 (0, 0, 0), 选格 [0, 1, 2], 平面, 块 0; 证书: 轨道 10（flatten, 9）
+orth₆₇ₗ0 : ∀ (c : Fin 2) (q : Fin 3) → sumFin (λ k → (A₆₇ₚ0 c k) ⊗ (ω₆₇ (path-nth (((ε ▷ fzero) ▷ fzero) ▷ fzero) (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero q)) k)) ≡ T₀
+orth₆₇ₗ0 fzero fzero = refl
+orth₆₇ₗ0 fzero (fsuc fzero) = refl
+orth₆₇ₗ0 fzero (fsuc (fsuc fzero)) = refl
+orth₆₇ₗ0 (fsuc fzero) fzero = refl
+orth₆₇ₗ0 (fsuc fzero) (fsuc fzero) = refl
+orth₆₇ₗ0 (fsuc fzero) (fsuc (fsuc fzero)) = refl
+
+--   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 13（backtracking, 11）
+orth₆₇ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ1 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ1 fzero fzero = refl
+orth₆₇ₗ1 (fsuc fzero) fzero = refl
+
+--   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 13（backtracking, 11）
+orth₆₇ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ2 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ2 fzero fzero = refl
+orth₆₇ₗ2 (fsuc fzero) fzero = refl
+
+--   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 13（backtracking, 11）
+orth₆₇ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ3 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ3 fzero fzero = refl
+orth₆₇ₗ3 (fsuc fzero) fzero = refl
+
+--   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ4 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ4 fzero fzero = refl
+orth₆₇ₗ4 (fsuc fzero) fzero = refl
+
+--   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ5 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ5 fzero fzero = refl
+orth₆₇ₗ5 (fsuc fzero) fzero = refl
+
+--   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ6 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ6 fzero fzero = refl
+orth₆₇ₗ6 (fsuc fzero) fzero = refl
+
+--   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ7 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ7 fzero fzero = refl
+orth₆₇ₗ7 (fsuc fzero) fzero = refl
+
+--   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ8 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ8 fzero fzero = refl
+orth₆₇ₗ8 (fsuc fzero) fzero = refl
+
+--   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ9 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ9 fzero fzero = refl
+orth₆₇ₗ9 (fsuc fzero) fzero = refl
+
+--   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ10 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ10 fzero fzero = refl
+orth₆₇ₗ10 (fsuc fzero) fzero = refl
+
+--   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ11 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ11 fzero fzero = refl
+orth₆₇ₗ11 (fsuc fzero) fzero = refl
+
+--   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 16（backtracking, 11）
+orth₆₇ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₆₇ₚ12 c k) ⊗ (ω₆₇ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₆₇ₗ12 fzero fzero = refl
+orth₆₇ₗ12 (fsuc fzero) fzero = refl
+
+-- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
+tree₆₇ : BT 13 12 3 ω₆₇ (Pos 3) (Out 3) T₆₇ zero ε 13
+tree₆₇ = node (s≤s (s≤s z≤n))
+  (λ {
+    fzero h → upto (s≤s (s≤s (s≤s z≤n)))
+      (upto (s≤s (s≤s (s≤s (s≤s z≤n))))
+         (leaf 2 3 A₆₇ₚ0 (tab₃ (fsuc (fsuc fzero)) (fsuc fzero) fzero) (tab₃-inj (fsuc (fsuc fzero)) (fsuc fzero) fzero (λ ()) (λ ()) (λ ())) orth₆₇ₗ0 9 hyp₆₇ₚ0 ≤-refl
+         )
+      )
+  ; (fsuc fzero) h → leaf 2 1 A₆₇ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ1 11 hyp₆₇ₚ1 ≤-refl
+  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₆₇ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ2 11 hyp₆₇ₚ2 ≤-refl
+  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₆₇ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ3 11 hyp₆₇ₚ3 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₆₇ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ4 11 hyp₆₇ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₆₇ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ5 11 hyp₆₇ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₆₇ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ6 11 hyp₆₇ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₆₇ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ7 11 hyp₆₇ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₆₇ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ8 11 hyp₆₇ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₆₇ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ9 11 hyp₆₇ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₆₇ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ10 11 hyp₆₇ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₆₇ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ11 11 hyp₆₇ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₆₇ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₆₇ₗ12 11 hyp₆₇ₚ12 ≤-refl
+  })
+
+-- ★★ 轨道 67 上的张量至少 12 项
+V₆₇-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₆₇) r → 12 ≤ r
+V₆₇-bound r ρ = bt-sound ω₆₇ (Pos 3) (Out 3) T₆₇ fzero cov₆₇ tree₆₇ r (rank-ix B₆₇ ρ)
+
+--------------------------------------------------------------------------------
+-- §16 轨道 71: 020100000; 000002100; 001000010, 界 12
 --------------------------------------------------------------------------------
 
 B₇₁ : Fin 3 → Mat₃
@@ -14116,7 +15063,7 @@ V₇₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₇₁) r
 V₇₁-bound r ρ = bt-sound ω₇₁ (Pos 3) (Out 3) T₇₁ fzero cov₇₁ tree₇₁ r (rank-ix B₇₁ ρ)
 
 --------------------------------------------------------------------------------
--- §16 轨道 73: 020100000; 001002100; 002000010, 界 12
+-- §17 轨道 73: 020100000; 001002100; 002000010, 界 12
 --------------------------------------------------------------------------------
 
 B₇₃ : Fin 3 → Mat₃
@@ -15417,7 +16364,7 @@ V₇₃-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₇₃) r
 V₇₃-bound r ρ = bt-sound ω₇₃ (Pos 3) (Out 3) T₇₃ fzero cov₇₃ tree₇₃ r (rank-ix B₇₃ ρ)
 
 --------------------------------------------------------------------------------
--- §17 轨道 79: 022110100; 000002010; 020100001, 界 13
+-- §18 轨道 79: 022110100; 000002010; 020100001, 界 13
 --------------------------------------------------------------------------------
 
 B₇₉ : Fin 3 → Mat₃
@@ -16418,3 +17365,1765 @@ tree₇₉ = node (s≤s (s≤s z≤n))
 -- ★★ 轨道 79 上的张量至少 13 项
 V₇₉-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₇₉) r → 13 ≤ r
 V₇₉-bound r ρ = bt-sound ω₇₉ (Pos 3) (Out 3) T₇₉ fzero cov₇₉ tree₇₉ r (rank-ix B₇₉ ρ)
+
+--------------------------------------------------------------------------------
+-- §19 轨道 100: 212210100; 200001010; 120100001, 界 13
+--------------------------------------------------------------------------------
+
+B₁₀₀ : Fin 3 → Mat₃
+B₁₀₀ fzero i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₁₀₀ (fsuc fzero) i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+B₁₀₀ (fsuc (fsuc fzero)) i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+
+T₁₀₀ : Fin 3 → Pos 3 → Out 3 → Trit
+T₁₀₀ = ix B₁₀₀
+
+-- 十三条候选限制到 V 上的泛函
+ω₁₀₀ : Fin 13 → Fin 3 → Trit
+ω₁₀₀ fzero = vec₃ T₂ T₂ T₁
+ω₁₀₀ (fsuc fzero) = vec₃ T₁ T₀ T₂
+ω₁₀₀ (fsuc (fsuc fzero)) = vec₃ T₀ T₂ T₀
+ω₁₀₀ (fsuc (fsuc (fsuc fzero))) = vec₃ T₂ T₁ T₁
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₂ T₀ T₀
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₁ T₂ T₁
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₀ T₁ T₂
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₀ T₀ T₂
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₀
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₁ T₁ T₁
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₁ T₀ T₁
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₀ T₂ T₂
+ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₂ T₁ T₀
+
+-- 覆盖表: 26 个非零向量各自与哪条候选成比例
+go₁₀₀ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₀ i k))))
+go₁₀₀ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₁₀₀ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₁₀₀ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₁₀₀ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₁₀₀ (fsuc (fsuc fzero))) refl refl refl k))
+go₁₀₀ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₁₀₀ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₁₀₀ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₁₀₀ (fsuc (fsuc fzero))) refl refl refl k))
+go₁₀₀ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₁₀₀ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₁₀₀ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₁₀₀ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₁₀₀ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₁ (ω₁₀₀ (fsuc fzero)) refl refl refl k))
+go₁₀₀ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₁₀₀ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₁₀₀ T₁ T₁ T₂ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₂ (ω₁₀₀ fzero) refl refl refl k))
+go₁₀₀ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₁₀₀ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₁₀₀ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₁₀₀ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₁₀₀ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₂ (ω₁₀₀ (fsuc fzero)) refl refl refl k))
+go₁₀₀ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₁₀₀ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₁₀₀ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₁₀₀ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₁₀₀ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₁₀₀ T₂ T₂ T₁ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₁ (ω₁₀₀ fzero) refl refl refl k))
+go₁₀₀ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₁₀₀ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+
+cov₁₀₀ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₀ i k))))
+cov₁₀₀ a (k , hk) = go₁₀₀ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+
+-- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
+--   块 0: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 201100112（无转置）
+L₁₀₀ₚ0 : Mat₃
+L₁₀₀ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ0 : Mat₃
+R₁₀₀ₚ0 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₀ₚ0 : Mat₃
+L̂₁₀₀ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ0 : Mat₃
+R̂₁₀₀ₚ0 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ0 : Fin 2 → Mat₃
+C₁₀₀ₚ0 k = (mm₃ L₁₀₀ₚ0 (mm₃ (B₁₇ k) R₁₀₀ₚ0))
+A₁₀₀ₚ0 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ0 fzero = vec₃ T₂ T₂ T₁
+A₁₀₀ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₁₀₀ₚ0 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ0 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ0 k i j)
+eqA₁₀₀ₚ0 fzero fzero fzero = refl
+eqA₁₀₀ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ0 (C₁₀₀ₚ0 k)) R̂₁₀₀ₚ0) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ0 fzero fzero fzero = refl
+eqB₁₀₀ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ0 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ0 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ0 L̂₁₀₀ₚ0 R̂₁₀₀ₚ0 B₁₇ eqB₁₀₀ₚ0 (to-basis C₁₀₀ₚ0 (leaf-coef B₁₀₀ A₁₀₀ₚ0 C₁₀₀ₚ0 eqA₁₀₀ₚ0 ρ)))
+
+
+--   块 1: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 200020102（无转置）
+L₁₀₀ₚ1 : Mat₃
+L₁₀₀ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ1 : Mat₃
+R₁₀₀ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ1 : Mat₃
+L̂₁₀₀ₚ1 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ1 : Mat₃
+R̂₁₀₀ₚ1 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ1 : Fin 2 → Mat₃
+C₁₀₀ₚ1 k = (mm₃ L₁₀₀ₚ1 (mm₃ (B₁₇ k) R₁₀₀ₚ1))
+A₁₀₀ₚ1 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ1 fzero = vec₃ T₁ T₁ T₁
+A₁₀₀ₚ1 (fsuc fzero) = vec₃ T₁ T₀ T₁
+eqA₁₀₀ₚ1 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ1 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ1 k i j)
+eqA₁₀₀ₚ1 fzero fzero fzero = refl
+eqA₁₀₀ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ1 (C₁₀₀ₚ1 k)) R̂₁₀₀ₚ1) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ1 fzero fzero fzero = refl
+eqB₁₀₀ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ1 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ1 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ1 L̂₁₀₀ₚ1 R̂₁₀₀ₚ1 B₁₇ eqB₁₀₀ₚ1 (to-basis C₁₀₀ₚ1 (leaf-coef B₁₀₀ A₁₀₀ₚ1 C₁₀₀ₚ1 eqA₁₀₀ₚ1 ρ)))
+
+
+--   块 2: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 002220020（无转置）
+L₁₀₀ₚ2 : Mat₃
+L₁₀₀ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ2 : Mat₃
+R₁₀₀ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₀ₚ2 : Mat₃
+L̂₁₀₀ₚ2 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ2 : Mat₃
+R̂₁₀₀ₚ2 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+C₁₀₀ₚ2 : Fin 2 → Mat₃
+C₁₀₀ₚ2 k = (mm₃ L₁₀₀ₚ2 (mm₃ (B₁₇ k) R₁₀₀ₚ2))
+A₁₀₀ₚ2 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ2 fzero = vec₃ T₁ T₀ T₁
+A₁₀₀ₚ2 (fsuc fzero) = vec₃ T₀ T₀ T₁
+eqA₁₀₀ₚ2 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ2 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ2 k i j)
+eqA₁₀₀ₚ2 fzero fzero fzero = refl
+eqA₁₀₀ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ2 (C₁₀₀ₚ2 k)) R̂₁₀₀ₚ2) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ2 fzero fzero fzero = refl
+eqB₁₀₀ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ2 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ2 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ2 L̂₁₀₀ₚ2 R̂₁₀₀ₚ2 B₁₇ eqB₁₀₀ₚ2 (to-basis C₁₀₀ₚ2 (leaf-coef B₁₀₀ A₁₀₀ₚ2 C₁₀₀ₚ2 eqA₁₀₀ₚ2 ρ)))
+
+
+--   块 3: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 202210122（无转置）
+L₁₀₀ₚ3 : Mat₃
+L₁₀₀ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ3 : Mat₃
+R₁₀₀ₚ3 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ3 : Mat₃
+L̂₁₀₀ₚ3 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ3 : Mat₃
+R̂₁₀₀ₚ3 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ3 : Fin 2 → Mat₃
+C₁₀₀ₚ3 k = (mm₃ L₁₀₀ₚ3 (mm₃ (B₁₇ k) R₁₀₀ₚ3))
+A₁₀₀ₚ3 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ3 fzero = vec₃ T₀ T₂ T₁
+A₁₀₀ₚ3 (fsuc fzero) = vec₃ T₁ T₁ T₀
+eqA₁₀₀ₚ3 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ3 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ3 k i j)
+eqA₁₀₀ₚ3 fzero fzero fzero = refl
+eqA₁₀₀ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ3 (C₁₀₀ₚ3 k)) R̂₁₀₀ₚ3) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ3 fzero fzero fzero = refl
+eqB₁₀₀ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ3 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ3 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ3 L̂₁₀₀ₚ3 R̂₁₀₀ₚ3 B₁₇ eqB₁₀₀ₚ3 (to-basis C₁₀₀ₚ3 (leaf-coef B₁₀₀ A₁₀₀ₚ3 C₁₀₀ₚ3 eqA₁₀₀ₚ3 ρ)))
+
+
+--   块 4: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 020002200（无转置）
+L₁₀₀ₚ4 : Mat₃
+L₁₀₀ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ4 : Mat₃
+R₁₀₀ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+L̂₁₀₀ₚ4 : Mat₃
+L̂₁₀₀ₚ4 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ4 : Mat₃
+R̂₁₀₀ₚ4 i j = (((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₀ₚ4 : Fin 2 → Mat₃
+C₁₀₀ₚ4 k = (mm₃ L₁₀₀ₚ4 (mm₃ (B₁₇ k) R₁₀₀ₚ4))
+A₁₀₀ₚ4 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ4 fzero = vec₃ T₀ T₁ T₁
+A₁₀₀ₚ4 (fsuc fzero) = vec₃ T₀ T₁ T₀
+eqA₁₀₀ₚ4 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ4 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ4 k i j)
+eqA₁₀₀ₚ4 fzero fzero fzero = refl
+eqA₁₀₀ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ4 (C₁₀₀ₚ4 k)) R̂₁₀₀ₚ4) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ4 fzero fzero fzero = refl
+eqB₁₀₀ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ4 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ4 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ4 L̂₁₀₀ₚ4 R̂₁₀₀ₚ4 B₁₇ eqB₁₀₀ₚ4 (to-basis C₁₀₀ₚ4 (leaf-coef B₁₀₀ A₁₀₀ₚ4 C₁₀₀ₚ4 eqA₁₀₀ₚ4 ρ)))
+
+
+--   块 5: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 211101212（无转置）
+L₁₀₀ₚ5 : Mat₃
+L₁₀₀ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ5 : Mat₃
+R₁₀₀ₚ5 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ5 : Mat₃
+L̂₁₀₀ₚ5 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ5 : Mat₃
+R̂₁₀₀ₚ5 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ5 : Fin 2 → Mat₃
+C₁₀₀ₚ5 k = (mm₃ L₁₀₀ₚ5 (mm₃ (B₁₇ k) R₁₀₀ₚ5))
+A₁₀₀ₚ5 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ5 fzero = vec₃ T₁ T₂ T₁
+A₁₀₀ₚ5 (fsuc fzero) = vec₃ T₂ T₀ T₁
+eqA₁₀₀ₚ5 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ5 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ5 k i j)
+eqA₁₀₀ₚ5 fzero fzero fzero = refl
+eqA₁₀₀ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ5 (C₁₀₀ₚ5 k)) R̂₁₀₀ₚ5) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ5 fzero fzero fzero = refl
+eqB₁₀₀ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ5 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ5 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ5 L̂₁₀₀ₚ5 R̂₁₀₀ₚ5 B₁₇ eqB₁₀₀ₚ5 (to-basis C₁₀₀ₚ5 (leaf-coef B₁₀₀ A₁₀₀ₚ5 C₁₀₀ₚ5 eqA₁₀₀ₚ5 ρ)))
+
+
+--   块 6: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 221102012（无转置）
+L₁₀₀ₚ6 : Mat₃
+L₁₀₀ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ6 : Mat₃
+R₁₀₀ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ6 : Mat₃
+L̂₁₀₀ₚ6 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ6 : Mat₃
+R̂₁₀₀ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ6 : Fin 2 → Mat₃
+C₁₀₀ₚ6 k = (mm₃ L₁₀₀ₚ6 (mm₃ (B₁₇ k) R₁₀₀ₚ6))
+A₁₀₀ₚ6 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ6 fzero = vec₃ T₁ T₂ T₂
+A₁₀₀ₚ6 (fsuc fzero) = vec₃ T₁ T₁ T₁
+eqA₁₀₀ₚ6 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ6 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ6 k i j)
+eqA₁₀₀ₚ6 fzero fzero fzero = refl
+eqA₁₀₀ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ6 (C₁₀₀ₚ6 k)) R̂₁₀₀ₚ6) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ6 fzero fzero fzero = refl
+eqB₁₀₀ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ6 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ6 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ6 L̂₁₀₀ₚ6 R̂₁₀₀ₚ6 B₁₇ eqB₁₀₀ₚ6 (to-basis C₁₀₀ₚ6 (leaf-coef B₁₀₀ A₁₀₀ₚ6 C₁₀₀ₚ6 eqA₁₀₀ₚ6 ρ)))
+
+
+--   块 7: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 220022002（无转置）
+L₁₀₀ₚ7 : Mat₃
+L₁₀₀ₚ7 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ7 : Mat₃
+R₁₀₀ₚ7 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ7 : Mat₃
+L̂₁₀₀ₚ7 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ7 : Mat₃
+R̂₁₀₀ₚ7 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ7 : Fin 2 → Mat₃
+C₁₀₀ₚ7 k = (mm₃ L₁₀₀ₚ7 (mm₃ (B₁₇ k) R₁₀₀ₚ7))
+A₁₀₀ₚ7 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ7 fzero = vec₃ T₀ T₁ T₀
+A₁₀₀ₚ7 (fsuc fzero) = vec₃ T₁ T₀ T₀
+eqA₁₀₀ₚ7 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ7 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ7 k i j)
+eqA₁₀₀ₚ7 fzero fzero fzero = refl
+eqA₁₀₀ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ7 (C₁₀₀ₚ7 k)) R̂₁₀₀ₚ7) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ7 fzero fzero fzero = refl
+eqB₁₀₀ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ7 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ7 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ7 L̂₁₀₀ₚ7 R̂₁₀₀ₚ7 B₁₇ eqB₁₀₀ₚ7 (to-basis C₁₀₀ₚ7 (leaf-coef B₁₀₀ A₁₀₀ₚ7 C₁₀₀ₚ7 eqA₁₀₀ₚ7 ρ)))
+
+
+--   块 8: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 022222220（无转置）
+L₁₀₀ₚ8 : Mat₃
+L₁₀₀ₚ8 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ8 : Mat₃
+R₁₀₀ₚ8 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ8 : Mat₃
+L̂₁₀₀ₚ8 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ8 : Mat₃
+R̂₁₀₀ₚ8 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₀ₚ8 : Fin 2 → Mat₃
+C₁₀₀ₚ8 k = (mm₃ L₁₀₀ₚ8 (mm₃ (B₁₇ k) R₁₀₀ₚ8))
+A₁₀₀ₚ8 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ8 fzero = vec₃ T₀ T₀ T₁
+A₁₀₀ₚ8 (fsuc fzero) = vec₃ T₂ T₁ T₀
+eqA₁₀₀ₚ8 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ8 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ8 k i j)
+eqA₁₀₀ₚ8 fzero fzero fzero = refl
+eqA₁₀₀ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ8 (C₁₀₀ₚ8 k)) R̂₁₀₀ₚ8) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ8 fzero fzero fzero = refl
+eqB₁₀₀ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ8 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ8 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ8 L̂₁₀₀ₚ8 R̂₁₀₀ₚ8 B₁₇ eqB₁₀₀ₚ8 (to-basis C₁₀₀ₚ8 (leaf-coef B₁₀₀ A₁₀₀ₚ8 C₁₀₀ₚ8 eqA₁₀₀ₚ8 ρ)))
+
+
+--   块 9: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 212211222（无转置）
+L₁₀₀ₚ9 : Mat₃
+L₁₀₀ₚ9 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ9 : Mat₃
+R₁₀₀ₚ9 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₀ₚ9 : Mat₃
+L̂₁₀₀ₚ9 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ9 : Mat₃
+R̂₁₀₀ₚ9 i j = (((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ9 : Fin 2 → Mat₃
+C₁₀₀ₚ9 k = (mm₃ L₁₀₀ₚ9 (mm₃ (B₁₇ k) R₁₀₀ₚ9))
+A₁₀₀ₚ9 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ9 fzero = vec₃ T₂ T₁ T₀
+A₁₀₀ₚ9 (fsuc fzero) = vec₃ T₀ T₁ T₂
+eqA₁₀₀ₚ9 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ9 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ9 k i j)
+eqA₁₀₀ₚ9 fzero fzero fzero = refl
+eqA₁₀₀ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ9 (C₁₀₀ₚ9 k)) R̂₁₀₀ₚ9) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ9 fzero fzero fzero = refl
+eqB₁₀₀ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ9 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ9 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ9 L̂₁₀₀ₚ9 R̂₁₀₀ₚ9 B₁₇ eqB₁₀₀ₚ9 (to-basis C₁₀₀ₚ9 (leaf-coef B₁₀₀ A₁₀₀ₚ9 C₁₀₀ₚ9 eqA₁₀₀ₚ9 ρ)))
+
+
+--   块 10: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 210021202（无转置）
+L₁₀₀ₚ10 : Mat₃
+L₁₀₀ₚ10 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ10 : Mat₃
+R₁₀₀ₚ10 i j = (((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ10 : Mat₃
+L̂₁₀₀ₚ10 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ10 : Mat₃
+R̂₁₀₀ₚ10 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ10 : Fin 2 → Mat₃
+C₁₀₀ₚ10 k = (mm₃ L₁₀₀ₚ10 (mm₃ (B₁₇ k) R₁₀₀ₚ10))
+A₁₀₀ₚ10 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ10 fzero = vec₃ T₁ T₀ T₂
+A₁₀₀ₚ10 (fsuc fzero) = vec₃ T₂ T₁ T₁
+eqA₁₀₀ₚ10 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ10 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ10 k i j)
+eqA₁₀₀ₚ10 fzero fzero fzero = refl
+eqA₁₀₀ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ10 (C₁₀₀ₚ10 k)) R̂₁₀₀ₚ10) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ10 fzero fzero fzero = refl
+eqB₁₀₀ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ10 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ10 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ10 L̂₁₀₀ₚ10 R̂₁₀₀ₚ10 B₁₇ eqB₁₀₀ₚ10 (to-basis C₁₀₀ₚ10 (leaf-coef B₁₀₀ A₁₀₀ₚ10 C₁₀₀ₚ10 eqA₁₀₀ₚ10 ρ)))
+
+
+--   块 11: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 222212022（无转置）
+L₁₀₀ₚ11 : Mat₃
+L₁₀₀ₚ11 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ11 : Mat₃
+R₁₀₀ₚ11 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ11 : Mat₃
+L̂₁₀₀ₚ11 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ11 : Mat₃
+R̂₁₀₀ₚ11 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₀ₚ11 : Fin 2 → Mat₃
+C₁₀₀ₚ11 k = (mm₃ L₁₀₀ₚ11 (mm₃ (B₁₇ k) R₁₀₀ₚ11))
+A₁₀₀ₚ11 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ11 fzero = vec₃ T₁ T₀ T₀
+A₁₀₀ₚ11 (fsuc fzero) = vec₃ T₁ T₂ T₁
+eqA₁₀₀ₚ11 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ11 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ11 k i j)
+eqA₁₀₀ₚ11 fzero fzero fzero = refl
+eqA₁₀₀ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ11 (C₁₀₀ₚ11 k)) R̂₁₀₀ₚ11) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ11 fzero fzero fzero = refl
+eqB₁₀₀ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ11 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ11 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ11 L̂₁₀₀ₚ11 R̂₁₀₀ₚ11 B₁₇ eqB₁₀₀ₚ11 (to-basis C₁₀₀ₚ11 (leaf-coef B₁₀₀ A₁₀₀ₚ11 C₁₀₀ₚ11 eqA₁₀₀ₚ11 ρ)))
+
+
+--   块 12: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 012221120（无转置）
+L₁₀₀ₚ12 : Mat₃
+L₁₀₀ₚ12 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₀ₚ12 : Mat₃
+R₁₀₀ₚ12 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₀ₚ12 : Mat₃
+L̂₁₀₀ₚ12 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₀ₚ12 : Mat₃
+R̂₁₀₀ₚ12 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₀ₚ12 : Fin 2 → Mat₃
+C₁₀₀ₚ12 k = (mm₃ L₁₀₀ₚ12 (mm₃ (B₁₇ k) R₁₀₀ₚ12))
+A₁₀₀ₚ12 : Fin 2 → Fin 3 → Trit
+A₁₀₀ₚ12 fzero = vec₃ T₂ T₂ T₀
+A₁₀₀ₚ12 (fsuc fzero) = vec₃ T₁ T₁ T₂
+eqA₁₀₀ₚ12 : ∀ k i j → sumFin (λ l → (A₁₀₀ₚ12 k l) ⊗ (B₁₀₀ l i j)) ≡ (C₁₀₀ₚ12 k i j)
+eqA₁₀₀ₚ12 fzero fzero fzero = refl
+eqA₁₀₀ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₁₀₀ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₀ₚ12 (C₁₀₀ₚ12 k)) R̂₁₀₀ₚ12) i j ≡ (B₁₇ k i j)
+eqB₁₀₀ₚ12 fzero fzero fzero = refl
+eqB₁₀₀ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₁₀₀ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₀ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₀ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₀ₚ12 c k) ⊗ (T₁₀₀ k y z))) r → 12 ≤ r
+hyp₁₀₀ₚ12 {r} ρ = V₁₇-bound r (transport-mat C₁₀₀ₚ12 L̂₁₀₀ₚ12 R̂₁₀₀ₚ12 B₁₇ eqB₁₀₀ₚ12 (to-basis C₁₀₀ₚ12 (leaf-coef B₁₀₀ A₁₀₀ₚ12 C₁₀₀ₚ12 eqA₁₀₀ₚ12 ρ)))
+
+
+-- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
+--   叶 0: 路径 (0), 选格 [0], 平面, 块 0; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ0 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ0 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ fzero) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ0 fzero fzero = refl
+orth₁₀₀ₗ0 (fsuc fzero) fzero = refl
+
+--   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ1 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ1 fzero fzero = refl
+orth₁₀₀ₗ1 (fsuc fzero) fzero = refl
+
+--   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ2 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ2 fzero fzero = refl
+orth₁₀₀ₗ2 (fsuc fzero) fzero = refl
+
+--   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ3 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ3 fzero fzero = refl
+orth₁₀₀ₗ3 (fsuc fzero) fzero = refl
+
+--   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ4 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ4 fzero fzero = refl
+orth₁₀₀ₗ4 (fsuc fzero) fzero = refl
+
+--   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ5 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ5 fzero fzero = refl
+orth₁₀₀ₗ5 (fsuc fzero) fzero = refl
+
+--   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ6 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ6 fzero fzero = refl
+orth₁₀₀ₗ6 (fsuc fzero) fzero = refl
+
+--   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ7 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ7 fzero fzero = refl
+orth₁₀₀ₗ7 (fsuc fzero) fzero = refl
+
+--   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ8 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ8 fzero fzero = refl
+orth₁₀₀ₗ8 (fsuc fzero) fzero = refl
+
+--   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ9 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ9 fzero fzero = refl
+orth₁₀₀ₗ9 (fsuc fzero) fzero = refl
+
+--   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ10 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ10 fzero fzero = refl
+orth₁₀₀ₗ10 (fsuc fzero) fzero = refl
+
+--   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ11 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ11 fzero fzero = refl
+orth₁₀₀ₗ11 (fsuc fzero) fzero = refl
+
+--   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 17（backtracking, 12）
+orth₁₀₀ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₀ₚ12 c k) ⊗ (ω₁₀₀ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₀ₗ12 fzero fzero = refl
+orth₁₀₀ₗ12 (fsuc fzero) fzero = refl
+
+-- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
+tree₁₀₀ : BT 13 13 3 ω₁₀₀ (Pos 3) (Out 3) T₁₀₀ zero ε 13
+tree₁₀₀ = node (s≤s (s≤s z≤n))
+  (λ {
+    fzero h → leaf 2 1 A₁₀₀ₚ0 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ0 12 hyp₁₀₀ₚ0 ≤-refl
+  ; (fsuc fzero) h → leaf 2 1 A₁₀₀ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ1 12 hyp₁₀₀ₚ1 ≤-refl
+  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₁₀₀ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ2 12 hyp₁₀₀ₚ2 ≤-refl
+  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₁₀₀ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ3 12 hyp₁₀₀ₚ3 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₁₀₀ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ4 12 hyp₁₀₀ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₁₀₀ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ5 12 hyp₁₀₀ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₁₀₀ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ6 12 hyp₁₀₀ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₁₀₀ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ7 12 hyp₁₀₀ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₁₀₀ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ8 12 hyp₁₀₀ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₁₀₀ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ9 12 hyp₁₀₀ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₁₀₀ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ10 12 hyp₁₀₀ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₁₀₀ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ11 12 hyp₁₀₀ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₁₀₀ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₀ₗ12 12 hyp₁₀₀ₚ12 ≤-refl
+  })
+
+-- ★★ 轨道 100 上的张量至少 13 项
+V₁₀₀-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₁₀₀) r → 13 ≤ r
+V₁₀₀-bound r ρ = bt-sound ω₁₀₀ (Pos 3) (Out 3) T₁₀₀ fzero cov₁₀₀ tree₁₀₀ r (rank-ix B₁₀₀ ρ)
+
+--------------------------------------------------------------------------------
+-- §20 轨道 101: 122110100; 110201010; 210200001, 界 13
+--------------------------------------------------------------------------------
+
+B₁₀₁ : Fin 3 → Mat₃
+B₁₀₁ fzero i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+B₁₀₁ (fsuc fzero) i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+B₁₀₁ (fsuc (fsuc fzero)) i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+
+T₁₀₁ : Fin 3 → Pos 3 → Out 3 → Trit
+T₁₀₁ = ix B₁₀₁
+
+-- 十三条候选限制到 V 上的泛函
+ω₁₀₁ : Fin 13 → Fin 3 → Trit
+ω₁₀₁ fzero = vec₃ T₁ T₁ T₂
+ω₁₀₁ (fsuc fzero) = vec₃ T₂ T₁ T₁
+ω₁₀₁ (fsuc (fsuc fzero)) = vec₃ T₀ T₂ T₀
+ω₁₀₁ (fsuc (fsuc (fsuc fzero))) = vec₃ T₁ T₀ T₂
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero)))) = vec₃ T₂ T₀ T₀
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) = vec₃ T₀ T₁ T₂
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) = vec₃ T₁ T₂ T₁
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) = vec₃ T₁ T₁ T₁
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) = vec₃ T₂ T₂ T₀
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) = vec₃ T₀ T₀ T₂
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) = vec₃ T₀ T₂ T₂
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) = vec₃ T₁ T₀ T₁
+ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) = vec₃ T₂ T₁ T₀
+
+-- 覆盖表: 26 个非零向量各自与哪条候选成比例
+go₁₀₁ : (a₀ a₁ a₂ : Trit) → ∀ (a : Fin 3 → Trit) → (a fzero) ≡ a₀ → (a (fsuc fzero)) ≡ a₁ →
+  (a (fsuc (fsuc fzero))) ≡ a₂ → Σ (Fin 3) (λ k → (a k) ≢ T₀) →
+  Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₁ i k))))
+go₁₀₁ T₀ T₀ T₀ a e₀ e₁ e₂ (k , hk) = ⊥-elim (hk (all-zero a e₀ e₁ e₂ k))
+go₁₀₁ T₀ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₁₀₁ T₀ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₀ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) refl refl refl k))
+go₁₀₁ T₀ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₀ T₂ (ω₁₀₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₁₀₁ T₀ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₂ , λ k → trans (vec-ext a T₀ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₁₀₁ T₀ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₁ , λ k → trans (vec-ext a T₀ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₁ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₁₀₁ T₀ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc fzero)) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₀ T₁ (ω₁₀₁ (fsuc (fsuc fzero))) refl refl refl k))
+go₁₀₁ T₀ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) , T₂ , λ k → trans (vec-ext a T₀ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) refl refl refl k))
+go₁₀₁ T₀ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) , T₁ , λ k → trans (vec-ext a T₀ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₀ T₂ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) refl refl refl k))
+go₁₀₁ T₁ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₂ , λ k → trans (vec-ext a T₁ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₁₀₁ T₁ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₁₀₁ T₁ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₁ , λ k → trans (vec-ext a T₁ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₀ T₂ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₁₀₁ T₁ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₂ , λ k → trans (vec-ext a T₁ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₁₀₁ T₁ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₁ , λ k → trans (vec-ext a T₁ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+go₁₀₁ T₁ T₁ T₂ a e₀ e₁ e₂ _ = (fzero , T₁ , λ k → trans (vec-ext a T₁ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₁ T₂ T₁ (ω₁₀₁ fzero) refl refl refl k))
+go₁₀₁ T₁ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₀ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₁₀₁ T₁ T₂ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₁ , λ k → trans (vec-ext a T₁ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₁ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₁₀₁ T₁ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₂ , λ k → trans (vec-ext a T₁ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₁ T₂ T₂ T₂ (ω₁₀₁ (fsuc fzero)) refl refl refl k))
+go₁₀₁ T₂ T₀ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc fzero)))) , T₁ , λ k → trans (vec-ext a T₂ T₀ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc fzero))))) refl refl refl k))
+go₁₀₁ T₂ T₀ T₁ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc fzero))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₁ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc fzero)))) refl refl refl k))
+go₁₀₁ T₂ T₀ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) , T₂ , λ k → trans (vec-ext a T₂ T₀ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₀ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) refl refl refl k))
+go₁₀₁ T₂ T₁ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) refl refl refl k))
+go₁₀₁ T₂ T₁ T₁ a e₀ e₁ e₂ _ = ((fsuc fzero) , T₁ , λ k → trans (vec-ext a T₂ T₁ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₁ T₁ (ω₁₀₁ (fsuc fzero)) refl refl refl k))
+go₁₀₁ T₂ T₁ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) , T₂ , λ k → trans (vec-ext a T₂ T₁ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₁ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) refl refl refl k))
+go₁₀₁ T₂ T₂ T₀ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) , T₁ , λ k → trans (vec-ext a T₂ T₂ T₀ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₀ T₁ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) refl refl refl k))
+go₁₀₁ T₂ T₂ T₁ a e₀ e₁ e₂ _ = (fzero , T₂ , λ k → trans (vec-ext a T₂ T₂ T₁ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₁ T₂ (ω₁₀₁ fzero) refl refl refl k))
+go₁₀₁ T₂ T₂ T₂ a e₀ e₁ e₂ _ = ((fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) , T₂ , λ k → trans (vec-ext a T₂ T₂ T₂ e₀ e₁ e₂ k) (tab-eq T₂ T₂ T₂ T₂ (ω₁₀₁ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) refl refl refl k))
+
+cov₁₀₁ : ∀ (a : Fin 3 → Trit) → Σ (Fin 3) (λ k → (a k) ≢ T₀) → Σ (Fin 13) (λ i → Σ Trit (λ μ → ∀ k → (a k) ≡ (μ ⊗ (ω₁₀₁ i k))))
+cov₁₀₁ a (k , hk) = go₁₀₁ (a fzero) (a (fsuc fzero)) (a (fsuc (fsuc fzero))) a refl refl refl (k , hk)
+
+-- 平面块（13 个; 叶子子空间去重后）: L = q_lᵀ, R = s_r⁻ᵀ, L̂、R̂ 是它们的逆, C_k = L·B′_k·R（有转置的取转置）, A 是 C 在 V 的基上的坐标
+--   块 0: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 010002100, q_t = 000000000, s_r = 201100112（无转置）
+L₁₀₁ₚ0 : Mat₃
+L₁₀₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ0 : Mat₃
+R₁₀₁ₚ0 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₁ₚ0 : Mat₃
+L̂₁₀₁ₚ0 i j = (((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ0 : Mat₃
+R̂₁₀₁ₚ0 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ0 : Fin 2 → Mat₃
+C₁₀₁ₚ0 k = (mm₃ L₁₀₁ₚ0 (mm₃ (B₁₇ k) R₁₀₁ₚ0))
+A₁₀₁ₚ0 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ0 fzero = vec₃ T₂ T₂ T₁
+A₁₀₁ₚ0 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₁₀₁ₚ0 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ0 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ0 k i j)
+eqA₁₀₁ₚ0 fzero fzero fzero = refl
+eqA₁₀₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ0 (C₁₀₁ₚ0 k)) R̂₁₀₁ₚ0) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ0 fzero fzero fzero = refl
+eqB₁₀₁ₚ0 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ0 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ0 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ0 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ0 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ0 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ0 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ0 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ0 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ0 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ0 L̂₁₀₁ₚ0 R̂₁₀₁ₚ0 B₁₇ eqB₁₀₁ₚ0 (to-basis C₁₀₁ₚ0 (leaf-coef B₁₀₁ A₁₀₁ₚ0 C₁₀₁ₚ0 eqA₁₀₁ₚ0 ρ)))
+
+
+--   块 1: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 222020100, q_t = 000000000, s_r = 122202212（无转置）
+L₁₀₁ₚ1 : Mat₃
+L₁₀₁ₚ1 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R₁₀₁ₚ1 : Mat₃
+R₁₀₁ₚ1 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ1 : Mat₃
+L̂₁₀₁ₚ1 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₁₀₁ₚ1 : Mat₃
+R̂₁₀₁ₚ1 i j = ((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ1 : Fin 2 → Mat₃
+C₁₀₁ₚ1 k = (mm₃ L₁₀₁ₚ1 (mm₃ (B₁₇ k) R₁₀₁ₚ1))
+A₁₀₁ₚ1 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ1 fzero = vec₃ T₁ T₀ T₁
+A₁₀₁ₚ1 (fsuc fzero) = vec₃ T₂ T₂ T₀
+eqA₁₀₁ₚ1 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ1 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ1 k i j)
+eqA₁₀₁ₚ1 fzero fzero fzero = refl
+eqA₁₀₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ1 (C₁₀₁ₚ1 k)) R̂₁₀₁ₚ1) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ1 fzero fzero fzero = refl
+eqB₁₀₁ₚ1 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ1 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ1 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ1 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ1 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ1 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ1 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ1 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ1 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ1 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ1 L̂₁₀₁ₚ1 R̂₁₀₁ₚ1 B₁₇ eqB₁₀₁ₚ1 (to-basis C₁₀₁ₚ1 (leaf-coef B₁₀₁ A₁₀₁ₚ1 C₁₀₁ₚ1 eqA₁₀₁ₚ1 ρ)))
+
+
+--   块 2: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 011010100, q_t = 000000000, s_r = 010220102（无转置）
+L₁₀₁ₚ2 : Mat₃
+L₁₀₁ₚ2 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R₁₀₁ₚ2 : Mat₃
+R₁₀₁ₚ2 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ2 : Mat₃
+L̂₁₀₁ₚ2 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ2 : Mat₃
+R̂₁₀₁ₚ2 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ2 : Fin 2 → Mat₃
+C₁₀₁ₚ2 k = (mm₃ L₁₀₁ₚ2 (mm₃ (B₁₇ k) R₁₀₁ₚ2))
+A₁₀₁ₚ2 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ2 fzero = vec₃ T₁ T₀ T₂
+A₁₀₁ₚ2 (fsuc fzero) = vec₃ T₁ T₀ T₁
+eqA₁₀₁ₚ2 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ2 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ2 k i j)
+eqA₁₀₁ₚ2 fzero fzero fzero = refl
+eqA₁₀₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ2 (C₁₀₁ₚ2 k)) R̂₁₀₁ₚ2) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ2 fzero fzero fzero = refl
+eqB₁₀₁ₚ2 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ2 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ2 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ2 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ2 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ2 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ2 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ2 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ2 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ2 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ2 L̂₁₀₁ₚ2 R̂₁₀₁ₚ2 B₁₇ eqB₁₀₁ₚ2 (to-basis C₁₀₁ₚ2 (leaf-coef B₁₀₁ A₁₀₁ₚ2 C₁₀₁ₚ2 eqA₁₀₁ₚ2 ρ)))
+
+
+--   块 3: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 112001100, q_t = 000000000, s_r = 101212012（无转置）
+L₁₀₁ₚ3 : Mat₃
+L₁₀₁ₚ3 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ3 : Mat₃
+R₁₀₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ3 : Mat₃
+L̂₁₀₁ₚ3 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₁₀₁ₚ3 : Mat₃
+R̂₁₀₁ₚ3 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ3 : Fin 2 → Mat₃
+C₁₀₁ₚ3 k = (mm₃ L₁₀₁ₚ3 (mm₃ (B₁₇ k) R₁₀₁ₚ3))
+A₁₀₁ₚ3 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ3 fzero = vec₃ T₂ T₀ T₂
+A₁₀₁ₚ3 (fsuc fzero) = vec₃ T₂ T₂ T₂
+eqA₁₀₁ₚ3 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ3 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ3 k i j)
+eqA₁₀₁ₚ3 fzero fzero fzero = refl
+eqA₁₀₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ3 (C₁₀₁ₚ3 k)) R̂₁₀₁ₚ3) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ3 fzero fzero fzero = refl
+eqB₁₀₁ₚ3 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ3 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ3 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ3 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ3 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ3 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ3 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ3 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ3 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ3 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ3 L̂₁₀₁ₚ3 R̂₁₀₁ₚ3 B₁₇ eqB₁₀₁ₚ3 (to-basis C₁₀₁ₚ3 (leaf-coef B₁₀₁ A₁₀₁ₚ3 C₁₀₁ₚ3 eqA₁₀₁ₚ3 ρ)))
+
+
+--   块 4: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 002011100, q_t = 000000000, s_r = 112002020（无转置）
+L₁₀₁ₚ4 : Mat₃
+L₁₀₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ4 : Mat₃
+R₁₀₁ₚ4 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₁ₚ4 : Mat₃
+L̂₁₀₁ₚ4 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ4 : Mat₃
+R̂₁₀₁ₚ4 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₁ₚ4 : Fin 2 → Mat₃
+C₁₀₁ₚ4 k = (mm₃ L₁₀₁ₚ4 (mm₃ (B₁₇ k) R₁₀₁ₚ4))
+A₁₀₁ₚ4 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ4 fzero = vec₃ T₀ T₂ T₁
+A₁₀₁ₚ4 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₁₀₁ₚ4 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ4 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ4 k i j)
+eqA₁₀₁ₚ4 fzero fzero fzero = refl
+eqA₁₀₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ4 (C₁₀₁ₚ4 k)) R̂₁₀₁ₚ4) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ4 fzero fzero fzero = refl
+eqB₁₀₁ₚ4 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ4 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ4 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ4 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ4 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ4 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ4 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ4 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ4 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ4 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ4 L̂₁₀₁ₚ4 R̂₁₀₁ₚ4 B₁₇ eqB₁₀₁ₚ4 (to-basis C₁₀₁ₚ4 (leaf-coef B₁₀₁ A₁₀₁ₚ4 C₁₀₁ₚ4 eqA₁₀₁ₚ4 ρ)))
+
+
+--   块 5: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 021022100, q_t = 000000000, s_r = 001101112（无转置）
+L₁₀₁ₚ5 : Mat₃
+L₁₀₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ5 : Mat₃
+R₁₀₁ₚ5 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₁ₚ5 : Mat₃
+L̂₁₀₁ₚ5 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ5 : Mat₃
+R̂₁₀₁ₚ5 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ5 : Fin 2 → Mat₃
+C₁₀₁ₚ5 k = (mm₃ L₁₀₁ₚ5 (mm₃ (B₁₇ k) R₁₀₁ₚ5))
+A₁₀₁ₚ5 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ5 fzero = vec₃ T₂ T₂ T₂
+A₁₀₁ₚ5 (fsuc fzero) = vec₃ T₀ T₂ T₂
+eqA₁₀₁ₚ5 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ5 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ5 k i j)
+eqA₁₀₁ₚ5 fzero fzero fzero = refl
+eqA₁₀₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ5 (C₁₀₁ₚ5 k)) R̂₁₀₁ₚ5) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ5 fzero fzero fzero = refl
+eqB₁₀₁ₚ5 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ5 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ5 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ5 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ5 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ5 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ5 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ5 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ5 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ5 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ5 L̂₁₀₁ₚ5 R̂₁₀₁ₚ5 B₁₇ eqB₁₀₁ₚ5 (to-basis C₁₀₁ₚ5 (leaf-coef B₁₀₁ A₁₀₁ₚ5 C₁₀₁ₚ5 eqA₁₀₁ₚ5 ρ)))
+
+
+--   块 6: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 211012100, q_t = 000000000, s_r = 011021222（无转置）
+L₁₀₁ₚ6 : Mat₃
+L₁₀₁ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ6 : Mat₃
+R₁₀₁ₚ6 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+L̂₁₀₁ₚ6 : Mat₃
+L̂₁₀₁ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₁₀₁ₚ6 : Mat₃
+R̂₁₀₁ₚ6 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ6 : Fin 2 → Mat₃
+C₁₀₁ₚ6 k = (mm₃ L₁₀₁ₚ6 (mm₃ (B₁₇ k) R₁₀₁ₚ6))
+A₁₀₁ₚ6 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ6 fzero = vec₃ T₂ T₂ T₀
+A₁₀₁ₚ6 (fsuc fzero) = vec₃ T₁ T₀ T₂
+eqA₁₀₁ₚ6 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ6 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ6 k i j)
+eqA₁₀₁ₚ6 fzero fzero fzero = refl
+eqA₁₀₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ6 (C₁₀₁ₚ6 k)) R̂₁₀₁ₚ6) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ6 fzero fzero fzero = refl
+eqB₁₀₁ₚ6 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ6 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ6 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ6 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ6 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ6 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ6 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ6 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ6 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ6 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ6 L̂₁₀₁ₚ6 R̂₁₀₁ₚ6 B₁₇ eqB₁₀₁ₚ6 (to-basis C₁₀₁ₚ6 (leaf-coef B₁₀₁ A₁₀₁ₚ6 C₁₀₁ₚ6 eqA₁₀₁ₚ6 ρ)))
+
+
+--   块 7: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 201020100, q_t = 000000000, s_r = 222212220（无转置）
+L₁₀₁ₚ7 : Mat₃
+L₁₀₁ₚ7 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R₁₀₁ₚ7 : Mat₃
+R₁₀₁ₚ7 i j = (((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ7 : Mat₃
+L̂₁₀₁ₚ7 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₁₀₁ₚ7 : Mat₃
+R̂₁₀₁ₚ7 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₁ₚ7 : Fin 2 → Mat₃
+C₁₀₁ₚ7 k = (mm₃ L₁₀₁ₚ7 (mm₃ (B₁₇ k) R₁₀₁ₚ7))
+A₁₀₁ₚ7 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ7 fzero = vec₃ T₀ T₁ T₂
+A₁₀₁ₚ7 (fsuc fzero) = vec₃ T₂ T₁ T₀
+eqA₁₀₁ₚ7 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ7 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ7 k i j)
+eqA₁₀₁ₚ7 fzero fzero fzero = refl
+eqA₁₀₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ7 (C₁₀₁ₚ7 k)) R̂₁₀₁ₚ7) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ7 fzero fzero fzero = refl
+eqB₁₀₁ₚ7 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ7 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ7 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ7 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ7 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ7 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ7 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ7 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ7 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ7 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ7 L̂₁₀₁ₚ7 R̂₁₀₁ₚ7 B₁₇ eqB₁₀₁ₚ7 (to-basis C₁₀₁ₚ7 (leaf-coef B₁₀₁ A₁₀₁ₚ7 C₁₀₁ₚ7 eqA₁₀₁ₚ7 ρ)))
+
+
+--   块 8: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 012010100, q_t = 000000000, s_r = 110222020（无转置）
+L₁₀₁ₚ8 : Mat₃
+L₁₀₁ₚ8 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R₁₀₁ₚ8 : Mat₃
+R₁₀₁ₚ8 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+L̂₁₀₁ₚ8 : Mat₃
+L̂₁₀₁ₚ8 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ8 : Mat₃
+R̂₁₀₁ₚ8 i j = ((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₁ₚ8 : Fin 2 → Mat₃
+C₁₀₁ₚ8 k = (mm₃ L₁₀₁ₚ8 (mm₃ (B₁₇ k) R₁₀₁ₚ8))
+A₁₀₁ₚ8 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ8 fzero = vec₃ T₁ T₂ T₂
+A₁₀₁ₚ8 (fsuc fzero) = vec₃ T₀ T₀ T₂
+eqA₁₀₁ₚ8 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ8 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ8 k i j)
+eqA₁₀₁ₚ8 fzero fzero fzero = refl
+eqA₁₀₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ8 (C₁₀₁ₚ8 k)) R̂₁₀₁ₚ8) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ8 fzero fzero fzero = refl
+eqB₁₀₁ₚ8 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ8 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ8 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ8 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ8 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ8 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ8 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ8 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ8 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ8 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ8 L̂₁₀₁ₚ8 R̂₁₀₁ₚ8 B₁₇ eqB₁₀₁ₚ8 (to-basis C₁₀₁ₚ8 (leaf-coef B₁₀₁ A₁₀₁ₚ8 C₁₀₁ₚ8 eqA₁₀₁ₚ8 ρ)))
+
+
+--   块 9: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 122002100, q_t = 000000000, s_r = 212221202（无转置）
+L₁₀₁ₚ9 : Mat₃
+L₁₀₁ₚ9 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ9 : Mat₃
+R₁₀₁ₚ9 i j = (((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ9 : Mat₃
+L̂₁₀₁ₚ9 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₁₀₁ₚ9 : Mat₃
+R̂₁₀₁ₚ9 i j = ((((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ9 : Fin 2 → Mat₃
+C₁₀₁ₚ9 k = (mm₃ L₁₀₁ₚ9 (mm₃ (B₁₇ k) R₁₀₁ₚ9))
+A₁₀₁ₚ9 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ9 fzero = vec₃ T₂ T₁ T₀
+A₁₀₁ₚ9 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₁₀₁ₚ9 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ9 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ9 k i j)
+eqA₁₀₁ₚ9 fzero fzero fzero = refl
+eqA₁₀₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ9 (C₁₀₁ₚ9 k)) R̂₁₀₁ₚ9) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ9 fzero fzero fzero = refl
+eqB₁₀₁ₚ9 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ9 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ9 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ9 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ9 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ9 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ9 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ9 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ9 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ9 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ9 L̂₁₀₁ₚ9 R̂₁₀₁ₚ9 B₁₇ eqB₁₀₁ₚ9 (to-basis C₁₀₁ₚ9 (leaf-coef B₁₀₁ A₁₀₁ₚ9 C₁₀₁ₚ9 eqA₁₀₁ₚ9 ρ)))
+
+
+--   块 10: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 001022100, q_t = 000000000, s_r = 200012120（无转置）
+L₁₀₁ₚ10 : Mat₃
+L₁₀₁ₚ10 i j = ((((T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ10 : Mat₃
+R₁₀₁ₚ10 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ10 : Mat₃
+L̂₁₀₁ₚ10 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero))))
+R̂₁₀₁ₚ10 : Mat₃
+R̂₁₀₁ₚ10 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₁ₚ10 : Fin 2 → Mat₃
+C₁₀₁ₚ10 k = (mm₃ L₁₀₁ₚ10 (mm₃ (B₁₇ k) R₁₀₁ₚ10))
+A₁₀₁ₚ10 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ10 fzero = vec₃ T₁ T₂ T₁
+A₁₀₁ₚ10 (fsuc fzero) = vec₃ T₁ T₁ T₂
+eqA₁₀₁ₚ10 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ10 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ10 k i j)
+eqA₁₀₁ₚ10 fzero fzero fzero = refl
+eqA₁₀₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ10 (C₁₀₁ₚ10 k)) R̂₁₀₁ₚ10) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ10 fzero fzero fzero = refl
+eqB₁₀₁ₚ10 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ10 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ10 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ10 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ10 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ10 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ10 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ10 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ10 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ10 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ10 L̂₁₀₁ₚ10 R̂₁₀₁ₚ10 B₁₇ eqB₁₀₁ₚ10 (to-basis C₁₀₁ₚ10 (leaf-coef B₁₀₁ A₁₀₁ₚ10 C₁₀₁ₚ10 eqA₁₀₁ₚ10 ρ)))
+
+
+--   块 11: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 120011100, q_t = 000000000, s_r = 120100202（无转置）
+L₁₀₁ₚ11 : Mat₃
+L₁₀₁ₚ11 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ11 : Mat₃
+R₁₀₁ₚ11 i j = (((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ11 : Mat₃
+L̂₁₀₁ₚ11 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+R̂₁₀₁ₚ11 : Mat₃
+R̂₁₀₁ₚ11 i j = (((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+C₁₀₁ₚ11 : Fin 2 → Mat₃
+C₁₀₁ₚ11 k = (mm₃ L₁₀₁ₚ11 (mm₃ (B₁₇ k) R₁₀₁ₚ11))
+A₁₀₁ₚ11 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ11 fzero = vec₃ T₁ T₀ T₂
+A₁₀₁ₚ11 (fsuc fzero) = vec₃ T₀ T₂ T₀
+eqA₁₀₁ₚ11 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ11 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ11 k i j)
+eqA₁₀₁ₚ11 fzero fzero fzero = refl
+eqA₁₀₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ11 (C₁₀₁ₚ11 k)) R̂₁₀₁ₚ11) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ11 fzero fzero fzero = refl
+eqB₁₀₁ₚ11 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ11 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ11 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ11 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ11 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ11 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ11 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ11 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ11 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ11 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ11 L̂₁₀₁ₚ11 R̂₁₀₁ₚ11 B₁₇ eqB₁₀₁ₚ11 (to-basis C₁₀₁ₚ11 (leaf-coef B₁₀₁ A₁₀₁ₚ11 C₁₀₁ₚ11 eqA₁₀₁ₚ11 ρ)))
+
+
+--   块 12: 目标轨道 17（backtracking, 界 12）, 见证 q_l = 220001100, q_t = 000000000, s_r = 021202120（无转置）
+L₁₀₁ₚ12 : Mat₃
+L₁₀₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R₁₀₁ₚ12 : Mat₃
+R₁₀₁ₚ12 i j = (((((((((T₁ ⊗ ((δc i fzero) ⊗ (δc j fzero))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero))))) ⊕ (T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc (fsuc fzero))))))
+L̂₁₀₁ₚ12 : Mat₃
+L̂₁₀₁ₚ12 i j = ((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+R̂₁₀₁ₚ12 : Mat₃
+R̂₁₀₁ₚ12 i j = ((((((T₂ ⊗ ((δc i fzero) ⊗ (δc j (fsuc fzero)))) ⊕ (T₁ ⊗ ((δc i fzero) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc fzero)) ⊗ (δc j (fsuc (fsuc fzero)))))) ⊕ (T₁ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j fzero)))) ⊕ (T₂ ⊗ ((δc i (fsuc (fsuc fzero))) ⊗ (δc j (fsuc fzero)))))
+C₁₀₁ₚ12 : Fin 2 → Mat₃
+C₁₀₁ₚ12 k = (mm₃ L₁₀₁ₚ12 (mm₃ (B₁₇ k) R₁₀₁ₚ12))
+A₁₀₁ₚ12 : Fin 2 → Fin 3 → Trit
+A₁₀₁ₚ12 fzero = vec₃ T₂ T₂ T₀
+A₁₀₁ₚ12 (fsuc fzero) = vec₃ T₁ T₁ T₂
+eqA₁₀₁ₚ12 : ∀ k i j → sumFin (λ l → (A₁₀₁ₚ12 k l) ⊗ (B₁₀₁ l i j)) ≡ (C₁₀₁ₚ12 k i j)
+eqA₁₀₁ₚ12 fzero fzero fzero = refl
+eqA₁₀₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqA₁₀₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqA₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 : ∀ k i j → (mm₃ (mm₃ L̂₁₀₁ₚ12 (C₁₀₁ₚ12 k)) R̂₁₀₁ₚ12) i j ≡ (B₁₇ k i j)
+eqB₁₀₁ₚ12 fzero fzero fzero = refl
+eqB₁₀₁ₚ12 fzero fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ12 fzero fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 fzero (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ12 fzero (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ12 fzero (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ12 fzero (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) fzero fzero = refl
+eqB₁₀₁ₚ12 (fsuc fzero) fzero (fsuc fzero) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) fzero (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) fzero = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc fzero) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc fzero) (fsuc (fsuc fzero)) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) fzero = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc fzero) = refl
+eqB₁₀₁ₚ12 (fsuc fzero) (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) = refl
+hyp₁₀₁ₚ12 : ∀ {r} → RankLE (Fin 2) (Pos 3) (Out 3) (λ c y z → sumFin (λ k → (A₁₀₁ₚ12 c k) ⊗ (T₁₀₁ k y z))) r → 12 ≤ r
+hyp₁₀₁ₚ12 {r} ρ = V₁₇-bound r (transport-mat C₁₀₁ₚ12 L̂₁₀₁ₚ12 R̂₁₀₁ₚ12 B₁₇ eqB₁₀₁ₚ12 (to-basis C₁₀₁ₚ12 (leaf-coef B₁₀₁ A₁₀₁ₚ12 C₁₀₁ₚ12 eqA₁₀₁ₚ12 ρ)))
+
+
+-- 叶子（13 片: 直线 0、平面 13）: 路径、mask 选中的格（证书从最早的一格数起; 内核的 path-nth 从最新数起, 所以格取 n−1−格）
+--   叶 0: 路径 (0), 选格 [0], 平面, 块 0; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ0 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ0 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ fzero) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ0 fzero fzero = refl
+orth₁₀₁ₗ0 (fsuc fzero) fzero = refl
+
+--   叶 1: 路径 (1), 选格 [0], 平面, 块 1; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ1 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ1 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc fzero)) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ1 fzero fzero = refl
+orth₁₀₁ₗ1 (fsuc fzero) fzero = refl
+
+--   叶 2: 路径 (2), 选格 [0], 平面, 块 2; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ2 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ2 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc fzero))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ2 fzero fzero = refl
+orth₁₀₁ₗ2 (fsuc fzero) fzero = refl
+
+--   叶 3: 路径 (3), 选格 [0], 平面, 块 3; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ3 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ3 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc fzero)))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ3 fzero fzero = refl
+orth₁₀₁ₗ3 (fsuc fzero) fzero = refl
+
+--   叶 4: 路径 (4), 选格 [0], 平面, 块 4; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ4 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ4 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc fzero))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ4 fzero fzero = refl
+orth₁₀₁ₗ4 (fsuc fzero) fzero = refl
+
+--   叶 5: 路径 (5), 选格 [0], 平面, 块 5; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ5 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ5 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ5 fzero fzero = refl
+orth₁₀₁ₗ5 (fsuc fzero) fzero = refl
+
+--   叶 6: 路径 (6), 选格 [0], 平面, 块 6; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ6 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ6 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ6 fzero fzero = refl
+orth₁₀₁ₗ6 (fsuc fzero) fzero = refl
+
+--   叶 7: 路径 (7), 选格 [0], 平面, 块 7; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ7 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ7 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ7 fzero fzero = refl
+orth₁₀₁ₗ7 (fsuc fzero) fzero = refl
+
+--   叶 8: 路径 (8), 选格 [0], 平面, 块 8; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ8 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ8 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ8 fzero fzero = refl
+orth₁₀₁ₗ8 (fsuc fzero) fzero = refl
+
+--   叶 9: 路径 (9), 选格 [0], 平面, 块 9; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ9 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ9 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ9 fzero fzero = refl
+orth₁₀₁ₗ9 (fsuc fzero) fzero = refl
+
+--   叶 10: 路径 (10), 选格 [0], 平面, 块 10; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ10 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ10 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ10 fzero fzero = refl
+orth₁₀₁ₗ10 (fsuc fzero) fzero = refl
+
+--   叶 11: 路径 (11), 选格 [0], 平面, 块 11; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ11 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ11 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ11 fzero fzero = refl
+orth₁₀₁ₗ11 (fsuc fzero) fzero = refl
+
+--   叶 12: 路径 (12), 选格 [0], 平面, 块 12; 证书: 轨道 17（backtracking, 12）
+orth₁₀₁ₗ12 : ∀ (c : Fin 2) (q : Fin 1) → sumFin (λ k → (A₁₀₁ₚ12 c k) ⊗ (ω₁₀₁ (path-nth (ε ▷ (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))))) (tab₁ fzero q)) k)) ≡ T₀
+orth₁₀₁ₗ12 fzero fzero = refl
+orth₁₀₁ₗ12 (fsuc fzero) fzero = refl
+
+-- 树（与验证端的 DFS 逐条一致）: 根用 node, 其余节点用 upto（孩子表从大到小写）
+tree₁₀₁ : BT 13 13 3 ω₁₀₁ (Pos 3) (Out 3) T₁₀₁ zero ε 13
+tree₁₀₁ = node (s≤s (s≤s z≤n))
+  (λ {
+    fzero h → leaf 2 1 A₁₀₁ₚ0 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ0 12 hyp₁₀₁ₚ0 ≤-refl
+  ; (fsuc fzero) h → leaf 2 1 A₁₀₁ₚ1 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ1 12 hyp₁₀₁ₚ1 ≤-refl
+  ; (fsuc (fsuc fzero)) h → leaf 2 1 A₁₀₁ₚ2 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ2 12 hyp₁₀₁ₚ2 ≤-refl
+  ; (fsuc (fsuc (fsuc fzero))) h → leaf 2 1 A₁₀₁ₚ3 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ3 12 hyp₁₀₁ₚ3 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc fzero)))) h → leaf 2 1 A₁₀₁ₚ4 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ4 12 hyp₁₀₁ₚ4 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))) h → leaf 2 1 A₁₀₁ₚ5 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ5 12 hyp₁₀₁ₚ5 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))) h → leaf 2 1 A₁₀₁ₚ6 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ6 12 hyp₁₀₁ₚ6 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))) h → leaf 2 1 A₁₀₁ₚ7 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ7 12 hyp₁₀₁ₚ7 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))) h → leaf 2 1 A₁₀₁ₚ8 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ8 12 hyp₁₀₁ₚ8 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))) h → leaf 2 1 A₁₀₁ₚ9 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ9 12 hyp₁₀₁ₚ9 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))) h → leaf 2 1 A₁₀₁ₚ10 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ10 12 hyp₁₀₁ₚ10 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero))))))))))) h → leaf 2 1 A₁₀₁ₚ11 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ11 12 hyp₁₀₁ₚ11 ≤-refl
+  ; (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc (fsuc fzero)))))))))))) h → leaf 2 1 A₁₀₁ₚ12 (tab₁ fzero) (tab₁-inj fzero) orth₁₀₁ₗ12 12 hyp₁₀₁ₚ12 ≤-refl
+  })
+
+-- ★★ 轨道 101 上的张量至少 13 项
+V₁₀₁-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B₁₀₁) r → 13 ≤ r
+V₁₀₁-bound r ρ = bt-sound ω₁₀₁ (Pos 3) (Out 3) T₁₀₁ fzero cov₁₀₁ tree₁₀₁ r (rank-ix B₁₀₁ ρ)
