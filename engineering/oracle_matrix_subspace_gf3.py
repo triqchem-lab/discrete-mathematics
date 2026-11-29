@@ -33,6 +33,10 @@
   · src/Sovereign/Algebra/LinearAlgebra/TensorRankLineGF3.agda（M50）
       ★ line-bound / ★ line-bound≡: Fin 1 上的张量至少 3·rk(M) 项（M39 的 SL-sum-rank 的读法）
   · src/Sovereign/Algebra/LinearAlgebra/TensorRankLeavesPlaneGF3.agda（M51; 实例, 生成器）
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankSubmatrixGF3.agda（M52）
+      ★ module SubMatrix（bound: y-展平的 b×b 子矩阵有右逆 ⟹ 至少 b 项; FlattenRows 的一般化）
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankPlaneFlatGF3.agda（M53; 实例, 生成器）
+      证书 d = 1 的 3 条直线（轨道 1 / 2 / 3 ≥ 3 / 6 / 9）与 d = 2 的 7 个展平平面（轨道 4 / 6 ≥ 6, 7 / 9 / 10 / 12 / 15 ≥ 9）
       证书 d = 2 的 6 条 backtracking 条目（轨道 8 / 11 / 13 / 14 / 16 / 17, 界 8 / 10 / 11 / 10 / 11 / 12）: ★★ V₈-bound … V₁₇-bound
 本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住七件事, 每条都打印「前提成立数」并断言 > 0:
   甲  行无关见证的搜索（与 row-wit 同形的三步搜索, 用在 Aᵀ 上）在全枚举 19683 个 A 上:
@@ -87,7 +91,10 @@
       内核的 path-nth 从最新的一格数起, 所以内核里 mask 的值是证书位置倒过来的（n−1−q）。
       负对照: ① M 照抄证书方向而 path-nth 仍从最新数起（我第一版就是这样, 内核在第一片这样的叶子上报 orth 不成立）, 读出的候选与证书不同的叶子数;
       ② 候选直接取证书候选的前两个数字（不取泛函）, 与证书叶子不同的直线数。
-  诚实边界: 这些只是数值事实; 叶子的界本身以 Agda 件与检查件为准。d ≥ 3 的回溯条目与级联的 degenerate 条目还没有进内核。
+  癸  d = 1、2 的 flatten 条目（M52 / M53, 2026-11-29）: 基矩阵的秩、三个循环展平秩; 直线的界 = 3·rk; 平面的界 = 沿 y 的展平秩
+      （所以只需 y-展平的子矩阵证书）; 选中的行、列与右逆（G·C = I）。
+      负对照: 界 6 的平面若行取字典序前 6 行、或列取字典序前 6 列, 子矩阵降秩。至此证书里 1 ≤ d ≤ 2 的 17 条全部有内核下界。
+  诚实边界: 这些只是数值事实; 叶子的界本身以 Agda 件与检查件为准。d ≥ 3 的条目还没有进内核。
 （rank(切片) = 3·rk(A) 的全枚举在 M36 oracle 的乙里, 这里不重复; SL-det≥9 是它在 det ≠ 0 情形的读法:
       det ≠ 0 ⟹ rk = 3 ⟹ 切片秩 9。可逆矩阵的个数 11232 = |GL(3,3)| = 26·18·24 在乙里顺带核对。）
 
@@ -954,6 +961,102 @@ def check_bt_tree_negatives(orbits, archive, base, F, idx):
     return neg1, neg2
 
 
+# ---- 癸: d = 1、2 的 flatten 条目（M52 / M53）----
+FLAT_ENTRIES = ((1, 3), (2, 6), (3, 9), (4, 6), (6, 6), (7, 9), (9, 9), (10, 9), (12, 9), (15, 9))
+
+
+def inv_gf3(G):
+    """GF(3) 上方阵的逆（Gauss–Jordan）; 不可逆返回 None"""
+    b = len(G)
+    A = [list(G[j]) + [1 if i == j else 0 for i in range(b)] for j in range(b)]
+    for c in range(b):
+        p = next((i for i in range(c, b) if A[i][c]), None)
+        if p is None:
+            return None
+        A[c], A[p] = A[p], A[c]
+        s = 1 if A[c][c] == 1 else 2
+        A[c] = [(x * s) % 3 for x in A[c]]
+        for i in range(b):
+            if i != c and A[i][c]:
+                f = A[i][c]
+                A[i] = [(x - f * y) % 3 for x, y in zip(A[i], A[c])]
+    return [row[b:] for row in A]
+
+
+def flat_y(B):
+    """y-展平 F[y][(x, k′, k)] = [b = k]·B[x](k′, a), y = 3a + b"""
+    d = len(B)
+    return {(3 * a + b, (x, kp, k)): (B[x][3 * kp + a] if b == k else 0)
+            for x in range(d) for a in range(3) for b in range(3) for kp in range(3) for k in range(3)}
+
+
+def submatrix(Fm, rows, cols):
+    return [[Fm[(y, c)] for c in cols] for y in rows]
+
+
+def choose_flat(B, bound):
+    """M53 的选法: b = 9 时行全取; 否则按字典序贪心取无关的行; 列按字典序贪心取使子矩阵满秩; C = 子矩阵的逆。
+    返回 (行, 列, C)"""
+    d = len(B)
+    Fm = flat_y(B)
+    cols_all = [(x, kp, k) for x in range(d) for kp in range(3) for k in range(3)]
+    rows = list(range(9))
+    if bound < 9:
+        rows, cur = [], []
+        for y in range(9):
+            if rank3(submatrix(Fm, cur + [y], cols_all), len(cols_all)) > len(cur):
+                cur = cur + [y]
+                rows.append(y)
+        rows = rows[:bound]
+    cols, G = [], []
+    for c in cols_all:
+        Gt = submatrix(Fm, rows, cols + [c])
+        if rank3(Gt, len(cols) + 1) > len(cols):
+            cols.append(c)
+            G = Gt
+        if len(cols) == bound:
+            break
+    assert len(cols) == bound, (len(cols), bound)
+    C = inv_gf3(G)
+    assert C is not None
+    return rows, cols, C, G
+
+
+def check_flat_entry(orbits, F, idx):
+    """癸: 一条 flatten 条目的数据。
+    返回 (约束行数, 维数, 基矩阵的秩, 三个循环展平秩, 选中的行, 选中的列, G·C = I 是否成立,
+          负对照 1: 行改取字典序前 b 行时子矩阵的秩, 负对照 2: 列改取字典序前 b 列时子矩阵的秩)"""
+    o = [q for q in orbits if q["index"] == idx][0]
+    bound = o["rank_lower_bound"]
+    B = nullspace3(rows9_of(F, o["rows"]), 9)
+    d = len(B)
+    assert 9 - len(o["rows"]) == d
+    rks = [rank3([[B[k][3 * r + c] for c in range(3)] for r in range(3)], 3) for k in range(d)]
+    cs = list(itertools.product(range(3), repeat=d))
+    P3 = list(itertools.product(range(3), repeat=2))
+
+    def T(c, y, z):
+        return sum(c[k] * (1 if y[1] == z[1] else 0) * B[k][3 * z[0] + y[0]] for k in range(d)) % 3
+
+    Tt = [[[T(c, y, z) for z in P3] for y in P3] for c in cs]
+    cyc = (rank3([[Tt[i][j][k] for j in range(9) for k in range(9)] for i in range(3 ** d)], 81),
+           rank3([[Tt[i][j][k] for i in range(3 ** d) for k in range(9)] for j in range(9)], 9 * 3 ** d),
+           rank3([[Tt[i][j][k] for i in range(3 ** d) for j in range(9)] for k in range(9)], 9 * 3 ** d))
+    if d == 1:
+        assert cyc == (1, 3 * rks[0], 3 * rks[0]) and bound == 3 * rks[0], (idx, cyc, rks)
+        return (len(o["rows"]), d, rks, cyc, None, None, None, None, None)
+    rows, cols, C, G = choose_flat(B, bound)
+    assert cyc[1] == bound and max(cyc) == bound, (idx, cyc, bound)
+    ok = [[sum(G[j][q] * C[q][jp] for q in range(bound)) % 3 for jp in range(bound)] for j in range(bound)] == [
+        [1 if j == jp else 0 for jp in range(bound)] for j in range(bound)]
+    Fm = flat_y(B)
+    cols_all = [(x, kp, k) for x in range(d) for kp in range(3) for k in range(3)]
+    naive_rows = list(range(bound)) if bound < 9 else rows
+    neg1 = rank3(submatrix(Fm, naive_rows, cols), bound)
+    neg2 = rank3(submatrix(Fm, rows, cols_all[:bound]), bound)
+    return (len(o["rows"]), d, rks, cyc, rows, cols, C, ok, (neg1, neg2))
+
+
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
     print("M39 甲 行无关见证的搜索: 全部 %d 个 A 上, 见证行不独立 %d 个, n ≠ rk(A) %d 个, "
@@ -1057,6 +1160,21 @@ def main():
         tot_lv += tr[4]; tot_nd += tr[5]; tot_part += tr[6]; tot_n1 += n1; tot_n2 += n2
     print("壬 合计: 叶子 %d, 内部节点 %d, 部分 mask 的叶子 %d; 负对照合计 %d / %d" % (tot_lv, tot_nd, tot_part, tot_n1, tot_n2))
     assert (tot_lv, tot_nd, tot_part, tot_n1, tot_n2) == (96, 200, 72, 72, 95), (tot_lv, tot_nd, tot_part, tot_n1, tot_n2)
+    flat_bad = [0, 0]
+    for idx, bound in FLAT_ENTRIES:
+        fe = check_flat_entry(orbits, wF, idx)
+        assert fe[3][1] == bound and max(fe[3]) == bound, (idx, fe[3])
+        if fe[1] == 1:
+            print("癸 轨道 %d（直线, 界 %d）: 约束 %d 条, 基矩阵的秩 %s, 三个循环展平秩 %s = (1, 3·rk, 3·rk)" % (idx, bound, fe[0], fe[2], fe[3]))
+            continue
+        assert fe[7], (idx, "G·C ≠ I")
+        print("癸 轨道 %d（平面, 界 %d）: 约束 %d 条, 基矩阵的秩 %s, 三个循环展平秩 %s（沿 y 的 = 界）; 行 %s, 列 %s, 右逆 C = %s, G·C = I %s; "
+              "负对照: 行取前 %d 行时子矩阵的秩 %d, 列取前 %d 列时子矩阵的秩 %d"
+              % (idx, bound, fe[0], fe[2], fe[3], fe[4], fe[5], fe[6], fe[7], bound, fe[8][0], bound, fe[8][1]))
+        flat_bad[0] += fe[8][0] < bound
+        flat_bad[1] += fe[8][1] < bound
+    print("癸 负对照合计: 行取前 b 行时降秩的平面 %d / 7, 列取前 b 列时降秩的平面 %d / 7" % tuple(flat_bad))
+    assert flat_bad[0] >= 1 and flat_bad[1] >= 1
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 
