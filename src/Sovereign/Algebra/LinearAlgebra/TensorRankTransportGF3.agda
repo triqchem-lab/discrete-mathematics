@@ -26,7 +26,8 @@
 --   · §4 矩阵乘 mm₃ 与转置 tr₃; ★ SL-·ʳ / SL-·ˡ / SL-ᵀ（三条恒等式）、·-ᵀ（乘积转置的换位）;
 --   · §5 ★★ transport-mat / transport-matᵀ: 闭项矩阵等式 B′_k = Li·C_k·Ri ⟹ C 上的分解给出 TB B′ 的分解;
 --   · §6 ★ leaf-coef: 叶子的基 A 在 V 的基上读出来是 C（∀ k i j → Σ_l A k l ⊗ B l i j ≡ C k i j）
---     ⟹ 叶子张量的分解给出 TB C 的分解。
+--     ⟹ 叶子张量的分解给出 TB C 的分解;
+--   · §7 ★ restrict-basis: 反方向 —— V 上的分解限制到 A 给出的子空间（基指标形式）; degenerate 条目用。
 --
 -- 诚实边界
 --   · 群元素 (L, R, 转置) 怎么找不在本件: 证书的见证给出, 实例里只做闭项核对（不搜索、不证明 W = {L·N·R}）。
@@ -37,7 +38,7 @@
 --
 -- 复用（先查后写）: RankLE·rank-pull·rank-swap·rank-rot(TensorRankIndexGF3, M22) /
 --   rank-cong·sumFin-scale·sumFin-swap-lin(TensorRankAlgebraGF3, M23) / sumFin-⊗ʳ(TensorRankPowGF3, M16) /
---   TB-ix·rank-coef(TensorRankLeafGF3, M45) / SL·SL-cong(Matrix3HyperplaneGF3, M36) / TB·par(Matrix3SubspaceGF3, M38) /
+--   TB-ix·rank-coef·rank-ix(TensorRankLeafGF3, M45) / SL·SL-cong(Matrix3HyperplaneGF3, M36) / TB·par(Matrix3SubspaceGF3, M38) /
 --   Mat₃(Matrix3DetGF3) / δc·sumFin-δ(GF3Dim) / sumFin·sumFin-cong(GF3LaplacianN) / TritSolver(RingTheory/TritStdlibRing) /
 --   combine·remQuot·remQuot-combine(Data.Fin / Data.Fin.Properties) / sumFin-combine(TensorRankPowGF3, M16) /
 --   δc-sym(TensorRankFlattenGF3) / ⊗-comm(Base.Trit) / Pos·Out(TensorRankGF3)。
@@ -64,7 +65,7 @@ open import Sovereign.Algebra.LinearAlgebra.Matrix3DetGF3 using (Mat₃)
 open import Sovereign.Algebra.LinearAlgebra.Matrix3HyperplaneGF3 using (SL; SL-cong; SL-eval)
 open import Sovereign.Algebra.LinearAlgebra.Matrix3SubspaceGF3 using (par; TB)
 open import Sovereign.Algebra.LinearAlgebra.TensorRankGF3 using (Pos; Out)
-open import Sovereign.Algebra.LinearAlgebra.TensorRankLeafGF3 using (ix; TB-ix; rank-coef)
+open import Sovereign.Algebra.LinearAlgebra.TensorRankLeafGF3 using (ix; TB-ix; rank-coef; rank-ix)
 open RankLE using (ra; rb; rc; rank-eq)
 
 --------------------------------------------------------------------------------
@@ -336,3 +337,24 @@ leaf-coef {d} {e} {r} B A C eqA ρ =
 
   h : ∀ c y z → sumFin (λ k → (c k) ⊗ sumFin (λ l → (A k l) ⊗ (SL (B l) y z))) ≡ (TB C c y z)
   h c y z = trans (sumFin-cong (λ k → cong (λ q → (c k) ⊗ q) (one k y z))) (sym (TB-ix C c y z))
+
+-- ★ 反方向: V 上的分解限制到 A 给出的子空间（基指标形式, 基 C k = Σ_l A k l ⊗ B l）。
+--   论证: 把第一因子换成 Σ_k c k ⊗ C k, 按 B 展开再交换两个和, 就是以 c 为系数的子空间张量; 最后用 δ 取基向量。
+restrict-basis : ∀ {d e r} (B : Fin d → Mat₃) (A : Fin e → Fin d → Trit) (C : Fin e → Mat₃) →
+  (∀ k i j → sumFin (λ l → (A k l) ⊗ (B l i j)) ≡ (C k i j)) →
+  RankLE (Fin d → Trit) (Pos 3) (Out 3) (TB B) r → RankLE (Fin e) (Pos 3) (Out 3) (λ k y z → SL (C k) y z) r
+restrict-basis {d} {e} {r} B A C eqA ρ = rank-ix C (rank-cong h (rank-pull (Fin e → Trit) (TB B) g ρ))
+  where
+  -- 第一因子的线性替换: c ↦ Σ_k c k ⊗ A k（落在 V 里）
+  g : (Fin e → Trit) → (Fin d → Trit)
+  g c l = sumFin (λ k → (c k) ⊗ (A k l))
+  -- 一项: Σ_l A k l ⊗ SL (B l) y z ≡ SL (C k) y z
+  one : ∀ k y z → sumFin (λ l → (A k l) ⊗ (SL (B l) y z)) ≡ (SL (C k) y z)
+  one k y z = trans (sym (TB-ix B (A k) y z)) (SL-cong (par B (A k)) (C k) y z (eqA k))
+  -- TB B (g c) y z = Σ_l (Σ_k c k ⊗ A k l) ⊗ SL (B l) y z ≡ Σ_k c k ⊗ SL (C k) y z = TB C c y z
+  h : ∀ c y z → (TB B (g c) y z) ≡ (TB C c y z)
+  h c y z =
+    trans (TB-ix B (g c) y z)
+          (trans (sym (sumFin-swap-lin e d (λ k → c k) (λ l k → A k l) (λ l → ix B l y z)))
+                (trans (sumFin-cong (λ k → cong (λ q → (c k) ⊗ q) (one k y z)))
+                      (sym (TB-ix C c y z))))

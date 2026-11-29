@@ -25,12 +25,18 @@
              ★★ F27-cap（首因子落在 W = F27^⊥ 里的项数 N 满足 N + 11 ≤ r）/ F27-cap⊥
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankTransportGF3.agda（M54, 立项书 F-T8b）
              pos₉ / unpos₉ / αR / βT / ★ SL-·ʳ / ★ SL-·ˡ / ★ SL-ᵀ / ★ push₂ / push₃ / ★★ transport /
-             ★★ transport-mat / ★★ transport-matᵀ（闭项矩阵等式 B′_k = Li·C_k·Ri ⟹ 分解的搬运）/ ★ leaf-coef
+             ★★ transport-mat / ★★ transport-matᵀ（闭项矩阵等式 B′_k = Li·C_k·Ri ⟹ 分解的搬运）/ ★ leaf-coef /
+             ★ restrict-basis（V 上的分解限制到 A 给出的子空间; leaf-coef 的反向）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3DegenerateGF3.agda（M56; 实例, 生成器）
+             证书 d = 3 的 39 条 degenerate 条目（另 2 条轨道 19 / 22 在 M46）: 目标轨道 13 / 16 / 17, 界 11 / 11 / 12: ★★ V-bound
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3FlatGF3.agda（M57; 实例, 生成器）
+             证书 d = 3 的 4 条 flatten 条目（轨道 18 / 21 / 26 / 42 ≥ 9, SubMatrix e = 3）: ★★ V-bound
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3TreeGF3.agda（M55; 实例, 生成器）
              证书 d = 3 的 15 条轻 backtracking 条目（轨道 23 / 24 / 25 / 27 / 29 / 30 / 33 / 37 / 38 / 51 / 71 / 73 / 79 / 100 / 101,
              界 10 / 10 / 10 / 10 / 10 / 10 / 12 / 11 / 11 / 12 / 12 / 12 / 13 / 13 / 13）: ★★ V₂₃-bound … V₁₀₁-bound;
              M49 的增补（tab₁ / tab₂ / tab₃ 与单射引理、kids / kids-tab / upto）
   · 检查件 : ~/work/checks/CheckTensorRankTransport.agda（M49 增补 / M54 / M55）、
+             ~/work/checks/CheckTensorRankLeaves3Rest.agda（M56 / M57）、
              ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
              ~/work/checks/CheckMatrix3F27.agda、~/work/checks/CheckTensorRankForced3.agda、
              ~/work/checks/CheckTensorRankForced3b.agda、~/work/checks/CheckTensorRankForcedExact.agda（不在仓库里）
@@ -46,7 +52,8 @@
      轨道 20 的 forced product: 同上, 框架式枚举（3⁹ 组全部）给 12 = 证书的 claim;
      两片叶子的精确秩: 显式分解（12 项 / 9 项）在全部点上逐点正确、无冗余项, 与内核的下界相合。
      d = 3 的回溯轻条目: 每块的两条矩阵等式与修正后公式的逐点等式在数值上成立; 第一版公式在 104 个块上不成立
-     （检查件 chk-pt-L / chk-pt-new / chk-pt-old / chk-old-no 由内核归约给出同一点的三个读数 0 / 0 / 1）。
+     （检查件 chk-pt-L / chk-pt-new / chk-pt-old / chk-old-no 由内核归约给出同一点的三个读数 0 / 0 / 1）;
+     d = 3 的 39 条 degenerate: 加的约束独立、搬来的基张成超平面、两条矩阵等式成立; d = 3 的 4 条 flatten: 沿 y 的展平秩 = 9 = 界, 子矩阵可逆。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
 """
@@ -79,6 +86,8 @@ AGDA_SM = os.path.join(LIN, "TensorRankSubmatrixGF3.agda")
 AGDA_PF = os.path.join(LIN, "TensorRankPlaneFlatGF3.agda")
 AGDA_TP = os.path.join(LIN, "TensorRankTransportGF3.agda")
 AGDA_L3T = os.path.join(LIN, "TensorRankLeaves3TreeGF3.agda")
+AGDA_L3D = os.path.join(LIN, "TensorRankLeaves3DegenerateGF3.agda")
+AGDA_L3F = os.path.join(LIN, "TensorRankLeaves3FlatGF3.agda")
 
 
 def load_oracle():
@@ -631,7 +640,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         text = read(AGDA_TP)
         for name in ("pos₉", "unpos₉", "unpos₉-combine", "αR", "βT", "rank-coef-gen", "to-basis", "pull₂", "pull₃", "push₂", "push₃",
                      "swap-yz", "transport", "mm₃", "tr₃", "pin-⊗ʳ", "pin-⊗ˡ", "G-eqʳ", "G-eqˡ", "SL-·ʳ", "SL-·ˡ", "SL-ᵀ", "·-ᵀ",
-                     "transport-mat", "transport-matᵀ", "leaf-coef"):
+                     "transport-mat", "transport-matᵀ", "leaf-coef", "restrict-basis"):
             self.assertTrue(sig_in(text, name), "签名缺失: " + name)
         for name in ("αT", "βL", "γL", "transport-swap"):
             self.assertFalse(sig_in(text, name), "第一版的（或弃用的）定义还在: " + name)
@@ -743,6 +752,134 @@ class Matrix3SubspaceOracle(unittest.TestCase):
             self.assertNotEqual(Bm[kk], [list(r) for r in M.LIB5[kk]])                            # 规范基 ≠ M41 的基
             self.assertEqual(M.vec9(Bm[kk]), (0, 0, 0, 0, 0, 2, 0, 1, 0) if kk == 0 else (0, 0, 0, 0, 0, 0, 0, 0, 1))
         self.assertEqual(M.vec9([list(r) for r in M.LIB5[0]]), (0, 0, 0, 0, 0, 1, 0, 2, 0))
+
+    def test_agda_leaves3degenerate_file_and_signatures(self):
+        # M56: d = 3 的 39 条 degenerate 条目; 轨道 19 / 22 已在 M46, 这里不得重做
+        self.assertTrue(os.path.exists(AGDA_L3D), AGDA_L3D)
+        text = read(AGDA_L3D)
+        M = self.mod
+        sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+        no_axioms(self, text)
+        code = strip_comments(text)
+        orbits, archive, base, F = M.load_certificate()
+        self.assertEqual(len(M.D3_DEGENERATE), 39)
+        self.assertNotIn(19, M.D3_DEGENERATE)
+        self.assertNotIn(22, M.D3_DEGENERATE)
+        for idx in M.D3_DEGENERATE:
+            n = str(idx).translate(sub)
+            r = M.d3_degenerate(orbits, F, idx)
+            t = str(r[1]).translate(sub)
+            self.assertEqual(r[0], r[2])
+            self.assertTrue(sig_in(text, "V" + n + "-bound"), "签名缺失: V%s-bound" % n)
+            self.assertTrue(sig_in(text, "B" + n), "签名缺失: B%s" % n)
+            self.assertIn("V%s-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B%s) r → %d ≤ r" % (n, n, r[0]), code)
+            self.assertIn("V%s-bound r ρ = V%s-bound r (transport-mat C%s L̂%s R̂%s B%s eqB%s (restrict-basis B%s A%s C%s eqA%s ρ))"
+                          % (n, t, n, n, n, t, n, n, n, n, n), code)
+            self.assertEqual(len(re.findall(r"^eqB%s [^:]" % n, code, re.M)), 18)
+            self.assertEqual(len(re.findall(r"^eqA%s [^:]" % n, code, re.M)), 18)
+            self.assertIn("C%s k = (mm₃ L%s (mm₃ (B%s k) R%s))" % (n, n, t, n), code)
+        for n in ("₁₉", "₂₂"):
+            self.assertFalse(sig_in(text, "V" + n + "-bound"), "轨道 %s 已在 M46, 不得重做" % n)
+        self.assertIn("轨道 19、22 已在 M46", text)
+
+    def test_agda_leaves3flat_file_and_signatures(self):
+        # M57: d = 3 的 4 条 flatten 条目, SubMatrix e = 3; 行、列、右逆与 oracle 的贪心选法逐字相同
+        self.assertTrue(os.path.exists(AGDA_L3F), AGDA_L3F)
+        text = read(AGDA_L3F)
+        M = self.mod
+        sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+
+        def fin(k):
+            return "fzero" if k == 0 else "(fsuc " * k + "fzero" + ")" * k
+
+        trit = ("T₀", "T₁", "T₂")
+        no_axioms(self, text)
+        code = strip_comments(text)
+        orbits, archive, base, F = M.load_certificate()
+        self.assertEqual(M.D3_FLAT, (18, 21, 26, 42))
+        for idx in M.D3_FLAT:
+            n = str(idx).translate(sub)
+            fe = M.check_flat_entry(orbits, F, idx)
+            self.assertEqual((fe[1], fe[3], fe[2]), (3, fe[3], [1, 1, 1]))
+            self.assertEqual(fe[3][1], 9)
+            self.assertTrue(fe[7])
+            self.assertTrue(sig_in(text, "V" + n + "-bound"), "签名缺失: V%s-bound" % n)
+            self.assertIn("V%s-bound : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) (TB B%s) r → 9 ≤ r" % (n, n), code)
+            self.assertIn("module SM%s = SubMatrix 3 9 (ix B%s) Hm%s read%s row%s col%s C%s cert%s" % ((n,) * 8), code)
+            self.assertIn("V%s-bound r ρ = SM%s.bound (rank-ix B%s ρ)" % (n, n, n), code)
+            for j, y in enumerate(fe[4]):
+                self.assertIn("row%s %s = (%s , %s)" % (n, fin(j), fin(y // 3), fin(y % 3)), code)
+            for q, (x, kp, k) in enumerate(fe[5]):
+                self.assertIn("col%s %s = (%s , %s , %s)" % (n, fin(q), fin(x), fin(kp), fin(k)), code)
+            for q in range(9):
+                for jp in range(9):
+                    self.assertIn("C%s %s %s = %s" % (n, fin(q), fin(jp), trit[fe[6][q][jp]]), code)
+            self.assertEqual(len(re.findall(r"^cert%s [^:]" % n, code, re.M)), 81)
+
+    def test_d3_degenerate_and_flat(self):
+        # oracle 丑: 39 条 degenerate 的搬运数据与 4 条 flatten 的子矩阵证书
+        M = self.mod
+        orbits, archive, base, F = M.load_certificate()
+        tgt = {}
+        for idx in M.D3_DEGENERATE:
+            r = M.d3_degenerate(orbits, F, idx)
+            self.assertEqual(r[0], r[2])
+            self.assertTrue(r[4] and r[5])
+            self.assertEqual(r[6:], (0, 0))
+            tgt[(r[1], r[2])] = tgt.get((r[1], r[2]), 0) + 1
+        self.assertEqual(sorted(tgt.items()), [((13, 11), 6), ((16, 11), 13), ((17, 12), 20)])
+        # 两条已在 M46 的: 目标是轨道 5, 界 9
+        for idx in (19, 22):
+            r = M.d3_degenerate(orbits, F, idx)
+            self.assertEqual(r[:5], (9, 5, 9, False, True))
+            self.assertTrue(r[5])
+            self.assertEqual(r[6:], (0, 0))
+        want_cyc = {18: (3, 9, 3), 21: (3, 9, 6), 26: (3, 9, 6), 42: (3, 9, 9)}
+        for idx in M.D3_FLAT:
+            fe = M.check_flat_entry(orbits, F, idx)
+            self.assertEqual((fe[1], fe[2], fe[3]), (3, [1, 1, 1], want_cyc[idx]))
+            self.assertTrue(fe[7])
+            self.assertEqual(fe[4], list(range(9)))
+            self.assertEqual(len(fe[5]), 9)
+            # 负对照: 列改取字典序前 9 列（全在 x = 0 里）时子矩阵降秩
+            Fm = M.flat_y([b for b in M.nullspace3(M.rows9_of(F, [q for q in orbits if q["index"] == idx][0]["rows"]), 9)])
+            cols_all = [(x, kp, k) for x in range(3) for kp in range(3) for k in range(3)]
+            self.assertLess(M.rank3(M.submatrix(Fm, list(range(9)), cols_all[:9]), 9), 9)
+
+    def test_d3_coverage(self):
+        # 汇总: 证书里 d = 3 的 84 条里 63 条的界是内核定理（名字在下面五个模块里, 数值与证书逐条相同）, 21 条回溯重条目没有做
+        M = self.mod
+        sub = str.maketrans("0123456789", "₀₁₂₃₄₅₆₇₈₉")
+        orbits, archive, base, F = M.load_certificate()
+        files = {os.path.basename(p): read(p) for p in (AGDA_LV3, AGDA_L3T, AGDA_L3D, AGDA_L3F, AGDA_FP2)}
+        d3 = [o for o in orbits if 9 - len(o["rows"]) == 3]
+        self.assertEqual(len(d3), 84)
+        kinds = {}
+        done = 0
+        heavy = []
+        for o in d3:
+            idx, bound, kind = o["index"], o["rank_lower_bound"], o["kind"]
+            kinds[kind] = kinds.get(kind, 0) + 1
+            n = str(idx).translate(sub)
+            name = {19: ("V₁₉-bound′", "TensorRankLeaves3GF3.agda"), 22: ("V₂₂-bound′", "TensorRankLeaves3GF3.agda"),
+                    20: ("V₂₀-bound", "TensorRankForced3bGF3.agda")}.get(idx, ("V%s-bound" % n, None))
+            where = [f for f, text in files.items() if sig_in(text, name[0])]
+            if kind == "backtracking" and not where:
+                heavy.append((idx, bound))
+                continue
+            self.assertEqual(len(where), 1, (idx, name, where))
+            if name[1] is not None:
+                self.assertEqual(where, [name[1]])
+            # 轨道 20 的张量写作 T₂₀（= TB B₂₀）; 其余都是 TB B
+            tensor = "T₂₀" if idx == 20 else "(TB B%s)" % n
+            stmt = "%s : ∀ r → RankLE (Fin 3 → Trit) (Pos 3) (Out 3) %s r → %d ≤ r" % (name[0], tensor, bound)
+            code = strip_comments(files[where[0]])
+            self.assertTrue(re.search(r"^" + re.escape(stmt) + r"\s*$", code, re.M), (idx, stmt))
+            done += 1
+        self.assertEqual(kinds, {"backtracking": 38, "degenerate": 41, "flatten": 4, "forced": 1})
+        self.assertEqual(done, 63)
+        self.assertEqual(sorted(heavy), [(31, 11), (32, 11), (35, 12), (36, 12), (39, 12), (40, 11), (41, 11), (43, 11), (44, 11), (45, 12),
+                                         (49, 11), (50, 11), (55, 12), (58, 12), (60, 12), (64, 12), (65, 12), (67, 12), (69, 11), (70, 12), (88, 13)])
 
     def test_flat_entries(self):
         # oracle 癸: 十条 flatten 条目的数值与负对照
