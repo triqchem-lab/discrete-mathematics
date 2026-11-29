@@ -25,27 +25,29 @@
 --   · §3 unskip / unskip-skip / skip≢ / skip-inj、★ inj-≤（单射 Fin m → Fin n ⟹ m ≤ n）、suc≤-absurd / idx-absurd（序的小事实）、
 --     ★ drops（第一因子恒零的 k 个互不相同的项同时丢弃）;
 --   · §4 BPath / path-nth、data BT（一般 mask 的回溯树）、argmax-ℕ;
+--   · §4′（2026-11-29 增补, 立项书 F-T8b）: tab₁ / tab₂ / tab₃ 与 ★ tab₁-inj / tab₂-inj / tab₃-inj（格两两不同 ⟹ mask 单射;
+--     实例的叶子不必逐片列 m² 条子句）、emb / emb-≡、kids / kids-tab 与 ★ upto（挂在下标 m 下的节点只写它的真实孩子, 一个嵌套的元组）;
 --   · §5 ★ module Walk: walk（树 + 分解 + 挑选状态 ⟹ 矛盾）;
 --   · §6 nz-or-zero、bt-refute（补成 L−1 项后推出矛盾）、★★ bt-sound: 树上的张量至少 L 项。
 --
 -- 诚实边界
---   · 叶子的界（hyp）与正交性（orth）是各叶子自己的数据; 把叶子子空间搬到轨道代表上的搬运引理不在本件 [未验证·路线推测]。
+--   · 叶子的界（hyp）与正交性（orth）是各叶子自己的数据; 把叶子子空间搬到轨道代表上的搬运定理在 M54（transport-mat / transport-matᵀ）。
 --   · 验证端要求 mask 含最新一项; 可靠性里用不到它, 本件不要求。
 --   · 不改进任何数字; 全空间的内核下界仍是 11（M37）。
 --
 -- 复用（先查后写）: RankLE·rank-restrict(TensorRankIndexGF3, M22) / rank-drop·skip·_≡ₜ?_(TensorRankAlgebraGF3, M23) /
 --   kill(TensorRankLeafGF3, M45) /
 --   sumFin·sumFin-cong·sumFin-zero(GF3LaplacianN) / ⊕-assoc·⊕-identityʳ·⊗-zeroˡ(Base.Trit) /
---   _↑ˡ_·_↑ʳ_·toℕ(Data.Fin) / suc-injective·toℕ<n(Data.Fin.Properties) /
---   ≤-refl·≤-trans·≤-reflexive·≤-pred·<⇒≰·<⇒≤·m≤n⇒m≤1+n·+-monoʳ-≤·+-identityʳ·+-suc·m+[n∸m]≡n·≰⇒>·≰⇒≥·_≤?_(stdlib Data.Nat.Properties)。
+--   _↑ˡ_·_↑ʳ_·toℕ·fromℕ·fromℕ<·inject₁(Data.Fin) / suc-injective·toℕ<n·toℕ-injective·toℕ-inject₁·toℕ-fromℕ·toℕ-fromℕ<(Data.Fin.Properties) /
+--   ≤-refl·≤-trans·≤-reflexive·≤-pred·≤-antisym·≮⇒≥·<⇒≰·<⇒≤·m≤n⇒m≤1+n·+-monoʳ-≤·+-identityʳ·+-suc·m+[n∸m]≡n·≰⇒>·≰⇒≥·_≤?_·_<?_(stdlib Data.Nat.Properties)。
 --
 -- 0 postulate / 0 REWRITE 规则 / 0 洞
 module Sovereign.Algebra.LinearAlgebra.TensorRankBacktrackGF3 where
 
-open import Data.Nat using (ℕ; zero; suc; pred; _≤_; _<_; _+_; _∸_; z≤n; s≤s)
-open import Data.Nat.Properties using (≤-refl; ≤-trans; ≤-reflexive; ≤-pred; <⇒≱; <⇒≤; m≤n⇒m≤1+n; +-monoʳ-≤; +-identityʳ; +-suc; m+[n∸m]≡n; ≰⇒>; ≰⇒≥; _≤?_)
-open import Data.Fin using (Fin; toℕ; _↑ˡ_; _↑ʳ_) renaming (zero to fzero; suc to fsuc)
-open import Data.Fin.Properties using (toℕ<n; suc-injective)
+open import Data.Nat using (ℕ; zero; suc; pred; _≤_; _<_; _+_; _∸_; _<?_; z≤n; s≤s)
+open import Data.Nat.Properties using (≤-refl; ≤-trans; ≤-reflexive; ≤-pred; ≤-antisym; ≮⇒≥; <⇒≱; <⇒≤; m≤n⇒m≤1+n; +-monoʳ-≤; +-identityʳ; +-suc; m+[n∸m]≡n; ≰⇒>; ≰⇒≥; _≤?_)
+open import Data.Fin using (Fin; toℕ; fromℕ; fromℕ<; inject₁; _↑ˡ_; _↑ʳ_) renaming (zero to fzero; suc to fsuc)
+open import Data.Fin.Properties using (toℕ<n; suc-injective; toℕ-injective; toℕ-inject₁; toℕ-fromℕ; toℕ-fromℕ<)
 open import Data.Product using (_×_; _,_; proj₁; proj₂; Σ)
 open import Data.Sum using (_⊎_; inj₁; inj₂)
 open import Data.Empty using (⊥; ⊥-elim)
@@ -253,6 +255,80 @@ data BT (N L d : ℕ) (ω : Fin N → Fin d → Trit) (Y Z : Set) (T : Fin d →
   node : ∀ {j p b} (hl : suc j < L) →
          (∀ (i′ : Fin N) → (toℕ i′) < b → BT N L d ω Y Z T (suc j) (p ▷ i′) (suc (toℕ i′))) →
          BT N L d ω Y Z T j p b
+
+--------------------------------------------------------------------------------
+-- §4′ 实例用的两个小件: 单射的 mask、只写真实孩子的节点
+--------------------------------------------------------------------------------
+
+-- 一格 / 两格 / 三格的 mask（格由实例给）。leaf 里的 M 与单射证明都写成这两条引理的应用, 不必逐片列 m² 条子句。
+tab₁ : ∀ {n} (p : Fin n) → Fin 1 → Fin n
+tab₁ p fzero = p
+
+tab₁-inj : ∀ {n} (p : Fin n) → ∀ a b → (tab₁ p a) ≡ (tab₁ p b) → a ≡ b
+tab₁-inj p fzero fzero e = refl
+
+tab₂ : ∀ {n} (p q : Fin n) → Fin 2 → Fin n
+tab₂ p q fzero = p
+tab₂ p q (fsuc fzero) = q
+
+tab₂-inj : ∀ {n} (p q : Fin n) → p ≢ q → ∀ a b → (tab₂ p q a) ≡ (tab₂ p q b) → a ≡ b
+tab₂-inj p q ne fzero fzero e = refl
+tab₂-inj p q ne fzero (fsuc fzero) e = ⊥-elim (ne e)
+tab₂-inj p q ne (fsuc fzero) fzero e = ⊥-elim (ne (sym e))
+tab₂-inj p q ne (fsuc fzero) (fsuc fzero) e = refl
+
+tab₃ : ∀ {n} (p q r : Fin n) → Fin 3 → Fin n
+tab₃ p q r fzero = p
+tab₃ p q r (fsuc fzero) = q
+tab₃ p q r (fsuc (fsuc fzero)) = r
+
+tab₃-inj : ∀ {n} (p q r : Fin n) → p ≢ q → p ≢ r → q ≢ r → ∀ a b → (tab₃ p q r a) ≡ (tab₃ p q r b) → a ≡ b
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ fzero fzero e = refl
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ fzero (fsuc fzero) e = ⊥-elim (ne₁₂ e)
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ fzero (fsuc (fsuc fzero)) e = ⊥-elim (ne₁₃ e)
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc fzero) fzero e = ⊥-elim (ne₁₂ (sym e))
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc fzero) (fsuc fzero) e = refl
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc fzero) (fsuc (fsuc fzero)) e = ⊥-elim (ne₂₃ e)
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc (fsuc fzero)) fzero e = ⊥-elim (ne₁₃ (sym e))
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc (fsuc fzero)) (fsuc fzero) e = ⊥-elim (ne₂₃ (sym e))
+tab₃-inj p q r ne₁₂ ne₁₃ ne₂₃ (fsuc (fsuc fzero)) (fsuc (fsuc fzero)) e = refl
+
+-- 把 Fin (suc (toℕ m)) 的下标读成 Fin N（m : Fin N）; 闭项上按字面量归约
+emb : ∀ {N} (m : Fin N) → Fin (suc (toℕ m)) → Fin N
+emb m q = fromℕ< (≤-trans (toℕ<n q) (toℕ<n m))
+
+-- 它在 Fin (suc (toℕ m)) 上是「就是原来那个下标」
+emb-≡ : ∀ {N} (m i′ : Fin N) (h : toℕ i′ < suc (toℕ m)) → (emb m (fromℕ< h)) ≡ i′
+emb-≡ m i′ h = toℕ-injective (trans (toℕ-fromℕ< _) (toℕ-fromℕ< h))
+
+-- 孩子表: Fin (suc n) 的每个下标各一个孩子。最大下标在前, 其余递归; Agda 的 a , b , c 是 a , (b , c),
+-- 所以实例里下标从大到小写: c_n , ⋯ , c₀
+kids : ∀ n (P : Fin (suc n) → Set) → Set
+kids zero P = P fzero
+kids (suc n) P = P (fromℕ (suc n)) × kids n (λ q → P (inject₁ q))
+
+-- 按下标取孩子
+kids-tab : ∀ n (P : Fin (suc n) → Set) → kids n P → ∀ q → P q
+kids-tab zero P k fzero = k
+kids-tab (suc n) P k q with toℕ q <? suc n
+... | yes h = subst P (toℕ-injective (trans (toℕ-inject₁ (fromℕ< h)) (toℕ-fromℕ< h)))
+                  (kids-tab n (λ q′ → P (inject₁ q′)) (proj₂ k) (fromℕ< h))
+... | no ¬h = subst P (sym (toℕ-injective (trans (≤-antisym (≤-pred (toℕ<n q)) (≮⇒≥ ¬h)) (sym (toℕ-fromℕ (suc n))))))
+                  (proj₁ k)
+
+-- ★ 挂在下标 m 下的节点: 孩子是下标 0..m 的孩子表（一个嵌套的元组, 从大到小写）。
+--    更大的下标不在表里（它们走不通: 孩子函数的 h 说 i′ ≤ m）。
+upto : ∀ {N L d} {ω : Fin N → Fin d → Trit} {Y Z : Set} {T : Fin d → Y → Z → Trit} {j : ℕ} {p : BPath N j} {m : Fin N} →
+  (hl : suc (suc j) < L) →
+  kids (toℕ m) (λ q → BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ (emb m q)) (suc (toℕ (emb m q)))) →
+  BT N L d ω Y Z T (suc j) (p ▷ m) (suc (toℕ m))
+upto {N} {L} {d} {ω} {Y} {Z} {T} {j} {p} {m} hl k = node hl child
+  where
+  P : Fin (suc (toℕ m)) → Set
+  P q = BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ (emb m q)) (suc (toℕ (emb m q)))
+  child : ∀ (i′ : Fin N) → (toℕ i′ < suc (toℕ m)) → BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ i′) (suc (toℕ i′))
+  child i′ h = subst (λ x → BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ x) (suc (toℕ x))) (emb-≡ m i′ h)
+                (kids-tab (toℕ m) P k (fromℕ< h))
 
 --------------------------------------------------------------------------------
 -- §5 走树
