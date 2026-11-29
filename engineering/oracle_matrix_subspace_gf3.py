@@ -27,13 +27,13 @@
   · src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3GF3.agda（M46; 实例）
       degenerate 轨道 19 / 22（★ V₁₉-bound′ / V₂₂-bound′: 至少 9 项, 经 M41 的 V₅-bound）;
       一级回溯轨道 28 / 63（13 个超平面各一张展平 9 证书; ★ V₂₈-bound / V₆₃-bound: 至少 10 项）
-  · src/Sovereign/Algebra/LinearAlgebra/TensorRankTreeGF3.agda（M47; 叶子的 mask 取整条路径的任意深度回溯树）
-      ★ argmax / data BT / res-eq / ★ res / ★ zero-sound（按燃料递归）/ ★ sound（按项数递归）/ nz-or-zero / ★★ bt-sound
-  · src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves2GF3.agda（M48; 实例）
-      证书轨道 11（2 维, 界 10）的深度 7 的树: ★★ V₁₁-bound（至少 10 项）
-      ★ rows-le（线性无关的行数 ≤ 项数）、row₁ / row₂ / row-dep→sum₂ / row₃（行无关见证的三种情形）、
-      ★ SL-rows（行族嵌进切片的行）、★ row-wit（见证的搜索）、★★ SL-sum-rank（3·rk ≤ m）、★★ SL-det≥9
-
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankBacktrackGF3.agda（M49, 立项书 F-T8a; 一般 mask 的回溯树, 取代 M47）
+      ★ sumFin-cut / rank-pad / ★ rank-pad′（补零项）/ unskip / skip≢ / skip-inj / ★ inj-≤ / ★ drops（同时丢弃 k 项）/
+      BPath / data BT / argmax-ℕ / ★ module Walk（walk）/ nz-or-zero / ★★ bt-sound
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankLineGF3.agda（M50）
+      ★ line-bound / ★ line-bound≡: Fin 1 上的张量至少 3·rk(M) 项（M39 的 SL-sum-rank 的读法）
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankLeavesPlaneGF3.agda（M51; 实例, 生成器）
+      证书 d = 2 的 6 条 backtracking 条目（轨道 8 / 11 / 13 / 14 / 16 / 17, 界 8 / 10 / 11 / 10 / 11 / 12）: ★★ V₈-bound … V₁₇-bound
 本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住七件事, 每条都打印「前提成立数」并断言 > 0:
   甲  行无关见证的搜索（与 row-wit 同形的三步搜索, 用在 Aᵀ 上）在全枚举 19683 个 A 上:
       选出的 n 个 Aᵀ 的行（= A 的列）线性无关; n = rk(A)（与 RankF 一致, 用独立的 RREF 秩 gf3_rank 对账）;
@@ -82,7 +82,12 @@
           负对照: 把候选的数字直接当成 V 里的坐标, 四条直线都与证书的叶子不同; 链截到深度 6 不闭合。
       (5) 这五个子空间上限制张量的数值: 三个循环展平秩只到 6 / 6 / 9 / 9 / 9（都低于内核的界 9 / 9 / 10 / 10 / 10）, 非零表值数 > 0（非空转）,
           Laderman 23 项限制后首因子非零的项数。
-      诚实边界: 这些只是数值事实; 叶子的界 ≥ 10 / ≥ 9 本身以 Agda 件与检查件为准。mask 只取路径一部分的 287 条回溯条目没有引理。
+      壬  d = 2 的六棵回溯树（M49–M51, 2026-11-29）: 每条按验证端的 DFS 重放, 数出叶子与内部节点, 按「mask 只选路径一部分」的叶子数;
+      每片叶子的直线 = mask 候选（限制到 V 上的泛函）的零空间, 与证书叶子（约束行 ∪ mask 候选的零空间）相同, 界 = 3·rk;
+      内核的 path-nth 从最新的一格数起, 所以内核里 mask 的值是证书位置倒过来的（n−1−q）。
+      负对照: ① M 照抄证书方向而 path-nth 仍从最新数起（我第一版就是这样, 内核在第一片这样的叶子上报 orth 不成立）, 读出的候选与证书不同的叶子数;
+      ② 候选直接取证书候选的前两个数字（不取泛函）, 与证书叶子不同的直线数。
+  诚实边界: 这些只是数值事实; 叶子的界本身以 Agda 件与检查件为准。d ≥ 3 的回溯条目与级联的 degenerate 条目还没有进内核。
 （rank(切片) = 3·rk(A) 的全枚举在 M36 oracle 的乙里, 这里不重复; SL-det≥9 是它在 det ≠ 0 情形的读法:
       det ≠ 0 ⟹ rk = 3 ⟹ 切片秩 9。可逆矩阵的个数 11232 = |GL(3,3)| = 26·18·24 在乙里顺带核对。）
 
@@ -851,6 +856,104 @@ def restricted_tensor_stats(orbits, F, idx):
     return (len(rows9), d, (rx, ry, rz), sum(Tt[i][j][k] != 0 for i in range(3 ** d) for j in range(9) for k in range(9)), nz)
 
 
+# ---- 壬: d = 2 的六棵回溯树（M49–M51）----
+D2_TREES = (8, 11, 13, 14, 16, 17)
+
+
+def replay_tree_full(orbits, archive, base, F, idx):
+    """壬: 重放轨道 idx 的回溯树, 数出内部节点, 并按内核的读法（path-nth 从最新的一格数起）整理每片叶子。
+    返回 (界, 约束行数, V 的基, 候选泛函, 叶子数, 内部节点数, 部分 mask 的叶子数, 叶子表);
+    叶子表的每项 = (路径, 证书 mask 位置（从最早数起）, 内核 M 的值（从最新数起）, 直线坐标 h, 3·rk(M), 目标轨道, 目标界)"""
+    o = [q for q in orbits if q["index"] == idx][0]
+    rows = list(o["rows"])
+    rows9 = rows9_of(F, rows)
+    B = nullspace3(rows9, 9)
+    minimal = F.build_minimal_fq(rows)
+    M9 = rows9_of(F, minimal)
+    W = [tuple(ip3(b, m) for b in B) for m in M9]                # 候选限制到 V 上的泛函
+    index_of = {tuple(q["rows"]): q for q in orbits}
+    pr = base.decode_proof(archive[idx])
+    leaves = []
+    nodes = [0]
+    pi = [0]
+
+    def dfs(max_idx, path):
+        p = pi[0]
+        size = pr["sizes"][p]
+        n = len(path)
+        if n == size:
+            mask = pr["masks"][p]
+            pos = [q for q in range(n) if (mask >> q) & 1]
+            assert pos and pos[-1] == n - 1                         # 验证端: mask 必含最新一项
+            hs = nullspace3([list(W[path[q]]) for q in pos], len(B))
+            assert len(hs) == 1, (idx, path, pos)
+            h = hs[0]
+            vec9 = tuple(sum(h[j] * B[j][t] for j in range(len(B))) % 3 for t in range(9))
+            rk = rank3([[vec9[3 * r + c] for c in range(3)] for r in range(3)], 3)
+            ext = rows + [minimal[path[q]] for q in pos]
+            tgt = index_of[tuple(F.canonical_from_witness_fq(ext, pr["queries"][p], pr["stores"][p]))]
+            assert same_line(vec9, nullspace3(rows9 + [M9[path[q]] for q in pos], 9)[0])
+            assert 3 * rk == tgt["rank_lower_bound"], (idx, path, rk, tgt["rank_lower_bound"])
+            leaves.append((tuple(path), tuple(pos), tuple(n - 1 - q for q in pos), tuple(h), 3 * rk,
+                           tgt["index"], tgt["rank_lower_bound"]))
+            pi[0] += 1
+            return
+        nodes[0] += 1
+        for i in range(max_idx + 1):
+            path.append(i)
+            dfs(i, path)
+            path.pop()
+
+    dfs(len(minimal) - 1, [])
+    assert pi[0] == len(pr["sizes"])
+    partial = sum(1 for (path, pos, _, _, _, _, _) in leaves if len(pos) != len(path))
+    return (o["rank_lower_bound"], len(rows), B, tuple(W), len(leaves), nodes[0], partial, tuple(leaves))
+
+
+def check_bt_tree_negatives(orbits, archive, base, F, idx):
+    """壬的负对照。返回 (负对照 1, 负对照 2):
+    负对照 1 = M 的值照抄证书方向（从最早数起）而 path-nth 仍从最新数起时, 内核读出的 mask 候选与证书不同的叶子数
+    （我第一版就是这样写的, 内核在第一片这样的叶子上报 orth 不成立）;
+    负对照 2 = 候选向量直接取证书候选的前两个数字（不取泛函 ⟨B_k, m_i⟩）时, 与证书叶子不同的直线数"""
+    o = [q for q in orbits if q["index"] == idx][0]
+    rows = list(o["rows"])
+    rows9 = rows9_of(F, rows)
+    B = nullspace3(rows9, 9)
+    minimal = F.build_minimal_fq(rows)
+    M9 = rows9_of(F, minimal)
+    W = [tuple(ip3(b, m) for b in B) for m in M9]
+    W_raw = [(m[0], m[1]) for m in M9]
+    pr = base.decode_proof(archive[idx])
+    neg1 = neg2 = 0
+    pi = [0]
+
+    def dfs(max_idx, path):
+        nonlocal neg1, neg2
+        p = pi[0]
+        n = len(path)
+        if n == pr["sizes"][p]:
+            mask = pr["masks"][p]
+            pos = [q for q in range(n) if (mask >> q) & 1]
+            cert_cands = [path[q] for q in pos]
+            kernel_cands = [path[n - 1 - q] for q in pos]            # 内核读法（M 取证书方向时）
+            neg1 += kernel_cands != cert_cands
+            hs = nullspace3([list(W_raw[path[q]]) for q in pos], len(B))
+            wrong = (len(hs) == 1 and same_line(
+                tuple(sum(hs[0][j] * B[j][t] for j in range(len(B))) % 3 for t in range(9)),
+                nullspace3(rows9 + [M9[path[q]] for q in pos], 9)[0]))
+            neg2 += (not wrong)
+            pi[0] += 1
+            return
+        for i in range(max_idx + 1):
+            path.append(i)
+            dfs(i, path)
+            path.pop()
+
+    dfs(len(minimal) - 1, [])
+    assert pi[0] == len(pr["sizes"])
+    return neg1, neg2
+
+
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
     print("M39 甲 行无关见证的搜索: 全部 %d 个 A 上, 见证行不独立 %d 个, n ≠ rk(A) %d 个, "
@@ -939,6 +1042,21 @@ def main():
         print("M45–M48 辛(5) 轨道 %d 上的限制张量: (约束行数, 维数, 三个循环展平秩, 非零表值, Laderman 限制后首因子非零) = %s; 展平只到 %d, 内核的界见 Agda 件"
               % (idx, st, max(st[2])))
         assert st == want, (idx, st)
+    want_trees = {8: (8, 15, 16), 11: (10, 4, 7), 13: (11, 15, 40), 14: (10, 7, 16), 16: (11, 15, 40), 17: (12, 40, 81)}
+    tot_lv = tot_nd = tot_part = tot_n1 = tot_n2 = 0
+    for idx in D2_TREES:
+        tr = replay_tree_full(orbits, archive, wbase, wF, idx)
+        n1, n2 = check_bt_tree_negatives(orbits, archive, wbase, wF, idx)
+        partial_examples = [(path, pos) for (path, pos, _, _, _, _, _) in tr[7] if len(pos) != len(path)][:2]
+        print("壬 轨道 %d: 界 %d, 约束 %d 条, 候选泛函 %s, 叶子 %d, 内部节点 %d, 部分 mask 的叶子 %d; 叶子 (路径, 证书 mask, 内核 M, h, 3·rk, 目标) 的前两片 %s; "
+              "部分 mask 的例子 %s; 负对照: mask 方向读错时候选不同的叶子 %d, 候选错读时直线不同 %d"
+              % (idx, tr[0], tr[1], tr[3], tr[4], tr[5], tr[6], tr[7][:2], partial_examples, n1, n2))
+        assert (tr[0], tr[4], tr[5]) == want_trees[idx], (idx, tr[0], tr[4], tr[5])
+        # 读数: 方向读错只影响「部分 mask」的叶子（全选时倒过来还是同一组格子）; 候选错读时几乎每片叶子的直线都不同（轨道 17 有 1 片碰巧相同）
+        assert n1 == tr[6] and n2 >= tr[4] - 1, (idx, n1, n2)
+        tot_lv += tr[4]; tot_nd += tr[5]; tot_part += tr[6]; tot_n1 += n1; tot_n2 += n2
+    print("壬 合计: 叶子 %d, 内部节点 %d, 部分 mask 的叶子 %d; 负对照合计 %d / %d" % (tot_lv, tot_nd, tot_part, tot_n1, tot_n2))
+    assert (tot_lv, tot_nd, tot_part, tot_n1, tot_n2) == (96, 200, 72, 72, 95), (tot_lv, tot_nd, tot_part, tot_n1, tot_n2)
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 
