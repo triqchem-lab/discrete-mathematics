@@ -1,0 +1,55 @@
+#!/bin/bash
+# 本地自检钩子（2026-11-28 建）。钩子目录 .git/hooks 不进版本库, 所以安装源放在这里（2026-11-29 入库）。
+# 安装（每台机器一次）: cp engineering/hooks/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+# 停用: 删掉 .git/hooks/pre-commit
+# 背景：一次 open(p, 'w').write(open(p).read()…) 把 oracle 截成 0 字节并被提交
+#       （PROVEN §二十二「事故与更正」）。本仓库此前没有任何本地钩子兜底。
+# 只拦两类事故，不是测试：完整的单元测试（约 200 秒）仍须在最后一次编辑之后手动跑。
+#   ① 已跟踪文件被修改后「只剩删除」（暂存区 numstat 里新增 0 行）
+#   ② 新增的 .py 代码里出现边截边读的写法 open(p, 'w'…).write(… open(p …)
+# 绕过：git commit --no-verify （须在提交说明里写明理由）
+set -u
+bad=0
+while IFS=$'\t' read -r add del path; do
+  if [ "$add" = "0" ] && [ "$del" != "0" ]; then
+    echo "pre-commit: 拒绝 —— $path 只有删除（+$add / -$del 行）" >&2
+    bad=1
+  fi
+done < <(git diff --cached --numstat --diff-filter=M)
+if ! python3 - <<'PY'
+import re
+import subprocess
+import sys
+
+diff = subprocess.run(
+    ["git", "diff", "--cached", "-U0", "--diff-filter=AM", "--", "*.py"],
+    capture_output=True, text=True, check=True).stdout
+# 同一个文件名被打开两次，第一次是写模式，且出现在 .write(…) 的参数位置
+pat = re.compile(r"""\+.*open\(\s*([^,()]+)[^)]*['"][wab+]['"][^)]*\)\s*\.write\(.*open\(\s*\1\b""")
+path = ""
+hits = []
+for line in diff.split("\n"):
+    if line.startswith("+++ "):
+        path = line[4:]
+        if path.startswith("b/"):
+            path = path[2:]
+    elif line.startswith("+") and pat.search(line):
+        hits.append(path)
+if hits:
+    for p in sorted(set(hits)):
+        sys.stderr.write("pre-commit: 拒绝 —— %s 新增了边截边读的写法 "
+                         "open(p, 'w').write(… open(p)…)\n" % p)
+    sys.exit(1)
+PY
+then
+  bad=1
+fi
+if [ "$bad" -ne 0 ]; then
+  cat >&2 <<'EOF'
+  很可能是写文件时被截断，或写法会截断。检查：git diff --cached --stat；wc -c <文件>
+  改法：先读进内存、改完、再写（PROVEN §二十二）。
+  确认无误后可绕过：git commit --no-verify
+EOF
+  exit 1
+fi
+exit 0

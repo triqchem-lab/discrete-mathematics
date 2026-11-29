@@ -13,7 +13,7 @@ ROOT = sys.argv[1]
 OUT = sys.argv[2]
 MOD = sys.argv[3]
 IDX = sorted(int(x) for x in sys.argv[4:])          # 条目按轨道号升序, 与命令行次序无关（可复现性测试逐字节比较）
-sys.path.insert(0, '/tmp/hk2/probe-rank3/m45')
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))     # lin3.py 与本文件同目录
 sys.path.insert(0, os.path.join(ROOT, 'engineering'))
 import lin3                                     # noqa: E402
 import wang_cert_check as base                  # noqa: E402

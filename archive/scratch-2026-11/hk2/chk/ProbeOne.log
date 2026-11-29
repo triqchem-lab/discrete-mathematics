@@ -1,0 +1,16 @@
+Checking ProbeOne (/private/tmp/hk2/chk/ProbeOne.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/private/tmp/hk2/chk/ProbeOne.agda:6.8-12: error: [UnequalTerms]
+The terms
+  negate x ⊕ x
+and
+  T₀
+are not equal at type Trit
+when checking that the expression refl has type (negate x ⊕ x) ≡ T₀

@@ -1,0 +1,2 @@
+lean/docs/107.md
+lean/ComparatorChallenges/MatrixExponent.lean

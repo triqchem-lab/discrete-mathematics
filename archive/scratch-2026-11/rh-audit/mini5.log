@@ -1,0 +1,23 @@
+Checking Mini5 (/private/tmp/rh-audit/mini/Mini5.agda).
+/private/tmp/rh-audit/mini/Mini5.agda:11.19-43: error: [UnequalTerms]
+The terms
+  (Data.Integer.sign _x_29 Data.Sign.Base.*
+   Data.Integer.sign (b *ℤ b))
+  Data.Integer.◃ Data.Integer.∣ _x_29 ∣ * Data.Integer.∣ b *ℤ b ∣
+and
+  ((Data.Integer.sign
+    ((Data.Integer.sign t Data.Sign.Base.* Data.Integer.sign t)
+     Data.Integer.◃ Data.Integer.∣ t ∣ * Data.Integer.∣ t ∣)
+    Data.Sign.Base.* Data.Integer.sign (b *ℤ b))
+   Data.Integer.◃
+   Data.Integer.∣
+   (Data.Integer.sign t Data.Sign.Base.* Data.Integer.sign t)
+   Data.Integer.◃ Data.Integer.∣ t ∣ * Data.Integer.∣ t ∣
+   ∣
+   * Data.Integer.∣ b *ℤ b ∣)
+  +ℤ + c *ℤ (b *ℤ b)
+are not equal at type ℤ
+when checking that the inferred type of an application
+  _x_29 *ℤ (b *ℤ b) ≡ _y_30 *ℤ (b *ℤ b)
+matches the expected type
+  t *ℤ t *ℤ (b *ℤ b) +ℤ + c *ℤ (b *ℤ b) ≡ + 4 *ℤ + q *ℤ (b *ℤ b)

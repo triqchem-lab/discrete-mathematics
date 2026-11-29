@@ -1,0 +1,11 @@
+Checking Sovereign.Application.Problems.RH.NormD1 (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Application/Problems/RH/NormD1.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+———— All done; warnings encountered ————————————————————————
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_

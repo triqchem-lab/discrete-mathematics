@@ -834,7 +834,7 @@ r = 22 也行（首个 (p,q) = (31,11), 31/11 ≈ 2.818）; r = 23 不行（`lad
    判据 3 ℤ 729/729、判据 4 Perminov、判据 5 负控制 207/207 全转红、判据 6 贡献秩 = 23、
    判据 7 阈值整数扫描、判据 8 有界爬山（6×12000 步最优失配 215/729, 只是有界尝试不下结论）、判据 9 发射;
 2. Agda 内核: `TensorRankLadermanGF3.agda` exit=0, 0 postulate / 0 REWRITE / 0 洞;
-   独立检查件（/tmp/m17chk/CheckM17.agda）8 个主签名逐字核对 exit=0;
+   独立检查件（engineering/kernel_checks/CheckM17.agda）8 个主签名逐字核对 exit=0;
 3. TriRV 三进制 VM: `engineering/trirv/laderman23_gf3.c`（打包系数 69 字, 运行时解包）
    `cc/trirv_cc` → `trirv_vm` 100 万步 **exit=0**; 负控制件（PK[12] 最低位 2→0）**exit=66**,
    与 oracle 侧模拟预言逐字一致（bad=16, hits=26）。
@@ -953,7 +953,7 @@ arXiv:2603.07280 的机器可查证书; LFS 真身 115KB 文本 + 33MB .btp 回�
 **数值子句的来源**: `cert-7¹⁶≤8¹⁵ = m≤m+n (7^16) 1951441519231`——7^16 = 33232930569601、
 8^15 = 35184372088832 由 Python oracle 整数核对; 同一组里 7^15 ≤ 8^14 **不**成立, 所以 15/16 是这组分母下最紧的见证。
 
-**验证**: standalone exit=0（0 postulate / 0 REWRITE / 0 洞）; 独立检查件 `/tmp/m21chk/CheckM21.agda`
+**验证**: standalone exit=0（0 postulate / 0 REWRITE / 0 洞）; 独立检查件 `engineering/kernel_checks/CheckM21.agda`
 17 条主签名逐字核对 exit=0; 顶层名全库扫描无重复（首版 `cube` 与三处同名, 已改 `cubeₙ`）。
 
 **诚实边界**:
@@ -1041,7 +1041,7 @@ arXiv:2603.07280 的机器可查证书; LFS 真身 115KB 文本 + 33MB .btp 回�
   ★ `bläser₃→flatten`（它蕴含展平下界 r ≥ 9）；`sentinel-compatible`（19 ≤ 23）。
 
 **核对**：`agda` exit=0；0 postulate / 0 REWRITE 规则 / 0 洞。
-独立检查件 `~/work/checks/CheckM22.agda`（仓库外，持久副本；2026-11-28 从 /tmp 转存，转存后重编 exit=0）：21 条（主签名逐字重述 + 读法检查：对换两次 = 没动、轮回三次 = 没动、
+独立检查件 `engineering/kernel_checks/CheckM22.agda`（库外检查件，不进 `src` 门禁；2026-11-28 从 /tmp 转存，转存后重编 exit=0；2026-11-29 起在仓库的 `engineering/kernel_checks/`）：21 条（主签名逐字重述 + 读法检查：对换两次 = 没动、轮回三次 = 没动、
 Laderman 分解先拉回再限制仍是 23 项、陈述层展开），exit=0。
 oracle `engineering/oracle_tensor_rank_gf3.py` 新增 M22 一节，ALL_PASS：
 rank-pull 3072/3072；rank-invar 384/384，负对照（非置换 g）0 个 h 能恢复；
@@ -1093,7 +1093,7 @@ of matrices of small formats»。1999 年那篇给的是 (5/2)n² − 3n。已�
 
 - 三件 `~/.local/bin/agda -i src …` 各自 exit=0（本机没有全库门禁，只编了动过的模块与检查件；
   头注改过的 `TensorRankGF3` / `TensorRankFlattenGF3` 也重编 exit=0）。
-- 独立检查件 `~/work/checks/CheckHK2.agda`（仓库外，持久副本；运行方法见同目录 README.txt）：54 条，exit=0。含主签名逐字重述，以及读法检查：
+- 独立检查件 `engineering/kernel_checks/CheckHK2.agda`（库外检查件，不进 `src` 门禁；运行方法见同目录 README.md）：54 条，exit=0。含主签名逐字重述，以及读法检查：
   `chk-no-below : ∀ r → r < 7 → ¬ RankLE₃ 2 r`（特别地 `chk-no-6 : ¬ RankLE₃ 2 6`）、
   `chk-strassen : 7 ≤ 7`（定理作用在库内真实的 7 项分解上）、见证行的闭值（`Wit.row … ≡ T₂` 等由内核算出）、
   计数下界在零张量上的实例。
@@ -1182,7 +1182,7 @@ of matrices of small formats»。1999 年那篇给的是 (5/2)n² − 3n。已�
   把文件清空，再去读它。随后那次「oracle exit=0」是空脚本运行成功，被当成了通过；提交前既没有重跑测试，
   也没有看 `git diff --numstat`（那里会显示 567 行全删）。
 - 影响范围：只有这一个文件、只有本地两个提交。远端 `c76d52d9` 的版本完整（24,178 字节 / 567 行）；
-  同一天改过的其它文件、仓库外的检查件与 memory 都不空（逐个查过）。
+  同一天改过的其它文件、当时还在仓库外的检查件与 memory 都不空（逐个查过）。
 - 恢复：以 `c76d52d9` 的版本为基底，把当天的 M23/M24 一节按原样重放（相对基底 **+325 行 / −0 行**，892 行）。
   忠实性核对：oracle ALL_PASS 且各项数字与截断前逐项相同（残差 26244/26244、负对照 4374；分类 80/80、
   试探 11478 对、实际 17 对、负对照 72、32/48；端到端 7/7）；重新生成的分类表与已提交的表 81 行逐字一致；
@@ -1208,7 +1208,7 @@ of matrices of small formats»。1999 年那篇给的是 (5/2)n² − 3n。已�
   「互补幂等」出自 Yang 等 2609.18722（F₂ ≥ 21 的结构证明）：容量约束与有限几何先把 20 项分解逼到秩剖面 (16,1,3)
   （Σ 秩 = 27），这时秩次可加性取等 ⟹ 各项两两零化的幂等元 ⟹ 与「至多一个首因子可逆」矛盾；全文（含有限商界）有 Lean 形式化。
   另两篇存在：Rudich–Rousseau 2610.01639（整数系数递归算法 ≥ 22，496 个子问题解出 359 个）、Wang 2609.06725（F₂ ≥ 21）。
-- 互补幂等恒等式：手推复核成立；oracle 原型（`~/work/checks/proto-idem_oracle.py`，未入库）在真实分解上核对通过——
+- 互补幂等恒等式：手推复核成立；oracle 原型（`engineering/kernel_checks/proto-idem_oracle.py`，未入库）在真实分解上核对通过——
   Laderman 23 项（GF(3)）：首因子秩剖面 (17,4,2)，Σ 秩 31，Δ = 4，恒等式 529 对零失配；
   Strassen 7 项：剖面 (6,1,0)，Σ 秩 8 = 2³，**Δ = 0**，`R_tᵀ B_t C_tᵀ L_t = I` 成立；负对照（改一个系数）恒等式失败。
   两处与外部文档的写法不同：① 按行主序向量化，恒等式是 `A_t B_s C_tᵀ A_s = δ_ts A_t − l_t m_sᵀ`（C 带转置；
@@ -1263,7 +1263,7 @@ W ⊆ A 是子空间，N(W) = #{t : a_t ∈ W}。把第一变元限制到 V ⊆ 
 - `engineering/wang_capacity_probe.py`（驱动：容量表 + 五道验证，`ALL_PASS`）与
   `engineering/tests/test_wang_capacity_probe.py`（10 项；查表件缺失时 5 项跳过、降级为 `TABLE_ONLY`）。
 - `engineering/wang_f3ext/build.sh` 新增目标 `lookup`；`engineering/wang_f3ext/README.md` §7.8。
-- 探索性脚本与会话日志在仓库外 `~/work/checks/probe-capacity/`（会话级，原样保存，不保证可重跑）。
+- 探索性脚本与会话日志在 `engineering/kernel_checks/probe-capacity/`（库外，不在 `src` 里）（会话级，原样保存，不保证可重跑）。
 - 上游盘点：`wang-tensor-rank`（origin/main = `9db3d21`，无新提交）**没有**任何容量 / 剖面 / 幂等代码；本仓库此前也没有。
   归属（更正，凭 arXiv:2609.06725 摘要）：capacity-and-profile 策略出自 **D'Ambrosio**，Wang 那篇是把它与自己的自动化框架结合；
   本文首版写成了「Wang 论文的策略」。
@@ -1397,8 +1397,8 @@ W ⊆ A 是子空间，N(W) = #{t : a_t ∈ W}。把第一变元限制到 V ⊆ 
 | 项 | 结果 |
 |---|---|
 | 三件内核检查 | exit=0（`~/.local/bin/agda -i src …`）；postulate / REWRITE / 洞 = 0 |
-| `~/work/checks/CheckCapacity.agda`（34 条） | exit=0。端到端哨兵：Laderman 的 23 项在位置 (0,0) 有 **18** 项的首因子取零（个数由内核归约数出），`capacity` 给出切片的 **5** 项分解（M22 的 `sentinel-pull` 给的是 23 项）；负对照：1 不是零张量的下界、并非全部 23 项都在该位置取零、个数写成 17 即矛盾 |
-| `~/work/checks/CheckBudgetProfile.agda`（56 条） | exit=0。端到端哨兵：Strassen 的 7 个首因子拆成 8 个秩一片块（6 个秩一矩阵 + 单位阵拆 2 片；28 条拼装等式逐条 refl），`rank-budget` 给出 **8 ≤ 8**（取等）；负对照：3 个片块、7 个片块拼不出这 7 个首因子（否则 rank-budget 给出 8 ≤ 3 / 8 ≤ 7） |
+| `engineering/kernel_checks/CheckCapacity.agda`（34 条） | exit=0。端到端哨兵：Laderman 的 23 项在位置 (0,0) 有 **18** 项的首因子取零（个数由内核归约数出），`capacity` 给出切片的 **5** 项分解（M22 的 `sentinel-pull` 给的是 23 项）；负对照：1 不是零张量的下界、并非全部 23 项都在该位置取零、个数写成 17 即矛盾 |
+| `engineering/kernel_checks/CheckBudgetProfile.agda`（56 条） | exit=0。端到端哨兵：Strassen 的 7 个首因子拆成 8 个秩一片块（6 个秩一矩阵 + 单位阵拆 2 片；28 条拼装等式逐条 refl），`rank-budget` 给出 **8 ≤ 8**（取等）；负对照：3 个片块、7 个片块拼不出这 7 个首因子（否则 rank-budget 给出 8 ≤ 3 / 8 ≤ 7） |
 | oracle `engineering/oracle_tensor_rank_capacity_gf3.py` | ALL_PASS：随机分解上丢项后余和 = T（200/200，负对照 122 次）；Laderman / Strassen 上的容量不等式 N + L ≤ r；6 组 (r, n) 的 Δ = 0 剖面；分割展平的 δ 结构与 P = X·Yᵀ 在 Laderman / Strassen / 标准分解上零失配，N = Σ 秩 ≥ n³（Strassen 与两个标准分解取等） |
 | 测试 `engineering/tests/test_oracle_tensor_rank_capacity_gf3.py` | 8 项：全部通过且非空转、负对照（丢错项 / 改一个系数 / 输出因子转置）、Agda 件在盘且签名在、19 的五种剖面与 oracle 逐项一致 |
 
@@ -1414,7 +1414,7 @@ oracle 先行抓到了我三处手算错误：漏了 mm 的一个指标条件、
 - 秩预算的结论是对「片块数」说的。「Σ_t rank(a_t) ≥ n³」还要把每个首因子的最小片块分解拼成 `Pieces`，
   这一步没有写（Laderman 的 31 片表是下一步 F-T4）。
 - M26 的「矩阵秩」只是剖面的读法，内核里没有 3×3 矩阵秩的定义。
-- 检查件在仓库外（`~/work/checks/`），不进门禁。
+- 检查件在库外（`engineering/kernel_checks/`，不在 `src` 里），不进库门禁。
 - 命名: 四个通用名（`headT` / `tailT` / `double` / `pick` / `sum₃`）改成 `firstTerm` / `restTerms` / `twiceLaw` / `pickOwn` / `sumIdx₃`——
   它们与别的模块**同名不同型**（`PClass` / `YM_SpectralGap` / `SP2Ternary` / `DCCharacter` / `FreeAbImSubsetPlane`）,
   Agda 里不冲突, 但权威机器的重名门禁比较方式本机核实不了, 所以避开。
@@ -1450,7 +1450,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 由 M27 `rank-budget` 给出——秩预算第一次作用在真实的 3×3 分解上。片块表 ℓL / rvL / ownL 与拼装等式 `assembleL`
 （23 × 9 = 207 条 refl + 一条荒谬子句）由 `oracle_tensor_rank_capacity_gf3.py --laderman-pieces` 生成
 （标记块 `BEGIN/END laderman-pieces`），缺省运行时逐字对账（319 行）。
-检查件 `~/work/checks/CheckLadermanPieces.agda`（29 条）exit=0：27 ≤ 31、27 + 4 = 31、负对照 **26 片拼不出**
+检查件 `engineering/kernel_checks/CheckLadermanPieces.agda`（29 条）exit=0：27 ≤ 31、27 + 4 = 31、负对照 **26 片拼不出**
 （否则 rank-budget 给出 27 ≤ 26）、逐项片块数的读法（第 0 项 1 片、第 6 项 2 片、第 4 项 3 片，由内核数出）。
 **诚实边界**：「31」是片块数；它等于 Σ 秩依赖「这些首因子不能用更少的片块拼成」，内核里没有证（F-T5）。
 所以本件只声称「存在一种 31 片的拼法」，**不**声称 Laderman 分解的 Δ = 4。
@@ -1485,7 +1485,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 
 测试 `engineering/tests/test_oracle_matrix_rank3_gf3.py`（15 项）：M29 的 11 项含区分力（行列式少一项、子式写错号都必须被抓到），
 另有 5b 预核对的 4 项（含区分力：2×2 分解写错必须被抓到）。
-检查件 `~/work/checks/CheckMatrix3Det.agda`（21 条）exit=0：`diag(1,2,1)` 的行列式 = 2、`det₃-ext` / `minor₂-ext` 的非空转、
+检查件 `engineering/kernel_checks/CheckMatrix3Det.agda`（21 条）exit=0：`diag(1,2,1)` 的行列式 = 2、`det₃-ext` / `minor₂-ext` 的非空转、
 三条恒等式在具体向量上的实例、负对照（「单位阵 = e₀⊗e₀ + e₁⊗e₁」与「单位阵是秩一矩阵」都推出 ⊥）、
 锐性（`diag(1,1,0)` 是两片之和、单位阵是三片之和）。
 
@@ -1496,7 +1496,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   「Σ 秩 ≤ 片数」的聚合（把 M27 的 N 换成 Σ 秩）都还没有。所以「Laderman 分解的 Δ = 4」与
   「真实分解的 Σ 秩 = 27 ⟹ 剖面是五种之一」目前仍只是 oracle 事实（④ + M26）。
 - 3×3 专用的 Sarrus 形式；「交错 / 多线性」没有单独形式化（恒等式是整条交给求解器的）。
-- 检查件在仓库外，不进门禁。
+- 检查件在库外（`engineering/kernel_checks/`），不进库门禁。
 
 **新坑（本轮）**：
 
@@ -1508,8 +1508,8 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - 长表达式不要手抄：生成器放进 oracle、带标记块、缺省对账（与 M28 同一做法）。生成本身也会错
   （丢了 `(fsuc fzero)` 的括号、实参元组拼错），所以先把生成的块放进探针编译，再写进库。
 - `open(...).read()` 不关文件，在 unittest 里有 `ResourceWarning`（已提交的 M25–M28 oracle 里也有两处，这次一并改成 `with`）。
-- 检查件用错了编译命令会报 `ModuleNameDoesntMatchFileName`：仓库外的检查件必须用 `~/work/checks/README.txt` 里的命令
-  （`-i src -i ~/work/checks`），不能用 `ag.sh`（它的 include 路径是 `/tmp/hk2/chk`）。
+- 检查件用错了编译命令会报 `ModuleNameDoesntMatchFileName`：库外的检查件必须用 `engineering/kernel_checks/README.md` 里的命令
+  （`-i src -i engineering/kernel_checks`），不能用 `ag.sh`（它的 include 路径是 `archive/scratch-2026-11/hk2/chk`）。
 
 **5b 预核对（同日追加；`engineering/oracle_matrix_rank3_gf3.py` 戊 / 己，全枚举；Agda 侧未做）**：
 
@@ -1530,7 +1530,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   配上 5b 的 upper / lower 两个字段，它就是秩的次可加性。
 - M29 的推论换成 SumOf 的形状：`det-sumOf2`、★ `det-sumOf≤2`（k ≤ 2 ⟹ `det₃ A ≡ T₀`）、`≤1-cases`、
   `minor-sumOf≤1`（k ≤ 1 ⟹ 全部二阶子式为零）。
-- 检查件 `~/work/checks/CheckMatrix3SumOf.agda`（18 条）exit=0：零片 → 三次 `sumOf-suc` → `sumOf-cong` 把单位阵拼成三片；
+- 检查件 `engineering/kernel_checks/CheckMatrix3SumOf.agda`（18 条）exit=0：零片 → 三次 `sumOf-suc` → `sumOf-cong` 把单位阵拼成三片；
   `sumOf-++` 把三片与三片拼成六片；「一片 ⊕ 一片」经 `sumOf-++` 得到两片，`det-sumOf≤2` 正好用得上；
   负对照：单位阵不是至多两片、不是至多一片。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 16 项）。
 
@@ -1548,7 +1548,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - ★ **`cross-det-r-c`**（九条）：`xminor(S₀,T₀)·xminor(S₁,T₁) − xminor(S₀,T₁)·xminor(S₁,T₀) = (−1)^{r+c}·a·det A`（a = A(r,c)）——
   无前提的九元多项式恒等式，每个位置一次 `TritSolver.solve 9`。标记块由 `oracle_matrix_rank3_gf3.py --emit-cross` 生成，缺省运行逐字对账（110 行）。
 - ★★ **`cross-det-0`**：`det₃ A ≡ T₀` ⟹ 以任意 (r, c) 为主元的 2×2 交叉子式块的行列式为零（九个子句：偶合位置右边是 `a ⊗ det₃ A`，奇合位置带负号）。
-- 检查件 `~/work/checks/CheckMatrix3Cross.agda`（9 条）exit=0：奇异矩阵在九个位置上都给 `T₀`；可逆矩阵在偶合位置给 `T₁`；
+- 检查件 `engineering/kernel_checks/CheckMatrix3Cross.agda`（9 条）exit=0：奇异矩阵在九个位置上都给 `T₀`；可逆矩阵在偶合位置给 `T₁`；
   **符号的内核对照**：可逆矩阵在奇合位置 (0,1) 的右边是 `T₂`，声称不带负号（`T₁`）会推出 ⊥。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 17 项）。
 
 **诚实边界**：没有定义「秩」，没有给出任何矩阵的分解，不改进任何下界。5b 余下：2×2 奇异矩阵的秩一分解、消元块 `B′ = a⁻¹·xminor` 的装配、搜索与 `RankF`。
@@ -1559,7 +1559,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - ★ **`factor₂`**：2×2 奇异矩阵 [[x, y], [z, w]] 是秩一的——x ≠ 0 时取 (x, z) ⊗ (1, y·x⁻¹)；x = 0 时 y·z = 0，第一列全零取 (y, w) ⊗ (0, 1)，第一行全零取 (0, 1) ⊗ (z, w)。
 - ★ **`factor₁`**：A(r,c) ≠ 0 且以 (r,c) 为主元的交叉子式全零 ⟹ `SumOf 1 A`（A = col_c(A) ⊗ (a⁻¹·row_r(A))）。
 - 同日给 `Matrix3CrossGF3.agda` 补两条读法：`xminor-minor`（交叉子式就是二阶子式 `minor₂ A r p c q`）、`xminor-rank₁`（秩一矩阵的交叉子式全为零；由 M29 的 `minor₂-rank₁`）。
-- 检查件 `~/work/checks/CheckMatrix3Factor2.agda`（17 条）exit=0：`factor₂` 三种情形各一个具体矩阵、读出的 (u₀, u₁, v₀, v₁) 由内核计算；`factor₁` 在 u ⊗ v 上的左右向量恰是 u、v；补零片后 `det-sumOf≤2` 用得上；负对照：单位阵不满足 `factor₁` 的前提。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 18 项）。
+- 检查件 `engineering/kernel_checks/CheckMatrix3Factor2.agda`（17 条）exit=0：`factor₂` 三种情形各一个具体矩阵、读出的 (u₀, u₁, v₀, v₁) 由内核计算；`factor₁` 在 u ⊗ v 上的左右向量恰是 u、v；补零片后 `det-sumOf≤2` 用得上；负对照：单位阵不满足 `factor₁` 的前提。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 18 项）。
 
 **诚实边界**：没有定义「秩」，不改进任何下界。5b 余下：`factor₂₃`（主元非零 + det A = 0 ⟹ `SumOf 2 A`：消元块 B′ = a⁻¹·xminor，用 `cross-det-0`）、搜索（`find₁` / `find₂`）与秩记录 `RankF`。
 
@@ -1571,7 +1571,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   `blk-inv`（p ≠ r 时 blk = a⁻¹·交叉子式）、`det-blk`（2×2 块行列式为零：四项换成 a⁻¹·交叉子式后就是 ★★ `cross-det-0` 乘 (a⁻¹)²）、
   `factor₂` 给出 2×2 块的秩一分解、嵌回 3×3（`emb-blk`），最后按 i ≟ r、j ≟ c 三个情形逐项核对（`case-r` / `case-r-c` / `case-ij`）。
 - 辅助：`dec⊎`（Dec → ⊎）、`δ-pick`（δ 挑选）、`o₀≢` / `o₁≢` / `o₀≢o₁`、`≢→o`（不在 {r} 里的指标是 `o₀ r` 或 `o₁ r`）。
-- 检查件 `~/work/checks/CheckMatrix3Factor23.agda`（19 条）exit=0：秩 2 的矩阵 R2 在主元 (0,0) 上两片由内核算出——
+- 检查件 `engineering/kernel_checks/CheckMatrix3Factor23.agda`（19 条）exit=0：秩 2 的矩阵 R2 在主元 (0,0) 上两片由内核算出——
   (1,0,1) ⊗ (1,0,0) 与 (0,1,1) ⊗ (0,1,0)，合起来逐项等于 R2（我第一版把第一片的左向量写成 e₀，是检查件抓到的：它是 e₀ + k）；
   主元在 (0,1) 的秩一例子；负对照：单位阵只差 det = 0 这一个前提。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 19 项）。
 
@@ -1596,7 +1596,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   否则找非零元 (r, c)，找不到 ⟹ rk = 0；以 (r, c) 为主元看 9 个交叉子式，全为零 ⟹ rk = 1（`factor₁`），否则 rk = 2（`factor₂₃`）。
   下界一侧用的都是已入库的定理：`lower3`（至多两片 ⟹ det = 0）、`lower2`（至多一片 ⟹ 全部二阶子式为零，而交叉子式就是二阶子式）、`lower1`（零片 ⟹ 矩阵为零）。
 - 辅助：`≮→≥`（¬(k < n) ⟹ n ≤ k，库内与 stdlib 都没有这个方向）、`≤0→≡0`、`nz?`、`≢-no`、`find₁` / `find₂`、`col-sum₃`。
-- 检查件 `~/work/checks/CheckMatrix3Rank.agda` exit=0（43 条）：零矩阵 / 秩一 / 秩二 / 单位阵的秩为 0 / 1 / 2 / 3；秩一矩阵那一片的左右向量恰是原向量；
+- 检查件 `engineering/kernel_checks/CheckMatrix3Rank.agda` exit=0（43 条）：零矩阵 / 秩一 / 秩二 / 单位阵的秩为 0 / 1 / 2 / 3；秩一矩阵那一片的左右向量恰是原向量；
   负对照（`lower` 用起来）：秩二矩阵不是一片、单位阵不是两片也不是零片；**Laderman 23 个首因子**：第 4、14 项秩为 3，第 6、11、15、16 项秩为 2，
   其余 17 项逐项秩为 1，秩的和 = 31——全部由内核计算。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 20 项）。
 
@@ -1619,7 +1619,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   再用 `Σℕ-point` 与 `Σℕ-mono`。
 - ★★ **`laderman-Σrk`**：Laderman 的 23 个首因子的秩之和 = 31（内核计算）；★ **`laderman-30→⊥`**：`Pieces 3 30 23 (ra ρL)` 是空类型——
   **M28 的 31 片少一片就拼不出来**。也就是「Laderman 分解的 Σ 秩 = 31 = 27 + 4」现在是内核定理。
-- 检查件 `~/work/checks/CheckMatrix3SigmaRank.agda`（约 20 条）exit=0：M28 上 Σ 秩 ≤ 31 且 = 31；一个一片的小 Pieces（Σ 秩 = 1 ≤ 1）、零片的 Pieces 不存在；
+- 检查件 `engineering/kernel_checks/CheckMatrix3SigmaRank.agda`（约 20 条）exit=0：M28 上 Σ 秩 ≤ 31 且 = 31；一个一片的小 Pieces（Σ 秩 = 1 ≤ 1）、零片的 Pieces 不存在；
   `Σℕ-point` / `rk-sub` / `rk-cong` 在具体值上的读法。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 21 项）。
 
 **诚实边界**：「对真实分解 Σ 秩 ≥ n³」还差一步（下面）。没有证秩的其它等价刻画；不改进任何下界数字。
@@ -1637,7 +1637,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - ★ **`piecesOf`**：`(∀ t → SumOf (k t) (matP a t)) → Pieces 3 (Σℕ k) r a`（对项数归纳）。
 - ★★★ **`Σ-rank-budget`**：对 ⟨3,3,3⟩ 的任何 r 项分解 ρ，`27 ≤ Σℕ (λ t → rk (rankF (matP (ra ρ) t)))`——「真实分解的 Σ 秩 ≥ n³」。
   与 M34 合起来：★ **`Σ-between`**：片数为 N 的拼法 ⟹ `27 ≤ Σ 秩 ≤ N`；★ **`laderman-Σrk-between`**：Laderman 分解上 `27 ≤ Σ 秩 ≤ 31`。
-- 检查件 `~/work/checks/CheckMatrix3PiecesOf.agda`（约 20 条）exit=0：`piecesOf` 在一项的例子上拼出的片（所属第 0 项、左右向量都是 e₀）由内核算出；
+- 检查件 `engineering/kernel_checks/CheckMatrix3PiecesOf.agda`（约 20 条）exit=0：`piecesOf` 在一项的例子上拼出的片（所属第 0 项、左右向量都是 e₀）由内核算出；
   Laderman 上 27 ≤ Σ 秩 ≤ 31 且 = 31；负对照：26 片拼不出（第二条路线）。测试并入 `test_oracle_matrix_rank3_gf3.py`（共 22 项）。
 
 **诚实边界**：不改进任何下界数字。Σ 秩 ≥ 27 对每个首因子秩 ≤ 3 的分解只给出 r ≥ 9，与展平下界 9 相同；对 Laderman 分解得到 27 ≤ 31，是松的。
@@ -1684,7 +1684,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   `SL E_x = mm 3 x`；乙 rank(切片) = n·rank(A) 全枚举（3×3：19683 个；2×2：81 个）；丙 投影三条性质（a₀ 全枚举 × 非零主元 118098 组 ×
   标准基；线性抽样 125 万组；负对照：去掉主元条件后每组恰一个反例）；丁 Laderman 的 23 个首因子两两不成比例（23 条直线，每条 1 项），
   9 个标准基矩阵都是它的首因子，离线矩阵 E(0,1)+E(1,0) 上 N = 0，转置负对照失配 96。
-- 检查件 `~/work/checks/CheckMatrix3Hyperplane.agda`（exit=0）：主签名重述；切片与投影在具体输入上由内核计算；
+- 检查件 `engineering/kernel_checks/CheckMatrix3Hyperplane.agda`（exit=0）：主签名重述；切片与投影在具体输入上由内核计算；
   ★★ `line-capacity` 作用在库内真实的 Laderman 分解上——内核数出 N = 1（第 0、1 个首因子所在的直线，以及标量倍），离线 N = 0，
   于是 1 + 10 ≤ 23；HT 确有 23 项分解（`hyp-decomp ρL`），其方程在具体输入上由内核算对，假设 9 项分解则得 ⊥。
 - 测试 `engineering/tests/test_oracle_matrix_hyperplane_gf3.py`（9 项：非空转、区分力、两轨对账）。全量 213 项 OK（跳过 2），291 秒。
@@ -1712,8 +1712,8 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - `x` 是变元时 `at₃ A x` 不归约（`Mat₃` 是柯里化的，位置是 pair）：需要桥接引理（`at₃-prj` / `at₃-basis`）。
 - `inSpan (λ _ → a₀) a` 里的生成元个数 `m` 不会被定下来：写 `λ (_ : Fin 1) → …`。
 - **别凭印象写数量和事实**：上面 ①–④ 全是 oracle / 内核抓到的。「py 全枚举先行」这条规则这次直接救了四回。
-- 工具：本机 `/tmp/hk2/ag.sh` 把报错截到 10 行，关键信息（「when checking that … has type …」）被切掉；`/tmp/hk2/ag_full.sh` 打全。
-  逐行括号深度追踪（`/tmp/hk2/probe-rank3/depth_trace.py`）比眼睛数可靠：这次又抓到 3 处，外加两次替换时把外层 `trans` 弄丢。
+- 工具：本机 `archive/scratch-2026-11/hk2/ag.sh` 把报错截到 10 行，关键信息（「when checking that … has type …」）被切掉；`archive/scratch-2026-11/hk2/ag_full.sh` 打全。
+  逐行括号深度追踪（`archive/scratch-2026-11/hk2/probe-rank3/depth_trace.py`）比眼睛数可靠：这次又抓到 3 处，外加两次替换时把外层 `trans` 弄丢。
   这些是 /tmp 下的临时件，重启后没了。
 
 **下一步（2026-11-28 当天追记，分析做完后的更正）**：F-T7 不单独立项，强版并入 F-T8。立项书「F-T7 的前置分析」一节记了数：
@@ -1739,7 +1739,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - 相容性：`check-lower-laderman-11 : 11 ≤ 23`；`bläser₃→11`（Bläser 的界蕴含这一条，说明陈述没有写反）。
 
 **核对**：
-- 检查件 `~/work/checks/CheckTensorRankLower11.agda`（exit=0）：主签名重述；Laderman 上 11 ≤ 23；
+- 检查件 `engineering/kernel_checks/CheckTensorRankLower11.agda`（exit=0）：主签名重述；Laderman 上 11 ≤ 23；
   **负对照**：`chk-flatten-accepts-9 : RankLE₃ 3 9 → 9 ≤ 9`（展平下界对「9 项分解」毫无异议）与 `chk-no-9 : RankLE₃ 3 9 → ⊥`、
   `chk-no-10 : RankLE₃ 3 10 → ⊥`（新界说它不存在）；`chk-11→flatten`（新界蕴含展平）。
 - 数值内容就是 M36 oracle 的乙（全部 19683 个矩阵上切片的秩 = 3·rank(A)，非零 A 的切片秩 ≥ 3）。本件没有新 oracle。
@@ -1786,9 +1786,9 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 - 转置四条（`sumOf-ᵀ` / `rk-ᵀ` / `det-ᵀ` / `xminor-ᵀ`）是为了把 §2 的行无关用在 Aᵀ 上。
 
 **核对**：
-- 检查件 `~/work/checks/CheckMatrix3Subspace.agda`（exit=0）：主签名重述；`full-le11′` 排除 10 项分解；
+- 检查件 `engineering/kernel_checks/CheckMatrix3Subspace.agda`（exit=0）：主签名重述；`full-le11′` 排除 10 项分解；
   **`cap-sub` 的具体实例** V = span{I₃}（W = 无迹超平面的八个显式生成元，正交性是八条全字面量的 `refl`）：n = 8 给 `N + 9 ≤ r`，n = 2 给 `N + 3 ≤ r`。
-- 检查件 `~/work/checks/CheckMatrix3SliceRank.agda`（exit=0）：主签名重述；**非空转且取等**——E₀₀（秩 1）的切片有显式的 3 项分解
+- 检查件 `engineering/kernel_checks/CheckMatrix3SliceRank.agda`（exit=0）：主签名重述；**非空转且取等**——E₀₀（秩 1）的切片有显式的 3 项分解
   （`sE`），`SL-sum-rank` 给 3 ≤ 3；**负对照**——E₀₀ 的 2 项切片分解 ⟹ ⊥、I₃ 的 8 项切片分解 ⟹ ⊥。
 - oracle `engineering/oracle_matrix_subspace_gf3.py`（ALL_PASS，2.9 秒）：甲 行无关见证的搜索在全枚举 19683 个 A 上给 n = rk(A)，
   嵌进切片后 3n 行线性无关且 3n = rank(切片)（`SL-sum-rank` 在每个 A 上取等的数值对应）；负对照「见证取在 A 的行上」在 2600 个矩阵上失败。
@@ -1842,7 +1842,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   第 0、1 行只用环恒等式；第 2 行先用 `⊕-absorb` 补上一条或两条方程（乘 2 的那条），再是环恒等式。
 
 **核对**：
-- 检查件 `~/work/checks/CheckMatrix3F27.agda`（exit=0）：主签名重述；**内核在库内真实的 Laderman 23 项分解上归约出 N = 1**
+- 检查件 `engineering/kernel_checks/CheckMatrix3F27.agda`（exit=0）：主签名重述；**内核在库内真实的 Laderman 23 项分解上归约出 N = 1**
   （`chk-N = refl`），`1 + 11 = 12 ≤ 23`；生成元 w₀ 满足三条方程；I₃ 不满足（第三条方程的左边是 2）。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 丁（ALL_PASS）：27 个元素里非零且不可逆 0 个；六个生成元都满足三条方程、秩 6、
   与 F27 正交 18 / 18；三条方程定义的集合 729 = 3⁶ 个且全部与 F27 正交；第 2 行的三个公式在集合上全部成立；Laderman 里 N = 1（第 15 项，
@@ -1888,7 +1888,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 余下约 150 行是给定余项显式形状之后的骨架（换位、张成、算术、主定理）。
 
 **核对**：
-- 检查件 `~/work/checks/CheckTensorRankForced3.agda`（exit=0）：主签名重述；T₅ 不是零张量；**库内真实的 Laderman 23 项分解限制到 V₅ 上：9 ≤ 23**；
+- 检查件 `engineering/kernel_checks/CheckTensorRankForced3.agda`（exit=0）：主签名重述；T₅ 不是零张量；**库内真实的 Laderman 23 项分解限制到 V₅ 上：9 ≤ 23**；
   **负对照**：假设 T₅ 有 8 项分解 ⟹ ⊥（`chk-no-8`），而初等机制给出的 `LowerBound T₅ 4` 对「8 项分解」毫无异议（`chk-elem-accepts-8`）。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 戊（ALL_PASS，3.2 秒）：非零元的秩分布 1,1,2,2,2,2,2,2；沿 y 的 9 个切片的秩 0/1/2 各三个；
   有效未知量 E 的全部 3⁹ 种取值里 z-展平秩都不低于 6；余项的闭式与直接按定义算出的余项在 30 组随机未知量上逐点相同（0 失配）；
@@ -1970,7 +1970,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   核对动作 = 把 M41 与 M43 的 emb / val 写成同一张输入表，看差异是否只有表的规模。
 
 **核对**：
-- 检查件 `~/work/checks/CheckTensorRankForced3b.agda`（exit=0）：主签名重述；T₂₀ (δ₀) (0,0) (2,0) = 2（非零）；
+- 检查件 `engineering/kernel_checks/CheckTensorRankForced3b.agda`（exit=0）：主签名重述；T₂₀ (δ₀) (0,0) (2,0) = 2（非零）；
   **库内真实的 Laderman 23 项分解限制到 V₂₀ 上：12 ≤ 23**；
   **负对照**：假设 T₂₀ 有 11 项分解 ⟹ ⊥（`chk-no-11`），而初等机制给出的 `LowerBound T₂₀ 5` 对「11 项分解」毫无异议（`chk-elem-accepts-11`）；
   ⑤ 通用件接受轨道 5 的读法（`chk-generic-normalize₅`、`chk-generic-orbit5`）。M41 的旧检查件仍 exit=0。
@@ -2033,7 +2033,7 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
   张量秩的下界仍由 M41 / M43 的 forced product 论证给出，两边相合才得到「恰为」。
 
 **核对**：
-- 检查件 `~/work/checks/CheckTensorRankForcedExact.agda`（exit=0）：主签名重述；分解的读数由内核归约给出——
+- 检查件 `engineering/kernel_checks/CheckTensorRankForcedExact.agda`（exit=0）：主签名重述；分解的读数由内核归约给出——
   第 0 项 = c₀ ⊗ [a = 2][b = 0] ⊗ [k′ = 1][k = 0]，在 b = 1 处为零，第 1 项的第一因子是 2c₀；最小项数读出是 12 与 9；
   **「12 项分解存在」与「11 项分解不存在」并排**（`chk-dec₂₀` / `chk-no-11`），9 与 8 同理。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 庚（ALL_PASS）：两个显式分解在全部点上逐点正确（T₂₀：2187 点 0 失配；T₅：729 点 0 失配），
@@ -2121,9 +2121,9 @@ Laderman 的 23 个首因子拆成 **31** 个秩一片块（A = L·Rᵀ：L 取�
 
 **核对**：
 - 四个模块各自 exit=0、自身无警告；查重只有已知误报（TritSolver 的 open 行）；`vec₃` 与 `TensorRankLadermanPiecesGF3` 的顶层签名重复，已改为 import 复用。
-- 检查件 `~/work/checks/CheckTensorRankLeaf.agda`（135 行，exit=0）：四条主签名逐字重述；V₁₉ 的基与 V₅ 的坐标、`par` 的读法、ω₂₈ 的候选、
+- 检查件 `engineering/kernel_checks/CheckTensorRankLeaf.agda`（135 行，exit=0）：四条主签名逐字重述；V₁₉ 的基与 V₅ 的坐标、`par` 的读法、ω₂₈ 的候选、
   A₂₈ 都由内核归约读出；Laderman 的 23 项限制到 V₁₉ / V₂₂ / V₂₈ / V₆₃ 上 9 / 9 / 10 / 10 ≤ 23；「8 项 ⟹ ⊥」「9 项 ⟹ ⊥」。
-- 检查件 `~/work/checks/CheckTensorRankTree.agda`（164 行，exit=0）：主签名与树的七层类型逐字重述；V₁₁ 的基、四条候选、
+- 检查件 `engineering/kernel_checks/CheckTensorRankTree.agda`（164 行，exit=0；**这个文件后来已删**，M47 / M48 退役时由 `CheckTensorRankBacktrack.agda` 取代，当时的日志在 `archive/scratch-2026-11/hk2/probe-rank3/m47/CheckTensorRankTree.log`）：主签名与树的七层类型逐字重述；V₁₁ 的基、四条候选、
   `A₁` 与 `A₇`、深度 7 叶子上的张量 `TL` 由内核归约读出；Laderman 的限制上 10 ≤ 23；「9 项 ⟹ ⊥」；两类叶子的界都是必要的
   （展平 9 的直线上 8 项 ⟹ ⊥，深度 7 的直线上 2 项 ⟹ ⊥），而深度 1（4 ≤ 10）与深度 6（9 ≤ 10）都闭合不了——这就是树要走七层的原因。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 辛（ALL_PASS）：上面的盘点数字、轨道 19 / 22 / 28 / 63 / 11 的实例数据、
@@ -2195,7 +2195,7 @@ u + 深度 = L−1：内部节点深度 < L−1 保证 u ≥ 1，**不需要鸽�
 - **内核第一次编译 M51 就抓到一个真错**：证书的 mask 从路径最早的一格数起，而 M49 的 path-nth 从最新的一格数起（0 = 最新），
   我把证书位置照抄进 M，内核在轨道 8 的第 2 片叶子上报「T₂ ≡ T₀」（orth 不成立）。改正：M 的值取 n−1−证书位置。oracle 壬把它留作负对照：
   方向读错时读出的候选与证书不同的叶子 72 片（恰好是全部部分 mask 的叶子；全选的叶子倒过来还是同一组格子）。
-- 检查件 `~/work/checks/CheckTensorRankBacktrack.agda`（243 行，exit=0）：六条界的签名与引理签名逐字重述；path-nth 的方向；
+- 检查件 `engineering/kernel_checks/CheckTensorRankBacktrack.agda`（243 行，exit=0）：六条界的签名与引理签名逐字重述；path-nth 的方向；
   深度 7 的叶子（mask 全选）与部分掩码的叶子（轨道 14 叶子 3：路径 (1,1,1,0,0,0,0)，mask 只选后四格）的读数；
   Laderman 的 23 项限制到六个平面上 8 / 10 / 11 / 10 / 11 / 12 ≤ 23；每个平面「少一项 ⟹ ⊥」；直线界读出 3 / 6 / 9；drops / rank-pad′ / inj-≤ 在具体数据上的读数。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 壬（ALL_PASS）：六棵树按验证端的 DFS 重放，叶子数、内部节点数、部分 mask 的叶子数
@@ -2249,7 +2249,7 @@ u + 深度 = L−1：内部节点深度 < L−1 保证 u ≥ 1，**不需要鸽�
 
 **核对**：
 - 两个模块各自 exit=0、自身无警告；查重 0。
-- 检查件 `~/work/checks/CheckTensorRankPlaneFlat.agda`（250 行，exit=0）：十条界的签名与 `SubMatrix.bound` 逐字重述；
+- 检查件 `engineering/kernel_checks/CheckTensorRankPlaneFlat.agda`（250 行，exit=0）：十条界的签名与 `SubMatrix.bound` 逐字重述；
   轨道 1 的基矩阵读出是 E₂₂、秩读出 1 与 3；轨道 4 的行、列、右逆与一条证书等式的读数；Laderman 的 23 项限制到这十个子空间上
   3 / 6 / 9 与 6 / 6 / 9 / 9 / 9 / 9 / 9 ≤ 23；每个子空间「少一项 ⟹ ⊥」；⑤ 把 1 ≤ d ≤ 2 的 17 条的界并排。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 癸（ALL_PASS）：十条的基矩阵秩、三个循环展平秩；七个平面的行、列、右逆（G·C = I）。
@@ -2318,12 +2318,12 @@ u + 深度 = L−1：内部节点深度 < L−1 保证 u ≥ 1，**不需要鸽�
 
 **核对**：
 - 三个模块各自 exit=0、自身无警告；查重 0（只剩 import 行的已知误报）。
-- 检查件 `~/work/checks/CheckTensorRankTransport.agda`（402 行，exit=0）：三条恒等式、两条搬运定理、`leaf-coef`、M49 增补的签名逐字重述；
+- 检查件 `engineering/kernel_checks/CheckTensorRankTransport.agda`（402 行，exit=0）：三条恒等式、两条搬运定理、`leaf-coef`、M49 增补的签名逐字重述；
   15 条界与树的签名重述；Laderman 的 23 项限制到 15 个子空间上 10 / 10 / 10 / 10 / 10 / 10 / 12 / 11 / 11 / 12 / 12 / 12 / 13 / 13 / 13 ≤ 23；
   每个子空间「少一项 ⟹ ⊥」；两格的 mask 推出 2 ≤ 4。
 - **内核负对照（第一版的公式）**：轨道 23 的块 4（无转置，目标轨道 7）的点 k = 0、y = (0, 0)、z = (1, 0) 上，检查件 ② 由内核归约读出
   左端 = T₀（`chk-pt-L`）、修正公式的右端 = T₀（`chk-pt-new`）、第一版公式的右端 = T₁（`chk-pt-old`），`chk-old-no` 把它们接成矛盾。
-  scratch 里另有两件（`/tmp/hk2/probe-rank3/ft8/NegOld.agda` 被内核拒绝，报 `T₀` 与 `T₁` 不等；`PosNew.agda` exit=0）。
+  scratch 里另有两件（`archive/scratch-2026-11/hk2/probe-rank3/ft8/NegOld.agda` 被内核拒绝，报 `T₀` 与 `T₁` 不等；`PosNew.agda` exit=0）。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 子（ALL_PASS）：15 条逐条重放（叶子、节点、直线/平面、块数、有转置的块、落到轨道 5 的块），
   每块的 `eqA` / `eqB` / 修正公式的逐点等式失配合计 (0, 0, 0)；**负对照**：第一版公式在 195 个块里的 104 个上不成立（4,328 个点）。
 - 测试 `test_oracle_matrix_subspace_gf3.py` 加到 32 项（M54、M55 的签名与表逐字核对；`test_d3_light_trees`；`test_oracle_catches_wrong_transport`：
@@ -2376,7 +2376,7 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 
 **核对**：
 - 三个模块各自 exit=0、自身无警告；查重 0（M54 只剩 import 行的已知误报）。
-- 检查件 `~/work/checks/CheckTensorRankLeaves3Rest.agda`（528 行，exit=0）：43 条界的签名重述；第一条的 `eqB`、`restrict-basis`、
+- 检查件 `engineering/kernel_checks/CheckTensorRankLeaves3Rest.agda`（528 行，exit=0）：43 条界的签名重述；第一条的 `eqB`、`restrict-basis`、
   `SubMatrix.bound` 在 e = 3 上的签名；Laderman 的 23 项限制到这 43 个子空间上 11 / 12 与 9 ≤ 23；每个子空间「少一项 ⟹ ⊥」。
   两个检查件合起来：M55 的 15 条 + 这 43 条 = d = 3 里 58 条经本两步进内核的条目。
 - oracle `engineering/oracle_matrix_subspace_gf3.py` 丑（ALL_PASS）：39 条 degenerate 逐条——加的约束独立（7 条约束秩 7）、搬来的基张成 H、
@@ -2421,7 +2421,7 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 
 **核对**：
 - 两个模块各自 exit=0、自身无警告；查重 0。
-- 检查件 `~/work/checks/CheckTensorRankTransport.agda`（411 行，exit=0）加了 `leaf′` 的签名；`CheckTensorRankLeaves3Rest.agda` 仍 exit=0。
+- 检查件 `engineering/kernel_checks/CheckTensorRankTransport.agda`（411 行，exit=0）加了 `leaf′` 的签名；`CheckTensorRankLeaves3Rest.agda` 仍 exit=0。
 - oracle 子的读数不变（数据没有变，只是写法变了）；测试 `test_agda_leaves3tree_file_and_signatures` 改成两种写法都数：
   逐片写的 `leaf` + 用共用表的 `lf` = 380 片；每个用表的块 `Sel` 的条数 = 表长 s、`o` 的条数 = 2s；每条里 `orth` + `s` 的条数 = 叶子数。全量测试：250 项，271.352 秒，OK (skipped=7，同 §三十六 的环境跳过)。
 
@@ -2478,7 +2478,7 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 
 **核对**：
 - 41 个模块（M55、38 个分册模块、M56、M57）各自 exit=0、自身无警告；39 个（M55 + 38 个分册模块）查重 0。
-- 检查件 `~/work/checks/CheckTensorRankLeaves3Heavy.agda`（273 行，exit=0，7 秒，峰值 2.8 GB）：18 条界的签名重述；
+- 检查件 `engineering/kernel_checks/CheckTensorRankLeaves3Heavy.agda`（273 行，exit=0，7 秒，峰值 2.8 GB）：18 条界的签名重述；
   Laderman 的 23 项限制到这 18 个子空间上 11 / 12 / 13 ≤ 23；每个子空间「少一项 ⟹ ⊥」。
   另两个检查件（`CheckTensorRankTransport`、`CheckTensorRankLeaves3Rest`）对着重新生成的 M55 仍然 exit=0。
   三个检查件合起来把 d = 3 里经 M55 / M56 / M57 / 分册进内核的 79 条都并排了（另 5 条在 M43 / M46 的检查件里）。
@@ -2580,5 +2580,65 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 - 盘点脚本的第一版每片叶子都做一次见证规范化（约 6,400 片/秒，636 万片要十几分钟，而且在一棵树上看起来像卡死）；
   改成「每片叶子只算 V 的坐标里的小 RREF，每个不同子空间只规范化一次」后 37 秒。重条目的盘点要先想清楚每片叶子非算不可的是什么。
 - 盘点脚本里把 `sorted(tg9.values())`（每个目标挂多少片叶子）读成了目标轨道号；两分钟后同一处又写了列表对元组的比较。
+
+**它不改进什么**：什么都没有进内核；全空间的内核下界仍是 11。
+
+
+## 四十一、过程代码与内核检查件入库——`/tmp` 与 `~/work/checks` 搬进仓库（2026-11-29 登记）
+
+**起因**：用户「这个 m2 的资源有限，/tmp 关联代码也移动到项目里面保存」，之后在 Linux 上继续开发。
+交接单是 `docs/矩阵乘法指数线-进度交接-2026-11-29.md`；本节只记搬运本身。
+
+**搬了什么（程序读数）**：
+
+- `engineering/kernel_checks/`：**35 个内核检查件**（M16–M57）。原 `~/work/checks`（M22–M57，27 个）与 `/tmp/m16exp`、`/tmp/m17chk`、`/tmp/m21chk`
+  （M16–M21，8 个）。新增 `run_checks.sh`（顺序编译并汇总：退出码 0 且自身警告 / 错误 0 才算过，全部通过才打印 `ALL_PASS`）
+  与 `README.md`（文件 ↔ PROVEN 的对照表，从原 `README.txt` 逐行读出，没有手打）。
+- `archive/scratch-2026-11/`：**过程代码归档 906 个文件，4.5 MB**，按原 `/tmp` 目录名镜像（`hk2` `m16exp` `m17chk` `m17trirv` `m21chk` `m22chk`
+  `r23fetch` `rh-audit` `wang-shim` `wang-f3-fast` `wang-det` `oai-math-audit`）。逐文件校验哈希；清单 `_move/MANIFEST.tsv`
+  （3,368 行：每个候选文件的处置与原因），搬运与路径改写的脚本在 `_move/`。**归档当历史记录看**，脚本里写死的绝对路径没有改。
+- `engineering/dupscan.py`（原 `/tmp/hk2/dupscan.py`，写新件前的手工重名扫描）；`engineering/hooks/pre-commit`（本地自检钩子的安装源——钩子目录不进版本库）。
+- **没有搬**（都还在原处，或可再生）：测钩子用的一次性仓库克隆（111 MB）、下载的文献、外部仓库的克隆、bazel 缓存、编译出的二进制、
+  过期的生成物草稿（d = 3 的 38 条挤在一个模块里的第一版，65 MB）、提交说明文件、5.4 GB 的运行目录（证书在 `engineering/wang_f3ext/certs/`
+  与 Release `wang-f3-certs-20261128`）。对照表在归档的 README 里。
+
+**顺带改掉的、会让别的机器上出错或静默不同的地方**：
+
+- `engineering/gen_tensor_rank_leaves/gen_m55.py` 有一行 `sys.path.insert(0, '/tmp/hk2/probe-rank3/m45')`——它实际导入的 `lin3.py` 与仓库里那份逐字节相同，
+  改成从本目录导入（与 `gen_m53.py` 同一写法）。改写路径引用时才撞见。
+- `oracle_matrix12_lower.py` 在模块层往 `/tmp/oai-math-audit/` 写发射件，`oracle_rank3_witness_gf3.py` 的两个 `emit_*` 缺省写 `/tmp/r23fetch/`：
+  目录不存在就崩。现在先建目录；输出与归档里的副本逐字节相同（`mulEii_emitted.txt`、`emitted_laderman.agda`、`trirv_data.c`）。
+- 三个检查件带着库后来变动留下的陈旧引用：`CheckM16B`（`TensorRankFlattenGF3` 不再导出 `RankLE₃`，从 `using` 里删掉）、
+  `CheckM16D` 与 `CheckTensorRankLower11`（`≤-step` 自 stdlib 2.0 起弃用，换成 `m≤n⇒m≤1+n`，类型相同）。其余 32 个检查件逐字节未动。
+- 路径引用全部改写并逐个核对存在：本文件里检查件 34 处、过程代码 5 处；立项书 2 处；两个测试的说明文字 19 处；`wang_f3ext/README.md` 3 处。
+  「检查件在仓库外」的说法改成「库外（不在 `src` 里）」。§三十三 引用的 `CheckTensorRankTree.agda` 在 M47 / M48 退役时已删
+  （由 `CheckTensorRankBacktrack.agda` 取代），那里加了注——这条是核对时才发现原本就是悬空引用。
+
+**核对**：
+
+- 35 个检查件从新位置整体重跑：**全部通过，合计 95 秒**（库接口现成）。另用一个故意写错的检查件确认 `run_checks.sh` 会报失败、不打印 `ALL_PASS`。
+- 查表二进制：`bash engineering/wang_f3ext/build.sh 3 lookup …` 从仓库里的 `standalone/orbit_lookup.cc` 重建，与此前测试用的二进制
+  （由会话级的前身源码编出）对拍——自检（输出末行 `SELFTEST 736 3680 0`）与 36 条查询的输出**逐字节相同**。
+- 全量单元测试 **254 项 OK**（跳过 2 项，388 秒；设了 `ORBIT_LOOKUP`，所以容量探针的五项也跑了）。
+- 新增自足的链门禁 `engineering/check_matrix_rank_chain.sh`（全库门禁需要 math-proof preset，不在仓库里；矩阵线此前没有自己的链脚本）：
+  **87 个模块全部通过**（删掉各自的接口重编，顺序，一轮合计 774 秒）——86 个自身警告 0，M41 只有 60 条弃用别名警告。
+  这轮读数是「修 M19 之前的一整轮 + 修后 M19 / M20 / M21 三个模块重编」合起来的：整轮里 M19 被拦（下条），其余 84 个的源码与依赖此后没动。
+- **链门禁抓到 M19 的一处**（`TensorRankSparseGF3.agda:72`，警告 `PatternShadowsConstructor`）：`suppInd T₂ = suc zero` 里的 `T₂` 没有导入
+  （import 只带了 `Trit; T₀; T₁`），Agda 把它当成**新模式变量**——这一句实际是兜底子句，不是匹配构造子。
+  **函数值不变**（`T₀` 记 0、其余记 1，兜底恰好盖住真正的 `T₂`），所以没有已证的结论受影响；`TensorRankSparseLawsGF3` 里按构造子逐个给的
+  `suppInd≡indB` 三条 `refl` 也照旧成立。修法：把 `T₂` 加进导入列表。M19 与它的两个下游模块（M20、M21）重编通过，自身警告 0；
+  检查件 `CheckM19` / `CheckM20` / `CheckM21` 重编通过。
+  **教训**：顶层 `T₀` / `T₁` / `T₂` 开头大写，没导入时 Agda 不会报「不在作用域」，而是悄悄把它当成变量模式——只给一条警告。
+  按「退出码 0」判过的模块，可能一直带着这种警告。
+- 链门禁读出一条以前没记的：**M41 `TensorRankForced3GF3` 有 60 条自身警告，全是 stdlib 的弃用提示**（`≤-step`）。
+  换成 `m≤n⇒m≤1+n` 即可消除，但 15 个下游模块要重编，留给机器宽裕的时候做；链门禁对「弃用别名」一类放行并照常打印条数，其它自身警告算不通过。
+
+**新坑（这一块）**：
+
+- `.gitignore` 里有 `probes/`：任何层级叫这个名字的目录都会被静默忽略。归档目录名要避开它；搬完用 `git status --short --ignored` 确认没有被吞掉的文件。
+- bash 3.2（macOS 自带）会把紧跟在变量名后面的多字节字符读进变量名：`"失败 $fail（…"` 报 `fail…: unbound variable`。这种位置一律写 `${fail}`。
+- 给警告分类的正则第一版用了非捕获组又去取 `m.group(1)`——只要有自身警告就崩。用构造的日志做判别力自检抓到的
+  （空 / 只弃用 / 弃用加其它 / 别的模块的警告）。改了判据的脚本要用构造的输入验一遍，不能只看它在好模块上通过。
+- 仓库里的 in-repo 脚本可能悄悄依赖仓库外的路径（`gen_m55.py` 那行）。盘点要两种扫法并用：路径字面量（`/tmp/`、`~/`）与「import 的模块在仓库里能不能找到」。
 
 **它不改进什么**：什么都没有进内核；全空间的内核下界仍是 11。

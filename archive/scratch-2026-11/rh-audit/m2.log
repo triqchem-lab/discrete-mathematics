@@ -1,0 +1,13 @@
+Checking M2 (/private/tmp/rh-audit/mini2/M2.agda).
+/private/tmp/rh-audit/mini2/M2.agda:2.22-47: warning: -W[no]ModuleDoesntExport
+The module Data.Nat doesn't export the following:
+  toℕ
+when scope checking the declaration
+  open import Data.Nat using (ℕ; zero; suc; toℕ)
+
+/private/tmp/rh-audit/mini2/M2.agda:16.14-15: error: [UnequalTypes]
+The type
+  Fin 12
+is not a subtype of
+  Vec _A_25 _n_26
+when checking that the expression c has type Vec _A_25 _n_26

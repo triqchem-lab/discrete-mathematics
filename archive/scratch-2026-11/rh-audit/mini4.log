@@ -1,0 +1,17 @@
+Checking Mini4 (/private/tmp/rh-audit/mini/Mini4.agda).
+
+/private/tmp/rh-audit/mini/Mini4.agda:3.26-4.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)
+
+———— All done; warnings encountered ————————————————————————
+
+/private/tmp/rh-audit/mini/Mini4.agda:3.26-4.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)

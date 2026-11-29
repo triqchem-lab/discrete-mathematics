@@ -1,0 +1,16 @@
+.............................................................................................................................................../Users/zesheng/work/discrete-mathematics/engineering/oracle_tensor_rank_gf3.py:791: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankHK2GF3.agda' mode='r' encoding='utf-8'>
+  s = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............................................/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/zesheng/work/discrete-mathematics/engineering/wang_f3ext/certs/matrix_q03_n333_v1.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:425: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.btp'>
+  data = open(path, 'rb').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..s/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........s...

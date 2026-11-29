@@ -1,0 +1,11 @@
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/Additive/Catalyst.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/Additive/RankAnalysis.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/AdditiveCone/Encoding.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/CharacterPower.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/GrowthRow.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/Multiplicative/Character.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/SeparationWeights.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/TagEntropy.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/TagGrowth.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/TagOptimized.lean
+lean/OAI/OAI/LinearAlgebra/TensorSpectrum/TagWords.lean

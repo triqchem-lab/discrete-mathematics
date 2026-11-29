@@ -1,0 +1,4 @@
+lean/formalization.yaml
+lean/README.md
+lean/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Programs.lean
+lean/OAI/LinearAlgebra/MatrixMultiplication/Arithmetic/Exponent.lean

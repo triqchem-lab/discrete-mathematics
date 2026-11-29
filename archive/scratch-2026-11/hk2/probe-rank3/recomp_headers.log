@@ -1,0 +1,4 @@
+agda exit=0 (TensorRankIndexGF3.agda)
+agda exit=0 (TensorRankLadermanGF3.agda)
+agda exit=0 (TensorRankHK2GF3.agda)
+done

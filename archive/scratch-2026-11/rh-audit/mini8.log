@@ -1,0 +1,4 @@
+Checking Mini8 (/private/tmp/rh-audit/mini/Mini8.agda).
+/private/tmp/rh-audit/mini/Mini8.agda:8.14-15: error: [UnsolvedMetaVariables]
+Unsolved metas at the following locations:
+  /private/tmp/rh-audit/mini/Mini8.agda:8.14-15

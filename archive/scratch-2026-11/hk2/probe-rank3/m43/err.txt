@@ -1,0 +1,151 @@
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3bGF3.agda:223.302-306: error: [UnequalTerms]
+The terms
+  (T₂ ⊗ x) ⊕
+  Algebra.Solver.Ring.⟦
+  Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.rawRing
+  (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+   Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+  ⟧N
+  (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+   Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+  (Algebra.Solver.Ring.AlmostCommutativeRing.-raw-almostCommutative⟶
+   (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+    Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+  (λ x₁ y →
+     Relation.Nullary.Decidable.Core.dec⇒maybe
+     (x₁ Sovereign.Algebra.RingTheory.TritStdlibRing.≟ₜ y))
+  ((Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.rawRing
+    (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+     Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+    Algebra.Solver.Ring.*N
+    Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+    Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+   (Algebra.Solver.Ring.AlmostCommutativeRing.-raw-almostCommutative⟶
+    (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+     Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+   (λ x₁ y →
+      Relation.Nullary.Decidable.Core.dec⇒maybe
+      (x₁ Sovereign.Algebra.RingTheory.TritStdlibRing.≟ₜ y))
+   (TritSolver.Normal.con T₁)
+   ((Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.rawRing
+     (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+      Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+     Algebra.Solver.Ring.*N
+     Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+     Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+    (Algebra.Solver.Ring.AlmostCommutativeRing.-raw-almostCommutative⟶
+     (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+      Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+    (λ x₁ y →
+       Relation.Nullary.Decidable.Core.dec⇒maybe
+       (x₁ Sovereign.Algebra.RingTheory.TritStdlibRing.≟ₜ y))
+    (TritSolver.Normal.con T₂)
+    ((Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.rawRing
+      (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+       Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+      Algebra.Solver.Ring.*N
+      Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+      Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+     (Algebra.Solver.Ring.AlmostCommutativeRing.-raw-almostCommutative⟶
+      (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+       Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+     (λ x₁ y →
+        Relation.Nullary.Decidable.Core.dec⇒maybe
+        (x₁ Sovereign.Algebra.RingTheory.TritStdlibRing.≟ₜ y))
+     (TritSolver.Normal.con T₁)
+     (Algebra.Solver.Ring.0N
+      (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.rawRing
+       (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+        Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+      (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+       Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)
+      (Algebra.Solver.Ring.AlmostCommutativeRing.-raw-almostCommutative⟶
+       (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+        Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))
+      (λ x₁ y →
+         Relation.Nullary.Decidable.Core.dec⇒maybe
+         (x₁ Sovereign.Algebra.RingTheory.TritStdlibRing.≟ₜ y))))))
+  Data.Vec.Base.Vec.[]
+and
+  T₂
+are not equal at type Trit
+when checking that the expression refl has type
+(Data.Vec.N-ary.curryⁿ
+ TritSolver.⟦
+ proj₁
+ (Relation.Binary.Reflection.close
+  (Algebra.Structures.IsMagma.setoid
+   (Algebra.Structures.IsSemigroup.isMagma
+    (Algebra.Structures.IsMonoid.isSemigroup
+     (Algebra.Structures.IsCommutativeMonoid.isMonoid
+      (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+       (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+        (Algebra.Structures.IsCommutativeSemiring.isSemiring
+         (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+          (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+           (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+            Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+  TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+  TritSolver.correct 6
+  (λ a' r rw d f0 e →
+     (_ Algebra.Solver.Ring.:* _) _ _ a'
+     ((_ Algebra.Solver.Ring.:+ _) _ _
+      ((_ Algebra.Solver.Ring.:* _) _ _ r rw)
+      (:-
+       (_ Algebra.Solver.Ring.:* _) _ _
+       ((_ Algebra.Solver.Ring.:* _) _ _ d f0) e))
+     :=
+     (_ Algebra.Solver.Ring.:+ _) _ _
+     ((_ Algebra.Solver.Ring.:* _) _ _ r
+      ((_ Algebra.Solver.Ring.:* _) _ _ rw a'))
+     ((_ Algebra.Solver.Ring.:* _) _ _ d
+      (:- (_ Algebra.Solver.Ring.:* _) _ _ a' e))))
+ ⟧↓
+ Data.Vec.N-ary.$ⁿ
+ (x₁ Data.Vec.Base.Vec.∷
+  (x₂ Data.Vec.Base.Vec.∷
+   (x₃ Data.Vec.Base.Vec.∷
+    (x₄ Data.Vec.Base.Vec.∷
+     (x₅ Data.Vec.Base.Vec.∷
+      (x Data.Vec.Base.Vec.∷ Data.Vec.Base.Vec.[])))))))
+≡
+(Data.Vec.N-ary.curryⁿ
+ TritSolver.⟦
+ proj₂
+ (Relation.Binary.Reflection.close
+  (Algebra.Structures.IsMagma.setoid
+   (Algebra.Structures.IsSemigroup.isMagma
+    (Algebra.Structures.IsMonoid.isSemigroup
+     (Algebra.Structures.IsCommutativeMonoid.isMonoid
+      (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+       (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+        (Algebra.Structures.IsCommutativeSemiring.isSemiring
+         (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+          (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+           (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+            Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+  TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+  TritSolver.correct 6
+  (λ a' r rw d f0 e →
+     (_ Algebra.Solver.Ring.:* _) _ _ a'
+     ((_ Algebra.Solver.Ring.:+ _) _ _
+      ((_ Algebra.Solver.Ring.:* _) _ _ r rw)
+      (:-
+       (_ Algebra.Solver.Ring.:* _) _ _
+       ((_ Algebra.Solver.Ring.:* _) _ _ d f0) e))
+     :=
+     (_ Algebra.Solver.Ring.:+ _) _ _
+     ((_ Algebra.Solver.Ring.:* _) _ _ r
+      ((_ Algebra.Solver.Ring.:* _) _ _ rw a'))
+     ((_ Algebra.Solver.Ring.:* _) _ _ d
+      (:- (_ Algebra.Solver.Ring.:* _) _ _ a' e))))
+ ⟧↓
+ Data.Vec.N-ary.$ⁿ
+ (x₁ Data.Vec.Base.Vec.∷
+  (x₂ Data.Vec.Base.Vec.∷
+   (x₃ Data.Vec.Base.Vec.∷
+    (x₄ Data.Vec.Base.Vec.∷
+     (x₅ Data.Vec.Base.Vec.∷
+      (x Data.Vec.Base.Vec.∷ Data.Vec.Base.Vec.[])))))))
+----
+agda exit=42 (TensorRankForced3bGF3.agda)

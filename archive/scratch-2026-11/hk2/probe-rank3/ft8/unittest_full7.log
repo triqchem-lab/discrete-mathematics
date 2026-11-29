@@ -1,0 +1,29 @@
+........................................................................................................../Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/zesheng/work/discrete-mathematics/engineering/wang_f3ext/certs/matrix_q03_n333_v1.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:425: ResourceWarning: unclosed file <_io.BufferedReader name='/Users/zesheng/work/discrete-mathematics/engineering/wang_f3ext/certs/matrix_q03_n333_v1.btp'>
+  data = open(path, 'rb').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+............................................................../Users/zesheng/work/discrete-mathematics/engineering/oracle_tensor_rank_gf3.py:791: ResourceWarning: unclosed file <_io.TextIOWrapper name='/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankHK2GF3.agda' mode='r' encoding='utf-8'>
+  s = open(path, encoding="utf-8").read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.................................................sssss./Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:425: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.btp'>
+  data = open(path, 'rb').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..s/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........../Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check.py:74: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/wang-tensor-rank/real_cert_matrix_q02_n333.pb.txt' mode='r' encoding='utf-8'>
+  text = open(path, encoding='utf-8').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+.........s.......
+----------------------------------------------------------------------
+Ran 254 tests in 323.118s
+
+OK (skipped=7)
+[8] 爬山 restart 0: 最优失配 395/729
+[8] 有界爬山总最优: 395/729（种子 20261126, restarts 1, steps 200）
+[8] 注: 这只是预算固定的有界尝试; r ≤ 22 的存在性问题不由此判定
+反例 (0, 0) (0, 1) (0, 1) 2 1
+反例 (0, 0) (0, 1) (1, 1) 1 0
+exit=0

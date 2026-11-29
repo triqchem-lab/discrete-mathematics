@@ -1,0 +1,11 @@
+query=22464 store=11232 NEON=1
+A block kernel: blocks=400 lanes=6400 mismatches=0
+B orbit map (14 reps, dim-2-level table): gets=47928 (of which 183 with >9 rows) mismatches=0
+C probe-all (14 reps): trials=300 misses=231 mismatches=0
+bench-miss: scalar full scan 5882334 ns → 261.9 ns/probe; batched full scan 1879792 ns → 83.7 ns/probe (rc=-1)
+bench: table 14 reps (65208 keys), |q| = 3 → Get: batched 169230 ns, scalar 767233 ns (4.5x)
+bench-miss: scalar full scan 1651375 ns → 73.5 ns/probe; batched full scan 509791 ns → 22.7 ns/probe (rc=-1)
+bench: table 84 reps (334464 keys), |q| = 4 → Get: batched 168869 ns, scalar 1092913 ns (6.5x)
+bench-miss: scalar full scan 6766167 ns → 301.2 ns/probe; batched full scan 1378750 ns → 61.4 ns/probe (rc=-1)
+bench: table 266 reps (1131637 keys), |q| = 5 → Get: batched 161379 ns, scalar 1131210 ns (7.0x)
+OK

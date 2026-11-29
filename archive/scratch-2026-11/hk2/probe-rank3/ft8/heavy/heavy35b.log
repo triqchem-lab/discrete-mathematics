@@ -1,0 +1,376 @@
+Checking Sovereign.Algebra.LinearAlgebra.TensorRankLeaves3Heavy35GF3 (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3Heavy35GF3.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.35-41: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.43-49: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.51-57: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.41-47: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.49-55: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.57-63: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.47-53: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.55-61: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.63-69: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.53-59: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.61-67: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.69-75: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.85-91: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.75-81: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.83-89: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.81-87: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:401.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+———— All done; warnings encountered ————————————————————————
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.35-41: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.43-49: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.51-57: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.41-47: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.49-55: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.57-63: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.47-53: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.55-61: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.63-69: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.53-59: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.61-67: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.69-75: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.85-91: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.75-81: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.83-89: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.81-87: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:401.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+       76.60 real        73.82 user         2.11 sys
+          6293995520  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              798093  page reclaims
+                   0  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   3  voluntary context switches
+               19211  involuntary context switches
+        956033206713  instructions retired
+        249698547162  cycles elapsed
+          7128012224  peak memory footprint
+exit=0

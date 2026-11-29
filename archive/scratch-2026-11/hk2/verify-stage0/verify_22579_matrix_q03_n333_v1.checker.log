@@ -1,0 +1,50 @@
+problem=matrix_q03_n333 char=3 dims=(9,9,9)
+  dim=0 backtracking   count=1
+  dim=1 backtracking   count=3
+  dim=2 backtracking   count=10
+  dim=2 degenerate     count=4
+  dim=3 backtracking   count=10
+  dim=3 degenerate     count=74
+  dim=4 backtracking   count=165
+  dim=4 degenerate     count=101
+  dim=5 backtracking   count=106
+  dim=5 degenerate     count=160
+  dim=6 backtracking   count=38
+  dim=6 degenerate     count=41
+  dim=6 flatten        count=4
+  dim=6 forced         count=1
+  dim=7 backtracking   count=6
+  dim=7 flatten        count=7
+  dim=7 forced         count=1
+  dim=8 flatten        count=3
+  dim=9 flatten        count=1
+  dim=9: 核对 1 轨道, 累计 map=1
+  dim=8: 核对 3 轨道, 累计 map=4
+  dim=7: 核对 14 轨道, 累计 map=18
+  dim=6: 核对 84 轨道, 累计 map=102
+  dim=5: 核对 266 轨道, 累计 map=368
+  dim=4: 核对 266 轨道, 累计 map=634
+  dim=3: 核对 84 轨道, 累计 map=718
+  dim=2: 核对 14 轨道, 累计 map=732
+  dim=1: 核对 3 轨道, 累计 map=735
+  dim=0: 核对 1 轨道, 累计 map=736
+UNCONSTRAINED TENSOR RANK LOWER BOUND: 17
+OK. 已核对 736 轨道: {'flatten': 15, 'forced': 2, 'backtracking': 339, 'degenerate': 380}; forced 路径 {'c': 2}; backtracking 路径 {'nodes': 22520923, 'c': 339}
+       38.99 real        37.52 user         2.29 sys
+           425623552  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              602203  page reclaims
+                 393  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 415  voluntary context switches
+               55094  involuntary context switches
+        288170485413  instructions retired
+         53414863475  cycles elapsed
+           416957184  peak memory footprint

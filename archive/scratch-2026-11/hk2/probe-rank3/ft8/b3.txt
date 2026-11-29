@@ -1,0 +1,1 @@
+line-bound {d} B A {r} ρ = SL-sum-rank {A

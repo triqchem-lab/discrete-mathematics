@@ -1,0 +1,2 @@
+    trans (TB-ix B (A fzero) y z)
+          (trans (sym (rank-eq ρ fzero y z))

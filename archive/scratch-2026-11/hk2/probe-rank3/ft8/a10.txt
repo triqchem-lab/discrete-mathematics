@@ -1,0 +1,1 @@
+  h′ q x = trans (cong (λ j → ra ρ (skip i₀ j) x) (unskip-skip i₀ (f (fsuc q)) (ne q))) (h (fsuc q) x)

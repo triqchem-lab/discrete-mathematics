@@ -1,0 +1,19 @@
+递归节点 + 变体 B/C 需要补递归的 forced/degenerate 节点: 查询 58974 条
+forced/degenerate 节点的孩子: 查询 50479 条
+codim 0 (V 维 9): 证书 [17] | A: [11] | B: [11] | C: [11]
+codim 1 (V 维 8): 证书 [16] | A: [10] | B: [10] | C: [10]
+codim 2 (V 维 7): 证书 [15] | A: [9, 11, 15] | B: [9] | C: [9]
+codim 3 (V 维 6): 证书 [13, 14, 15] | A: [8, 10, 13, 14] | B: [8, 11] | C: [8, 10, 11]
+codim 4 (V 维 5): 证书 [12, 13, 14] | A: [7, 9, 10, 11, 12, 13] | B: [7, 10] | C: [7, 9, 10]
+codim 5 (V 维 4): 证书 [10, 11, 12, 13] | A: [6, 8, 9, 10, 12, 13] | B: [6, 8, 9] | C: [6, 8, 9]
+codim 6 (V 维 3): 证书 [9, 10, 11, 12, 13] | A: [5, 7, 8, 9, 10, 11, 12] | B: [5, 7, 8, 9, 10, 11] | C: [5, 7, 8, 9, 10, 11, 12]
+codim 7 (V 维 2): 证书 [6, 8, 9, 10, 11, 12] | A: [4, 6, 7, 9, 10] | B: [4, 6, 7, 9, 10] | C: [4, 6, 7, 9, 10]
+codim 8 (V 维 1): 证书 [3, 6, 9] | A: =[3, 6, 9] | B: =[3, 6, 9] | C: =[3, 6, 9]
+变体 A 与证书不一致的轨道数: 330 [(8, 7, 'backtracking', 8, 7), (11, 7, 'backtracking', 10, 4), (13, 7, 'backtracking', 11, 7), (14, 7, 'backtracking', 10, 7), (16, 7, 'backtracking', 11, 7), (17, 7, 'backtracking', 12, 10)]
+codim 2: 递归+flatten 补不回来的 forced/degenerate 轨道 4 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('degenerate', 15, 9), 4)]
+codim 3: 递归+flatten 补不回来的 forced/degenerate 轨道 74 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('degenerate', 14, 8), 72), (('degenerate', 14, 11), 2)]
+codim 4: 递归+flatten 补不回来的 forced/degenerate 轨道 101 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('degenerate', 13, 7), 94), (('degenerate', 13, 10), 4), (('degenerate', 12, 7), 3)]
+codim 5: 递归+flatten 补不回来的 forced/degenerate 轨道 160 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('degenerate', 12, 6), 58), (('degenerate', 13, 9), 44), (('degenerate', 13, 6), 29), (('degenerate', 12, 9), 24), (('degenerate', 12, 8), 5)]
+codim 6: 递归+flatten 补不回来的 forced/degenerate 轨道 42 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('degenerate', 12, 8), 17), (('degenerate', 11, 8), 15), (('degenerate', 11, 5), 3), (('degenerate', 12, 5), 3), (('degenerate', 9, 5), 2)]
+codim 7: 递归+flatten 补不回来的 forced/degenerate 轨道 1 个; (kind, 证书界, 递归+flatten) 计数前几名: [(('forced', 9, 4), 1)]
+exit=0

@@ -1,0 +1,30 @@
+Checking Sovereign.Algebra.LinearAlgebra.Matrix3Factor23ScratchW (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor23ScratchW.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)

@@ -1,0 +1,1 @@
+                    cases.append('%s h → ⊥-elim (idx-absurd %d %d ≤-refl h)' % (fin(i), max_idx + 1, i))

@@ -1,0 +1,47 @@
+TensorRankLeaves3TreeGF3 exit=0 自身警告/错误=0  34.72 real 33.13 user 1.28 sys  4589223936 maximum resident set size 
+TensorRankLeaves3DegenerateGF3 exit=0 自身警告/错误=0  2.94 real 2.48 user 0.30 sys  947519488 maximum resident set size 
+TensorRankLeaves3FlatGF3 exit=0 自身警告/错误=0  2.38 real 2.10 user 0.27 sys  778665984 maximum resident set size 
+---- 重条目分册 ----
+TensorRankLeaves3Heavy32GF3 exit=0 自身警告/错误=0 12.3 秒 峰值 2.31 GB
+TensorRankLeaves3Heavy35DataGF3 exit=0 自身警告/错误=0 4.3 秒 峰值 1.28 GB
+TensorRankLeaves3Heavy35Part0GF3 exit=0 自身警告/错误=0 16.8 秒 峰值 3.07 GB
+TensorRankLeaves3Heavy35Part1GF3 exit=0 自身警告/错误=0 25.3 秒 峰值 3.46 GB
+TensorRankLeaves3Heavy35Part2GF3 exit=0 自身警告/错误=0 27.4 秒 峰值 3.19 GB
+TensorRankLeaves3Heavy35GF3 exit=0 自身警告/错误=0 4.2 秒 峰值 1.56 GB
+TensorRankLeaves3Heavy36DataGF3 exit=0 自身警告/错误=0 4.9 秒 峰值 1.28 GB
+TensorRankLeaves3Heavy36Part0GF3 exit=0 自身警告/错误=0 18.6 秒 峰值 3.29 GB
+TensorRankLeaves3Heavy36Part1GF3 exit=0 自身警告/错误=0 25.2 秒 峰值 3.85 GB
+TensorRankLeaves3Heavy36Part2GF3 exit=0 自身警告/错误=0 26.6 秒 峰值 3.87 GB
+TensorRankLeaves3Heavy36GF3 exit=0 自身警告/错误=0 4.0 秒 峰值 1.46 GB
+TensorRankLeaves3Heavy39DataGF3 exit=0 自身警告/错误=0 4.7 秒 峰值 1.28 GB
+TensorRankLeaves3Heavy39Part0GF3 exit=0 自身警告/错误=0 19.9 秒 峰值 2.90 GB
+TensorRankLeaves3Heavy39Part1GF3 exit=0 自身警告/错误=0 14.5 秒 峰值 2.47 GB
+TensorRankLeaves3Heavy39Part2GF3 exit=0 自身警告/错误=0 25.3 秒 峰值 4.03 GB
+TensorRankLeaves3Heavy39GF3 exit=0 自身警告/错误=0 4.0 秒 峰值 1.62 GB
+TensorRankLeaves3Heavy40GF3 exit=0 自身警告/错误=0 14.4 秒 峰值 2.48 GB
+TensorRankLeaves3Heavy41GF3 exit=0 自身警告/错误=0 14.5 秒 峰值 2.52 GB
+TensorRankLeaves3Heavy43GF3 exit=0 自身警告/错误=0 17.4 秒 峰值 2.58 GB
+TensorRankLeaves3Heavy44GF3 exit=0 自身警告/错误=0 8.1 秒 峰值 1.55 GB
+TensorRankLeaves3Heavy45DataGF3 exit=0 自身警告/错误=0 4.9 秒 峰值 1.28 GB
+TensorRankLeaves3Heavy45Part0GF3 exit=0 自身警告/错误=0 22.2 秒 峰值 3.33 GB
+TensorRankLeaves3Heavy45Part1GF3 exit=0 自身警告/错误=0 13.2 秒 峰值 2.63 GB
+TensorRankLeaves3Heavy45Part2GF3 exit=0 自身警告/错误=0 22.6 秒 峰值 3.54 GB
+TensorRankLeaves3Heavy45GF3 exit=0 自身警告/错误=0 4.2 秒 峰值 1.48 GB
+TensorRankLeaves3Heavy49GF3 exit=0 自身警告/错误=0 8.5 秒 峰值 1.81 GB
+TensorRankLeaves3Heavy50GF3 exit=0 自身警告/错误=0 7.7 秒 峰值 1.83 GB
+TensorRankLeaves3Heavy55GF3 exit=0 自身警告/错误=0 25.3 秒 峰值 3.19 GB
+TensorRankLeaves3Heavy58GF3 exit=0 自身警告/错误=0 16.0 秒 峰值 2.32 GB
+TensorRankLeaves3Heavy60GF3 exit=0 自身警告/错误=0 8.0 秒 峰值 1.76 GB
+TensorRankLeaves3Heavy65DataGF3 exit=0 自身警告/错误=0 5.1 秒 峰值 1.28 GB
+TensorRankLeaves3Heavy65Part0GF3 exit=0 自身警告/错误=0 15.9 秒 峰值 2.25 GB
+TensorRankLeaves3Heavy65Part1GF3 exit=0 自身警告/错误=0 11.6 秒 峰值 1.97 GB
+TensorRankLeaves3Heavy65Part2GF3 exit=0 自身警告/错误=0 21.1 秒 峰值 3.24 GB
+TensorRankLeaves3Heavy65GF3 exit=0 自身警告/错误=0 4.0 秒 峰值 1.43 GB
+TensorRankLeaves3Heavy69GF3 exit=0 自身警告/错误=0 8.1 秒 峰值 1.81 GB
+TensorRankLeaves3Heavy70GF3 exit=0 自身警告/错误=0 16.0 秒 峰值 2.40 GB
+TensorRankLeaves3Heavy88GF3 exit=0 自身警告/错误=0 6.5 秒 峰值 1.56 GB
+---- 检查件 ----
+CheckTensorRankTransport exit=0 自身警告/错误行数 0
+CheckTensorRankLeaves3Rest exit=0 自身警告/错误行数 0
+CheckTensorRankLeaves3Heavy exit=0 自身警告/错误行数 0
+done

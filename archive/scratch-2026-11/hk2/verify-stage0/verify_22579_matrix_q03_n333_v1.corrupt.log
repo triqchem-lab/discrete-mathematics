@@ -1,0 +1,37 @@
+problem=matrix_q03_n333 char=3 dims=(9,9,9)
+  dim=0 backtracking   count=1
+  dim=1 backtracking   count=3
+  dim=2 backtracking   count=10
+  dim=2 degenerate     count=4
+  dim=3 backtracking   count=10
+  dim=3 degenerate     count=74
+  dim=4 backtracking   count=165
+  dim=4 degenerate     count=101
+  dim=5 backtracking   count=106
+  dim=5 degenerate     count=160
+  dim=6 backtracking   count=38
+  dim=6 degenerate     count=41
+  dim=6 flatten        count=4
+  dim=6 forced         count=1
+  dim=7 backtracking   count=6
+  dim=7 flatten        count=7
+  dim=7 forced         count=1
+  dim=8 flatten        count=3
+  dim=9 flatten        count=1
+  dim=9: 核对 1 轨道, 累计 map=1
+  dim=8: 核对 3 轨道, 累计 map=4
+  dim=7: 核对 14 轨道, 累计 map=18
+  dim=6: 核对 84 轨道, 累计 map=102
+  dim=5: 核对 266 轨道, 累计 map=368
+  dim=4: 核对 266 轨道, 累计 map=634
+  dim=3: 核对 84 轨道, 累计 map=718
+  dim=2: 核对 14 轨道, 累计 map=732
+  dim=1: 核对 3 轨道, 累计 map=735
+Traceback (most recent call last):
+  File "/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check_fq.py", line 584, in <module>
+    sys.exit(main(sys.argv))
+             ~~~~^^^^^^^^^^
+  File "/Users/zesheng/work/discrete-mathematics/engineering/wang_cert_check_fq.py", line 560, in main
+    assert ok, f"orbit {o['index']}: backtracking kernel rejected: {reason}"
+           ^^
+AssertionError: orbit 735: backtracking kernel rejected: claim > proved

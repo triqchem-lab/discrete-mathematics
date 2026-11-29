@@ -1,0 +1,71 @@
+Checking Sovereign.Algebra.LinearAlgebra.Matrix12QSeparating (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix12QSeparating.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/AdjacencyMatrix.agda:27.3-31.10: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF9 doesn't export the
+following:
+  gf9-zero-mulˡ
+  gf9-zero-mulʳ
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF9 using (GF9; gf9-zero;
+                                                      gf9-one; _+gf9_; _*gf9_; +gf9-assoc;
+                                                      +gf9-comm; +gf9-identityˡ; +gf9-identityʳ;
+                                                      *gf9-assoc; *gf9-comm; *gf9-identityˡ;
+                                                      *gf9-identityʳ; gf9-zero-mulˡ; gf9-zero-mulʳ)
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/AdjacencyMatrix.agda:27.3-31.10: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF9 doesn't export the
+following:
+  gf9-zero-mulˡ
+  gf9-zero-mulʳ
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF9 using (GF9; gf9-zero;
+                                                      gf9-one; _+gf9_; _*gf9_; +gf9-assoc;
+                                                      +gf9-comm; +gf9-identityˡ; +gf9-identityʳ;
+                                                      *gf9-assoc; *gf9-comm; *gf9-identityˡ;
+                                                      *gf9-identityʳ; gf9-zero-mulˡ; gf9-zero-mulʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix12QSeparating.agda:49.16-50.65: error: [UnequalTypes]
+The type
+  (i₁ : Fin _n_54) →
+  lookup
+  (tabulate
+   (λ r →
+      tabulate (λ c → qδ (eqN (toℕ r) (toℕ i)) (eqN (toℕ c) (toℕ k)))))
+  i₁
+  ≡ tabulate (λ c → qδ (eqN (toℕ i₁) (toℕ i)) (eqN (toℕ c) (toℕ k)))
+is not a subtype of
+  _x_52 ≡ _y_53
+when checking that the expression
+lookup∘tabulate
+(λ r →
+   tabulate (λ c → qδ (eqN (toℕ r) (toℕ i)) (eqN (toℕ c) (toℕ k))))
+has type _x_52 ≡ _y_53

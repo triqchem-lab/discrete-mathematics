@@ -1,0 +1,6 @@
+TensorRankLeaves3Heavy39DataGF3 exit=0 自身警告/错误=0 重编模块数=1  4.69 real 4.28 user 0.37 sys  1314406400 maximum resident set size 
+TensorRankLeaves3Heavy39Part0GF3 exit=0 自身警告/错误=0 重编模块数=1  19.77 real 18.47 user 0.96 sys  3277815808 maximum resident set size 
+TensorRankLeaves3Heavy39Part1GF3 exit=0 自身警告/错误=0 重编模块数=1  13.52 real 12.93 user 0.45 sys  2423668736 maximum resident set size 
+TensorRankLeaves3Heavy39Part2GF3 exit=0 自身警告/错误=0 重编模块数=1  24.04 real 22.79 user 1.11 sys  4467556352 maximum resident set size 
+TensorRankLeaves3Heavy39GF3 exit=0 自身警告/错误=0 重编模块数=1  3.78 real 3.28 user 0.36 sys  1613955072 maximum resident set size 
+done

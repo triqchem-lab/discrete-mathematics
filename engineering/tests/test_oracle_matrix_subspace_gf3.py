@@ -33,7 +33,7 @@
              证书 d = 3 的 18 条回溯重条目（轨道 32 / 35 / 36 / 39 / 40 / 41 / 43 / 44 / 45 / 49 / 50 / 55 / 58 / 60 / 65 / 69 / 70 / 88）:
              叶子数 ≤ 1000 的 13 条单独一个模块（写法同轻条目）; 其余 5 条 = 共享数据 + 3 个树模块（每个 ≤ 1000 片叶子, 带自己叶子的定义）
              + 主模块（★★ V-bound）; 拆开是为了编译的峰值内存（全库门禁默认 8 路并行）
-  · 检查件 : ~/work/checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）
+  · 检查件 : engineering/kernel_checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3FlatGF3.agda（M57; 实例, 生成器）
              证书 d = 3 的 4 条 flatten 条目（轨道 18 / 21 / 26 / 42 ≥ 9, SubMatrix e = 3）: ★★ V-bound
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLeaves3TreeGF3.agda（M55; 实例, 生成器）
@@ -41,11 +41,11 @@
              界 10 / 10 / 10 / 10 / 10 / 10 / 12 / 11 / 11 / 12 / 12 / 12 / 13 / 13 / 13）: ★★ V₂₃-bound … V₁₀₁-bound;
              M49 的增补（tab₁ / tab₂ / tab₃ 与单射引理、kids / kids-tab / upto）
   · 生成器 : engineering/gen_tensor_rank_leaves/（gen_m53 / gen_m55 + m55_emit / gen_m56 / gen_m57 / build_heavy.sh）
-  · 检查件 : ~/work/checks/CheckTensorRankTransport.agda（M49 增补 / M54 / M55）、
-             ~/work/checks/CheckTensorRankLeaves3Rest.agda（M56 / M57）、~/work/checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）、
-             ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
-             ~/work/checks/CheckMatrix3F27.agda、~/work/checks/CheckTensorRankForced3.agda、
-             ~/work/checks/CheckTensorRankForced3b.agda、~/work/checks/CheckTensorRankForcedExact.agda（不在仓库里）
+  · 检查件 : engineering/kernel_checks/CheckTensorRankTransport.agda（M49 增补 / M54 / M55）、
+             engineering/kernel_checks/CheckTensorRankLeaves3Rest.agda（M56 / M57）、engineering/kernel_checks/CheckTensorRankLeaves3Heavy.agda（重条目分册）、
+             engineering/kernel_checks/CheckMatrix3Subspace.agda、engineering/kernel_checks/CheckMatrix3SliceRank.agda、
+             engineering/kernel_checks/CheckMatrix3F27.agda、engineering/kernel_checks/CheckTensorRankForced3.agda、
+             engineering/kernel_checks/CheckTensorRankForced3b.agda、engineering/kernel_checks/CheckTensorRankForcedExact.agda（在 `engineering/kernel_checks/`，不属于库）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且非空转（枚举总数、负对照的反例数 > 0）;
@@ -1162,7 +1162,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 
     def test_check_file_readings(self):
-        # 检查件 ~/work/checks/CheckMatrix3Subspace.agda: w 的八个生成元、Laderman 里迹为零的首因子
+        # 检查件 engineering/kernel_checks/CheckMatrix3Subspace.agda: w 的八个生成元、Laderman 里迹为零的首因子
         M = self.mod
         g = M.traceless_gens()
         I3 = tuple(1 if i == j else 0 for i in range(3) for j in range(3))
@@ -1180,20 +1180,20 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         traces = [M.trace(u) for u in first]
         self.assertEqual(traces, [1, 1, 1, 0, 2, 0, 2, 1, 1, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0])
         self.assertEqual(traces.count(0), 12)
-        # 检查件 ~/work/checks/CheckMatrix3SliceRank.agda: E₀₀ 的切片是 3 个块各一项
+        # 检查件 engineering/kernel_checks/CheckMatrix3SliceRank.agda: E₀₀ 的切片是 3 个块各一项
         E00 = e(0, 0)
         rows = M.slice_rows(E00)
         self.assertEqual(sorted(sum(r) for r in rows), [0, 0, 0, 0, 0, 0, 1, 1, 1])
         self.assertEqual(M.O.gf3_rank([tuple(r) for r in rows]), 3)
         self.assertEqual(M.O.gf3_rank([tuple(r) for r in M.slice_rows(I3)]), 9)
-        # 检查件 ~/work/checks/CheckMatrix3F27.agda: 内核归约出的 N = 1; 逐个指出是哪一项
+        # 检查件 engineering/kernel_checks/CheckMatrix3F27.agda: 内核归约出的 N = 1; 逐个指出是哪一项
         # 落在 W 里的是第 15 项: 首因子 000201200 = 2·E₁₀ + E₁₂ + 2·E₂₀（实测; 我先猜的是第 6 项）
         self.assertEqual([k for k, u in enumerate(first) if M.in_W(u)], [15])
         self.assertEqual("".join(map(str, first[15])), "000201200")
         self.assertEqual(M.eqs(I3), (0, 0, 2))                       # I₃ 不在 W 里（第三条方程）
         self.assertEqual([M.eqs(M.w_gen(sv)) for sv in range(6)], [(0, 0, 0)] * 6)
         self.assertEqual(M.w_gen(0), (1, 0, 0, 0, 0, 0, 1, 0, 2))      # E₀₀ + E₂₀ − E₂₂
-        # 检查件 ~/work/checks/CheckTensorRankForced3.agda 的读数: T₅ (δ₀) (2,0) (1,0) = 1; 初等机制给 4, 强制积给 9
+        # 检查件 engineering/kernel_checks/CheckTensorRankForced3.agda 的读数: T₅ (δ₀) (2,0) (1,0) = 1; 初等机制给 4, 强制积给 9
         self.assertEqual(M.t5(0, (2, 0), (1, 0)), 1)
         self.assertEqual(M.t5(0, (2, 0), (2, 0)), 0)                      # [b = k] 把它挡掉
         self.assertEqual(M.V5[0], (0, 0, 0, 0, 0, 1, 0, 2, 0))             # E₁₂ + 2·E₂₁
@@ -1201,7 +1201,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.residual_closed(0, 2, 0, 0, [[0] * 3 for _ in range(3)]), 0)   # E = 0: (2,0) 处 T₅ 为 0
         self.assertEqual(M.residual_closed(0, 2, 0, 0, [[1] * 3 for _ in range(3)]), 2)   # −E = 2
         self.assertEqual(M.residual_closed(1, 2, 0, 0, [[1] * 3 for _ in range(3)]), 1)   # x = 1 处不受未知量影响
-        # 检查件 ~/work/checks/CheckTensorRankForced3b.agda 的读数: T₂₀ (δ₀) (0,0) (2,0) = 2; 初等机制给 5, 强制积给 12
+        # 检查件 engineering/kernel_checks/CheckTensorRankForced3b.agda 的读数: T₂₀ (δ₀) (0,0) (2,0) = 2; 初等机制给 5, 强制积给 12
         # （y = (a, b) 的 a 是 A 的列、z = (k′, k) 的 k′ 是 A 的行 —— 我第一次把取 2 的位置写成了 y = (2,0), 程序算出是 0）
         self.assertEqual(M.t20(0, (0, 0), (2, 0)), 2)
         self.assertEqual(M.t20(0, (2, 0), (2, 0)), 0)                     # (行 2, 列 2) 上 B₂₀ 0 为 0
@@ -1216,7 +1216,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.residual_closed20(0, 2, 1, O), [2, 2, 2])
         self.assertEqual(M.residual_closed20(2, 2, 1, O), [0, 1, 0])
         self.assertEqual(M.residual_closed20(1, 1, 1, O), [0, 1, 0])
-        # 检查件 ~/work/checks/CheckTensorRankForcedExact.agda 的读数: 第 0 项 (块 0, 列 0) 的三个因子
+        # 检查件 engineering/kernel_checks/CheckTensorRankForcedExact.agda 的读数: 第 0 项 (块 0, 列 0) 的三个因子
         terms = M.terms_from_pieces(M.PIECES20, 3)
         self.assertEqual(terms[0], ((1, 0, 0), M.H.eye(2, 0), M.H.eye(1, 0)))      # c₀ ⊗ [a = 2][b = 0] ⊗ [k′ = 1][k = 0]
         self.assertEqual(terms[3], ((2, 0, 0), M.H.eye(0, 0), M.H.eye(2, 0)))      # 2c₀ ⊗ [a = 0][b = 0] ⊗ [k′ = 2][k = 0]

@@ -1,0 +1,2 @@
+unskip-skip (fsuc i₀) fzero ne = refl
+unskip-skip (fsuc i₀) (fsuc i) ne = 

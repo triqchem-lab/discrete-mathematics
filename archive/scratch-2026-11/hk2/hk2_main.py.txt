@@ -1,0 +1,75 @@
+def main():
+    n1 = check_structure_constants()
+    n2 = check_matrices()
+    n3 = check_two_paths_agree_on_basis()
+    print("判据一 (结构常数, 64 个指标三元组): %d 次全部成立" % n1)
+    print("判据二 (6561 组输入 × 4 输出, 普通矩阵乘法): %d 次全部成立" % n2)
+    print("两路会合 (16 对基矩阵 × 4 输出): %d 次逐值一致" % n3)
+    basis4, fires4 = check_span_construction()
+    tested5, cap_fires, cap_ok = check_span_capacity()
+    print("M16-B 张成构造 (Strassen 分解): 标准基落在张成里 %d/16; 原像复原 %d/1600" % (basis4, fires4))
+    print("M16-B 张成容量 (r = 3 的 %d 组随机生成元无一张出全部标准基; 对照 r = 4: 标准基 %d/4 在张成里; 计数判据): %d 次核对"
+          % (cap_fires, cap_ok, tested5))
+    n6 = check_tensor_product()
+    n7 = check_tensor_product_matrices()
+    n8 = check_rank_one_and_certificate()
+    print("M16-C 张量积分解 (Strassen⊗Strassen = ⟨4,4,4⟩ 49 项): 结构常数 %d/4096; 随机 4×4 矩阵独立路径 %d/%d"
+          % (n6, n7, 300 * 16))
+    print("M16-C rank-one + 有限证书 7^6 ≤ 2^17 (及 (7^k)^6 ≤ (2^k)^17, k ≤ 7): %d 次核对" % n8)
+    n9, f9 = check_savings()
+    print("M16-D 严格节省: %d 次核对; 其中「下半 + 节省 ⟹ 9q < 4p」的蕴含实际触发 %d 次" % (n9, f9))
+    p_n, p_ok = check_m22_pull()
+    i_n, i_ok, i_fixed = check_m22_invar()
+    r_n, r_ok, rs_n, rs_ok, r_neg = check_m22_restrict()
+    s_n, s_swap, s_rot = check_m22_sym()
+    print("M22 rank-pull (全部 64 个 g : Fin 3 → Fin 4 × 48 个三元组): %d/%d" % (p_ok, p_n))
+    print("M22 rank-invar (置换 g 与 g⁻¹: 先拉回再搬回 = 原分解) %d/%d; 负对照: 非置换 g 时能把恒等式恢复的 h 有 %d 个(应为 0)"
+          % (i_ok, i_n, i_fixed))
+    print("M22 rank-restrict (随机 s, 恒等式) %d/%d; 三线性型意义(普通矩阵乘法独立路径) %d/%d; "
+          "负对照(s = 2·e_{x₀}: 限制值 = 2·T(x₀,y,z) ≠ T(x₀,y,z), 应为 8 次) %d 次" % (r_ok, r_n, rs_ok, rs_n, r_neg))
+    print("M22 rank-swap / rank-rot (64 个三元组): %d/%d, %d/%d" % (s_swap, s_n, s_rot, s_n))
+    # M23 / M24: Hopcroft–Kerr 的 2×2 排除论证
+    hk_n, hk_ok, hk_bad = check_hk2_residual()
+    hk_tab, hk_tried, hk_wrong, hk_rank1 = hk2_classify_all()
+    hk_e = check_hk2_end_to_end(hk_tab)
+    print("M24 forced product 残差: 四个权重给出 δ₂, δ₃, −δ₀, −δ₁ —— %d/%d (6561 组 (u,v) × 4); "
+          "负对照(λ₃ 漏掉 v₂·δ(d,3): 在 y = 3 处出错) %d 组"
+          % (hk_ok, hk_n, hk_bad))
+    print("M24 超平面分类: 80 个非零泛函 %d 个有 (P,Q) 见证(共试探 %d 对, 实际用到 %d 对); "
+          "负对照((P,Q) = (I,I) 对多少个泛函不成立) %d 个; 计数: ℓ 的矩阵秩 1 的 %d 个、可逆的 %d 个"
+          "(只是计数, 不是「两个轨道」的证明)"
+          % (len(hk_tab), hk_tried, len(set(hk_tab.values())), hk_wrong, hk_rank1, len(hk_tab) - hk_rank1))
+    print("M24 端到端(Strassen 的 7 项各当一次 i₀): 限制 %d/%d, 搬到 K %d/%d, 两次规范化后的残差 %d/%d, 残差权重 %d/%d"
+          % (hk_e[1], hk_e[0], hk_e[2], hk_e[0], hk_e[3], hk_e[0], hk_e[4], hk_e[0]))
+    # 先算后验纪律: 前提成立数必须 > 0, 否则上面的「全部成立」是空转
+    assert p_n == 64 * 3 * 16 and p_ok == p_n
+    assert i_n > 0 and i_ok == i_n and i_fixed == 0
+    assert r_n > 0 and r_ok == r_n and rs_n > 0 and rs_ok == rs_n and r_neg == 8
+    assert s_n == 64 and s_swap == s_rot == 64
+    assert hk_n == 6561 * 4 and hk_ok == hk_n and hk_bad > 0
+    assert len(hk_tab) == 80 and hk_wrong > 0
+    assert hk_e[0] == 7 and hk_e[1] == hk_e[2] == hk_e[3] == hk_e[4] == 7
+    # 与 M13 头注一致的账本: 恰 7 项
+    assert len(ALPHA) == len(BETA) == len(C) == 7
+    # 分类表: 与 Agda 件里的生成块对账 / 重新生成
+    if "--hk2-table" in sys.argv:
+        i = sys.argv.index("--hk2-table")
+        tgt = sys.argv[i + 1] if len(sys.argv) > i + 1 else HK2_AGDA
+        text = emit_hk2_table(hk_tab)
+        if tgt == "-":
+            sys.stdout.write(text)
+        else:
+            write_hk2_table(tgt, text)
+        return 0
+    if os.path.exists(HK2_AGDA):
+        same, msg = verify_hk2_table(HK2_AGDA, emit_hk2_table(hk_tab))
+        print("M24 分类表对账(%s): %s" % (os.path.basename(HK2_AGDA), msg))
+        assert same
+    if len(sys.argv) > 1:
+        with open(sys.argv[1], "w", encoding="utf-8") as fh:
+            fh.write("\n".join(emit_clauses()) + "\n")
+        print("已发射 64 条 refl 子句 →", sys.argv[1])
+    print("TensorRankGF3 oracle: ALL_PASS")
+    return 0
+
+

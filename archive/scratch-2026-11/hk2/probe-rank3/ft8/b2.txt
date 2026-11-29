@@ -1,0 +1,1 @@
+line-bound B A ρ = SL-sum-rank {A = par B (A fzero)} {m = r} (record { sb = λ i y → (ra ρ i fzero) ⊗ (rb ρ i y) ; sc = rc ρ ; slice-eq = prf })

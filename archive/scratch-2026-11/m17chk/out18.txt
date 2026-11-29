@@ -1,0 +1,27 @@
+Checking CheckM18 (/private/tmp/m17chk/CheckM18.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/private/tmp/m17chk/CheckM18.agda:25.40-44: error: [UnequalTypes]
+The type
+  ℕ
+is not a subtype of
+  Fin 1
+when checking that the expression zero has type Fin 1

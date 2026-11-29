@@ -513,7 +513,7 @@ sha256  03efce71b9add1684694501ea0af20c251da74e42549868d515a5b76dcf370ff  matrix
 sha256  376e8b43f40cc69e3e33d5455bfda8274f40f0ad83a6a4a92490580fe1dcae5a  matrix_q03_n333_v3.btp
 ```
 
-重跑核验：`bash engineering/wang_f3ext/verify.sh ~/work/wang-f3-certs/matrix_q03_n333_v3.pb.txt`。
+重跑核验：`bash engineering/wang_f3ext/verify.sh engineering/wang_f3ext/certs/matrix_q03_n333_v3.pb.txt`。
 
 内存：这台机器 16 GB，跑到 dim 3–2 时交换区已被占到约 5.5 GB。C 段第一次起跑（步数 5e7）内存涨到 6.4 GB 时我把它停了，
 改成步数 3e7 并挂一个「RSS 超过 8.5 GB 就停」的哨兵再跑。轨道表在低维要放全部 736 条轨道，扇出 4 时约 3.6 GB，
@@ -641,7 +641,7 @@ K 上 forced product。两点与框架不同，都是诚实的差别：
 **诚实边界**：证书界是下界，不是受限制张量的真实秩；「零违规」只针对按证书界写出的约束。
 没找到 ≠ 不存在（F₂ 上同类枚举可行是因为空间只有 511 个点，F₃ 有 9,841 个）。
 查表件依赖上游的 `OrbitMap`，本节没有新增对 `OrbitMap` 本身的验证（证据是 §6 的对拍与上游自测）。
-探索性脚本与会话日志在仓库外 `~/work/checks/probe-capacity/`（会话级，原样保存）。
+探索性脚本与会话日志在 `engineering/kernel_checks/probe-capacity/`（库外，会话级，原样保存）。
 **它不改进什么**：没有新的下界，没有新的内核定理。
 
 ## 8. 踩坑记录
@@ -746,7 +746,9 @@ K 上 forced product。两点与框架不同，都是诚实的差别：
 | 上游框架 | `github.com/wcgbg/tensor-rank-lower-bound` @ `9db3d21`（公开证书走 Git LFS） |
 
 Release 里另有：v2 / v3 两次续跑的日志、核对日志，以及几份一次性的诊断程序源码。
-**没有**上传的：本机 `/tmp` 下各次实验的中间产物与插桩二进制（数字都已抄进本 README）。
+本机 `/tmp` 下各次实验的**源码**（调试程序、流水线脚本、对拍脚本）2026-11-29 起在 `archive/scratch-2026-11/` 的
+`wang-shim/`、`wang-f3-fast/`、`wang-det/`、`hk2/probe/`（当历史记录看，脚本里的绝对路径没有改）；
+**没有**上传的只剩插桩二进制与中间产物（数字都已抄进本 README）。
 
 ### 10.2 步骤
 

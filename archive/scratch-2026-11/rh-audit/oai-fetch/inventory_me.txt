@@ -1,0 +1,177 @@
+文件数 555  总行数 263011
+
+== 各目录: 文件 / 行数 ==
+  12929    16  Assembly
+  10266    14  Packing
+  10204    19  Routing
+   9643    15  Processor
+   9073    12  BatchDescent
+   7734    11  Assembly/History
+   4816     8  Routing/Uniform
+   4568    10  Transcript/Protocol
+   4540     9  Diagonal
+   4450     6  Sphere/Print
+   4402     9  Prices
+   4390     8  Sphere/General
+   4295    12  Spectral
+   4103     5  Assembly/Restore
+   4083     7  Sphere
+   4076     6  Prices/Motion
+   4035     7  Valued
+   4019     6  Rounds/Contraction
+   4013    10  Rounds
+   4011     6  Protocol
+   3854     5  Sphere/Surface
+   3782     5  Sphere/Control
+   3661     5  Sphere/Panel
+   3592     5  Assembly/Attachment
+   3498     5  Routing/Control
+   3377     4  Rectangle/Verification/Geometry
+   3219     7  Sphere/Layout
+   3171     4  Sphere/Geometry
+   3061    11  Routing/Algorithm
+   2872     4  Assembly/Reset/Child
+   2869     4  Rounds/Levels
+   2833     4  Assembly/Prepare
+   2809     4  Rectangle/Profile
+   2770     4  Assembly/Template
+   2715    10  Coloring
+   2699     4  Assembly/Terminal
+   2631    14  Rectangle
+   2625     4  Sphere/Proof
+   2586     5  Install
+   2570    32  (直属)
+   2489     9  Diagram
+   2485     3  Assembly/Reset
+   2265    14  Integral/Upper
+   2195     3  Sphere/Waves
+   2193    12  Upper
+   2121     3  BatchDescent/Exterior
+   2117     3  BatchDescent/Restore
+   2049     7  Rectangle/Verification
+   2018     4  BatchDescent/Trail
+   1836     7  Tagged
+   1762     2  Sphere/Private
+   1736     6  Radix
+   1713     2  Assembly/Reset/Ports
+   1693     2  Rounds/Contraction/Beat
+   1687     2  Sphere/Install
+   1686     2  Rectangle/Multi
+   1685     4  Rectangle/Sparse
+   1679     2  Rectangle/Folding
+   1675     4  Rectangle/Speedup
+   1647     2  Sphere/Order
+   1520     3  Rectangle/Interior
+   1518     2  Rounds/Contraction/Reset
+   1513     9  Upper/Tensor
+   1472    12  Integral/Upper/Character
+   1465     2  Sphere/Print/Children
+   1450     4  Transcript/Route
+   1432    11  Upper/Character
+   1396     2  Assembly/Mixer
+   1332     2  Transcript/Match
+   1323     2  Assembly/Group
+   1320     2  BatchDescent/Beat
+   1299     3  Transport
+   1124     7  Integral/Upper/Tensor
+   1114     4  Rectangle/Border
+   1095     2  Assembly/FreezeInput
+   1012     5  Shaving
+    907     2  Sphere/Price
+    893     1  Sphere/Payload
+    874     1  Assembly/Reset/Raw
+    870     1  Sphere/Crossing
+    865     1  BatchDescent/Stack
+    849     1  Rectangle/Minimum
+    844     1  Rectangle/Face
+    841     1  Assembly/Shipment
+    834     1  Sphere/Plant
+    833     1  Assembly/Prepare/Rate
+    831     1  Sphere/Concentration
+    818     1  Rounds/Stack
+    803     1  Transcript/RAM
+    787     1  Assembly/Reset/Attachment
+    785     1  Sphere/Ledger
+    775     3  Transcript
+    770     1  Sphere/Copy
+    769     6  Integral
+    749     4  Control
+    731     1  Assembly/Merge
+    716     6  Lookup
+    710     1  Sphere/Footprint
+    656     4  Spectrum
+    637     1  Sphere/Verifier
+    538     1  Processor/Vector
+    498     1  BatchDescent/Phase
+    424     1  Mixer
+    414     1  Sphere/Debit
+    405     1  Sphere/Scalar
+    315     2  Network
+    199     1  Rounds/Recovery
+     64     2  Rectangle/Threshold
+     47     1  Rectangle/Sums
+
+== 声明计数 == {'theorem': 13161, 'def': 6834, 'abbrev': 2364, 'structure': 559, 'inductive': 41, 'instance': 25, 'lemma': 8, 'class': 2}
+
+== 逃生口扫描 ==
+sorry            0
+axiom            0
+native_decide    0
+admit(strategy)  5
+      BatchDescent/Transform.lean:124
+      Routing/Partitions.lean:257
+      Sphere/Footprint/Load.lean:212
+      Sphere/Proof/Initial.lean:91
+      Valued/Continuity.lean:522
+sorryAx          0
+skipKernelTC     0
+unsafe           0
+implemented_by   0
+@[extern]        0
+opaque decl      0
+maxHeartbeats    15
+      Assembly/History/Length.lean:712
+      Assembly/Reset/Child/Headers.lean:486
+      Assembly/Reset/Repost.lean:780
+      BatchDescent/Beat/Rule.lean:250
+      BatchDescent/Restore/Rule.lean:177
+      BatchDescent/Restore/Rule.lean:569
+      Diagram/Normalize.lean:166
+      Rounds/Construct.lean:218
+      Rounds/Contraction/Beat/Select.lean:424
+      Rounds/Contraction/Plan.lean:543
+      Rounds/Contraction/Reset/WindowCost.lean:248
+      Rounds/Contraction/Reset/WindowCost.lean:504
+partial def      0
+\bClassical\.choice\b 52
+      Assembly/Attachment/Factor.lean:599
+      Assembly/Compute.lean:81
+      Assembly/History/Length.lean:455
+      Assembly/Matching.lean:386
+      Assembly/Merge/Program.lean:25
+      Assembly/Reset/Child/Follow.lean:149
+      Assembly/Restore/Rate.lean:29
+      Assembly/Restore/Spans.lean:604
+      Assembly/Restore/Travel.lean:421
+      Assembly/Template/Sweep.lean:279
+      BatchDescent/Beat/HeaderCost.lean:213
+      BatchDescent/Beat/Rule.lean:395
+
+== 外部 (非 Mathlib, 非本子树) import: 模块 → 引用它的文件数 ==
+   3  Batteries.Tactic.OpenPrivate
+   6  Lean.Elab.Tactic.Omega
+   6  OAI.LinearAlgebra.MatrixMultiplication.Polynomial.ComplexPolynomialApproximation
+   5  OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexMatrixTensor
+   1  OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensor
+   9  OAI.LinearAlgebra.MatrixMultiplication.Tensor.ComplexTensorRestrictionComposition
+   1  OAI.LinearAlgebra.TensorSpectrum.Additive.Catalyst
+   2  OAI.LinearAlgebra.TensorSpectrum.Additive.RankAnalysis
+   1  OAI.LinearAlgebra.TensorSpectrum.AdditiveCone.Encoding
+   3  OAI.LinearAlgebra.TensorSpectrum.CharacterPower
+   1  OAI.LinearAlgebra.TensorSpectrum.GrowthRow
+   2  OAI.LinearAlgebra.TensorSpectrum.Multiplicative.Character
+   2  OAI.LinearAlgebra.TensorSpectrum.SeparationWeights
+   3  OAI.LinearAlgebra.TensorSpectrum.TagEntropy
+   7  OAI.LinearAlgebra.TensorSpectrum.TagGrowth
+   2  OAI.LinearAlgebra.TensorSpectrum.TagOptimized
+   4  OAI.LinearAlgebra.TensorSpectrum.TagWords

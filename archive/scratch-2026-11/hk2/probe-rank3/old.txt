@@ -1,0 +1,1 @@
+(trans (cong (λ v → (S ν y z) ⊕ (T₂ ⊗ v)) (S≡ y z)) (⊕T₂ (S ν y z)))

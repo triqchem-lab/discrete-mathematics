@@ -1,0 +1,1 @@
+unskip (fsuc i₀) (fsuc i) ne = fsuc (unskip i₀ i (ne ∘ cong fsuc))

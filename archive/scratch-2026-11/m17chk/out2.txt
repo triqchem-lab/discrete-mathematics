@@ -1,0 +1,11 @@
+Checking CheckM17 (/private/tmp/m17chk/CheckM17.agda).
+ Checking Data.Nat (/Users/zesheng/agda-stdlib-2.4.1/src/Data/Nat.agda).
+  Checking Data.Nat.Base (/Users/zesheng/agda-stdlib-2.4.1/src/Data/Nat/Base.agda).
+   Checking Algebra.Bundles.Raw (/Users/zesheng/agda-stdlib-2.4.1/src/Algebra/Bundles/Raw.agda).
+    Checking Algebra.Core (/Users/zesheng/agda-stdlib-2.4.1/src/Algebra/Core.agda).
+     Checking Level (/Users/zesheng/agda-stdlib-2.4.1/src/Level.agda).
+/Users/zesheng/agda-stdlib-2.4.1/src/Level.agda:7.1-44: error: [SafeFlagPragma]
+The --safe mode does not allow OPTIONS pragma
+--rewriting
+when scope checking the declaration
+  open import Level using (_⊔_)

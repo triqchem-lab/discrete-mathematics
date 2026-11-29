@@ -1,0 +1,1 @@
+                    cases.append('%s h → ⊥-elim (suc≤-absurd (≤-trans ≤-refl (≤-pred h)))' % fin(i))

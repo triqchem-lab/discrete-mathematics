@@ -1,0 +1,1 @@
+open import Data.Nat.Properties using (≤-refl; ≤-pred)

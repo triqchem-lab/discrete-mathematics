@@ -1,0 +1,19 @@
+Checking Mini (/private/tmp/rh-audit/mini/Mini.agda).
+/private/tmp/rh-audit/mini/Mini.agda:3.26-4.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)
+
+/private/tmp/rh-audit/mini/Mini.agda:22.7-36: error: [UnequalTerms]
+The terms
+  REST
+and
+  (Data.Integer.sign SQ Data.Sign.Base.* Data.Integer.sign SQ)
+  Data.Integer.◃ Data.Integer.∣ SQ ∣ Data.Nat.* Data.Integer.∣ SQ ∣
+are not equal at type ℤ
+when checking that the inferred type of an application
+  REST +ℤ REST' ≡ REST +ℤ REST' +ℤ REST'
+matches the expected type
+  SQ *ℤ SQ +ℤ REST ≡ SQ +ℤ (REST +ℤ REST') +ℤ REST'

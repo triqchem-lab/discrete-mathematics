@@ -1,0 +1,7 @@
+Checking M1 (/private/tmp/rh-audit/mini2/M1.agda).
+/private/tmp/rh-audit/mini2/M1.agda:10.23-24: error: [UnequalTypes]
+The type
+  ℕ
+is not a subtype of
+  Set _a_2
+when checking that the expression A has type Set _a_2

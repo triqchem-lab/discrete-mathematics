@@ -1,0 +1,88 @@
+M55 重条目分册 32: 单模块 TensorRankLeaves3Heavy32GF3（5760 行, 275 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy32DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28639232 maximum resident set size 
+TensorRankLeaves3Heavy32GF3 exit=0 自身警告/错误=0 重编模块数=1  13.02 real 12.35 user 0.50 sys  2026602496 maximum resident set size 
+done
+M55 重条目分册 35: 共享数据 TensorRankLeaves3Heavy35DataGF3（948 行）+ 树 3 个模块（叶子 [762, 928, 973]）+ 主模块 TensorRankLeaves3Heavy35GF3（80 行）; 合计 2.29 MB
+TensorRankLeaves3Heavy35DataGF3 exit=0 自身警告/错误=0 重编模块数=  3.63 real 3.16 user 0.40 sys  1188790272 maximum resident set size 
+TensorRankLeaves3Heavy35Part0GF3 exit=0 自身警告/错误=0 重编模块数=  3.90 real 3.50 user 0.36 sys  1198211072 maximum resident set size 
+TensorRankLeaves3Heavy35Part1GF3 exit=0 自身警告/错误=0 重编模块数=  4.36 real 3.86 user 0.40 sys  1337638912 maximum resident set size 
+TensorRankLeaves3Heavy35Part2GF3 exit=0 自身警告/错误=0 重编模块数=  4.43 real 4.00 user 0.39 sys  1296760832 maximum resident set size 
+TensorRankLeaves3Heavy35GF3 exit=0 自身警告/错误=0 重编模块数=1  3.98 real 3.55 user 0.40 sys  1585709056 maximum resident set size 
+done
+M55 重条目分册 36: 共享数据 TensorRankLeaves3Heavy36DataGF3（947 行）+ 树 3 个模块（叶子 [762, 928, 973]）+ 主模块 TensorRankLeaves3Heavy36GF3（79 行）; 合计 2.29 MB
+TensorRankLeaves3Heavy36DataGF3 exit=0 自身警告/错误=0 重编模块数=1  4.75 real 4.28 user 0.38 sys  1313456128 maximum resident set size 
+TensorRankLeaves3Heavy36Part0GF3 exit=0 自身警告/错误=0 重编模块数=1  17.60 real 16.91 user 0.56 sys  2564161536 maximum resident set size 
+TensorRankLeaves3Heavy36Part1GF3 exit=0 自身警告/错误=0 重编模块数=1  24.64 real 22.90 user 1.23 sys  3279585280 maximum resident set size 
+TensorRankLeaves3Heavy36Part2GF3 exit=0 自身警告/错误=0 重编模块数=1  27.56 real 25.60 user 1.36 sys  3611279360 maximum resident set size 
+TensorRankLeaves3Heavy36GF3 exit=0 自身警告/错误=0 重编模块数=1  4.08 real 3.52 user 0.40 sys  1590919168 maximum resident set size 
+done
+M55 重条目分册 39: 共享数据 TensorRankLeaves3Heavy39DataGF3（949 行）+ 树 3 个模块（叶子 [791, 531, 914]）+ 主模块 TensorRankLeaves3Heavy39GF3（81 行）; 合计 2.32 MB
+TensorRankLeaves3Heavy39DataGF3 exit=0 自身警告/错误=0 重编模块数=1  4.69 real 4.28 user 0.37 sys  1314406400 maximum resident set size 
+TensorRankLeaves3Heavy39Part0GF3 exit=0 自身警告/错误=0 重编模块数=1  19.77 real 18.47 user 0.96 sys  3277815808 maximum resident set size 
+TensorRankLeaves3Heavy39Part1GF3 exit=0 自身警告/错误=0 重编模块数=1  13.52 real 12.93 user 0.45 sys  2423668736 maximum resident set size 
+TensorRankLeaves3Heavy39Part2GF3 exit=0 自身警告/错误=0 重编模块数=1  24.04 real 22.79 user 1.11 sys  4467556352 maximum resident set size 
+TensorRankLeaves3Heavy39GF3 exit=0 自身警告/错误=0 重编模块数=1  3.78 real 3.28 user 0.36 sys  1613955072 maximum resident set size 
+done
+M55 重条目分册 40: 单模块 TensorRankLeaves3Heavy40GF3（6388 行, 668 片叶子, 0.45 MB）
+TensorRankLeaves3Heavy40DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28606464 maximum resident set size 
+TensorRankLeaves3Heavy40GF3 exit=0 自身警告/错误=0 重编模块数=1  13.15 real 12.74 user 0.40 sys  2328477696 maximum resident set size 
+done
+M55 重条目分册 41: 单模块 TensorRankLeaves3Heavy41GF3（6387 行, 668 片叶子, 0.45 MB）
+TensorRankLeaves3Heavy41DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy41GF3 exit=0 自身警告/错误=0 重编模块数=1  13.47 real 13.02 user 0.42 sys  2520465408 maximum resident set size 
+done
+M55 重条目分册 43: 单模块 TensorRankLeaves3Heavy43GF3（8497 行, 570 片叶子, 0.61 MB）
+TensorRankLeaves3Heavy43DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28639232 maximum resident set size 
+TensorRankLeaves3Heavy43GF3 exit=0 自身警告/错误=0 重编模块数=1  15.92 real 15.49 user 0.42 sys  2533998592 maximum resident set size 
+done
+M55 重条目分册 44: 单模块 TensorRankLeaves3Heavy44GF3（3423 行, 305 片叶子, 0.25 MB）
+TensorRankLeaves3Heavy44DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy44GF3 exit=0 自身警告/错误=0 重编模块数=1  7.53 real 7.18 user 0.34 sys  1550368768 maximum resident set size 
+done
+M55 重条目分册 45: 共享数据 TensorRankLeaves3Heavy45DataGF3（949 行）+ 树 3 个模块（叶子 [950, 507, 860]）+ 主模块 TensorRankLeaves3Heavy45GF3（81 行）; 合计 1.78 MB
+TensorRankLeaves3Heavy45DataGF3 exit=0 自身警告/错误=0 重编模块数=1  4.35 real 4.00 user 0.32 sys  1316585472 maximum resident set size 
+TensorRankLeaves3Heavy45Part0GF3 exit=0 自身警告/错误=0 重编模块数=1  19.48 real 19.03 user 0.45 sys  2748792832 maximum resident set size 
+TensorRankLeaves3Heavy45Part1GF3 exit=0 自身警告/错误=0 重编模块数=1  11.64 real 11.24 user 0.39 sys  2141552640 maximum resident set size 
+TensorRankLeaves3Heavy45Part2GF3 exit=0 自身警告/错误=0 重编模块数=1  20.30 real 19.72 user 0.56 sys  4190519296 maximum resident set size 
+TensorRankLeaves3Heavy45GF3 exit=0 自身警告/错误=0 重编模块数=1  3.64 real 3.16 user 0.35 sys  1549959168 maximum resident set size 
+done
+M55 重条目分册 49: 单模块 TensorRankLeaves3Heavy49GF3（3555 行, 346 片叶子, 0.25 MB）
+TensorRankLeaves3Heavy49DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28639232 maximum resident set size 
+TensorRankLeaves3Heavy49GF3 exit=0 自身警告/错误=0 重编模块数=1  7.76 real 7.40 user 0.34 sys  1532592128 maximum resident set size 
+done
+M55 重条目分册 50: 单模块 TensorRankLeaves3Heavy50GF3（2690 行, 243 片叶子, 0.18 MB）
+TensorRankLeaves3Heavy50DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy50GF3 exit=0 自身警告/错误=0 重编模块数=1  6.53 real 6.16 user 0.35 sys  1374240768 maximum resident set size 
+done
+M55 重条目分册 55: 单模块 TensorRankLeaves3Heavy55GF3（9516 行, 847 片叶子, 0.81 MB）
+TensorRankLeaves3Heavy55DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy55GF3 exit=0 自身警告/错误=0 重编模块数=1  23.35 real 21.95 user 1.08 sys  3882876928 maximum resident set size 
+done
+M55 重条目分册 58: 单模块 TensorRankLeaves3Heavy58GF3（5895 行, 631 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy58DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy58GF3 exit=0 自身警告/错误=0 重编模块数=1  14.28 real 13.71 user 0.43 sys  2493071360 maximum resident set size 
+done
+M55 重条目分册 60: 单模块 TensorRankLeaves3Heavy60GF3（2621 行, 201 片叶子, 0.20 MB）
+TensorRankLeaves3Heavy60DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy60GF3 exit=0 自身警告/错误=0 重编模块数=1  7.32 real 6.93 user 0.37 sys  1966718976 maximum resident set size 
+done
+M55 重条目分册 65: 共享数据 TensorRankLeaves3Heavy65DataGF3（947 行）+ 树 3 个模块（叶子 [709, 459, 810]）+ 主模块 TensorRankLeaves3Heavy65GF3（79 行）; 合计 1.37 MB
+TensorRankLeaves3Heavy65DataGF3 exit=0 自身警告/错误=0 重编模块数=1  4.44 real 4.10 user 0.32 sys  1321730048 maximum resident set size 
+TensorRankLeaves3Heavy65Part0GF3 exit=0 自身警告/错误=0 重编模块数=1  14.01 real 13.54 user 0.44 sys  2812641280 maximum resident set size 
+TensorRankLeaves3Heavy65Part1GF3 exit=0 自身警告/错误=0 重编模块数=1  10.25 real 9.84 user 0.39 sys  2177220608 maximum resident set size 
+TensorRankLeaves3Heavy65Part2GF3 exit=0 自身警告/错误=0 重编模块数=1  18.35 real 17.79 user 0.53 sys  3619028992 maximum resident set size 
+TensorRankLeaves3Heavy65GF3 exit=0 自身警告/错误=0 重编模块数=1  3.51 real 3.04 user 0.33 sys  1458716672 maximum resident set size 
+done
+M55 重条目分册 69: 单模块 TensorRankLeaves3Heavy69GF3（2689 行, 243 片叶子, 0.18 MB）
+TensorRankLeaves3Heavy69DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy69GF3 exit=0 自身警告/错误=0 重编模块数=1  6.59 real 6.24 user 0.32 sys  1378451456 maximum resident set size 
+done
+M55 重条目分册 70: 单模块 TensorRankLeaves3Heavy70GF3（5929 行, 636 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy70DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28639232 maximum resident set size 
+TensorRankLeaves3Heavy70GF3 exit=0 自身警告/错误=0 重编模块数=1  14.04 real 13.58 user 0.44 sys  2800336896 maximum resident set size 
+done
+M55 重条目分册 88: 单模块 TensorRankLeaves3Heavy88GF3（2098 行, 133 片叶子, 0.16 MB）
+TensorRankLeaves3Heavy88DataGF3 exit=42 自身警告/错误=0 重编模块数=  0.02 real 0.00 user 0.00 sys  28622848 maximum resident set size 
+TensorRankLeaves3Heavy88GF3 exit=0 自身警告/错误=0 重编模块数=1  6.02 real 5.67 user 0.34 sys  1549320192 maximum resident set size 
+done
+done

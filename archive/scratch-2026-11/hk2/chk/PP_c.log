@@ -1,0 +1,15 @@
+Checking PP_c (/private/tmp/hk2/chk/PP_c.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/private/tmp/hk2/chk/PP_c.agda:5.9-54: error: [NoParseForApplication]
+Could not parse the application
+((a ⊗ c) ⊗ c) ⊕ ((c ⊗ a) ⊗ c) ⊕ ((a ⊗ a) ⊗ c)
+Operators used in the grammar:
+  ⊕ (infix operator, level 20) [_⊕_ (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:62.1-4)]
+when scope checking ((a ⊗ c) ⊗ c) ⊕ ((c ⊗ a) ⊗ c) ⊕ ((a ⊗ a) ⊗ c)

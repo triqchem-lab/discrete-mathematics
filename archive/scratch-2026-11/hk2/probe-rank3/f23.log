@@ -1,0 +1,69 @@
+Checking Sovereign.Algebra.LinearAlgebra.Matrix3Factor23GF3 (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor23GF3.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix3Factor23GF3.agda:235.68-87: error: [UnequalTerms]
+The terms
+  A i j ⊕ negate (k i ⊗ A r j)
+and
+  (((δc (o₀ r) i | o₀ r ≟ i) ⊗ u₀) ⊕ (δc (o₁ r) i ⊗ u₁)) ⊗ v j
+are not equal at type Trit
+when checking that the inferred type of an application
+  (u i ⊗ v j) ≡ blk i j
+matches the expected type
+  (u i ⊗ v j) ≡ (u i ⊗ v j)

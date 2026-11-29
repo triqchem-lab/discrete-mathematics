@@ -1,0 +1,13 @@
+src/Sovereign/Algebra/LinearAlgebra/Matrix3HyperplaneGF3.agda: 括号平衡 OK
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/Matrix3HyperplaneGF3.agda:404.47-54: error: [UnequalTerms]
+The terms
+  (((a₀ fzero fzero ⊗ at₃ ν (fzero , fzero)) ⊕
+    sumFin (λ i → at₃ a₀ (fzero , fsuc i) ⊗ at₃ ν (fzero , fsuc i)))
+   ⊕
+   sumFin
+   (λ i → sumFin (λ q₁ → at₃ a₀ (fsuc i , q₁) ⊗ at₃ ν (fsuc i , q₁))))
+  ⊗ (δc i₀ i₀ ⊗ δc j₀ j₀)
+and
+  ((a₀ fzero fzero ⊗ at₃ ν (fzero , fzero)) ⊕
+----
+agda exit=42 (Matrix3HyperplaneGF3.agda)

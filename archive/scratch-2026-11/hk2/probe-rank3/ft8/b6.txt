@@ -1,0 +1,1 @@
+(trans (sumFin-cong (g-inj x y z)) (rank-eq ρ x y z)) (g-rest x y z))

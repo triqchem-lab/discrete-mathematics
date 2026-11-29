@@ -1,0 +1,111 @@
+Checking Sovereign.Algebra.LinearAlgebra.TensorRankLadermanGF3 (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankLadermanGF3.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankLadermanGF3.agda:813.52-65: error: [UnequalTerms]
+The terms
+  3
+and
+  3 ^ (q′ + 6 * suc q′) + 2 * 3 ^ (q′ + 6 * suc q′)
+are not equal at type ℕ
+when checking that the expression rank-laderman has type
+RankLE₃ (3 ^ (7 * suc q′)) (23 ^ (7 * suc q′))

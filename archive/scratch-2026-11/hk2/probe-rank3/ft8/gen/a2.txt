@@ -1,0 +1,1 @@
+INDEX_OF = {tuple(o['r9']): o for o in ORBITS}

@@ -1,0 +1,2 @@
+/private/tmp/rh-audit/mini/Mini9.agda:13.48: error: [ParseError]
+A type signature cannot have a where clause

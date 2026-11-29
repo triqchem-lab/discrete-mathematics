@@ -1,0 +1,23 @@
+Checking CheckM18 (/private/tmp/m17chk/CheckM18.agda).
+/private/tmp/m17chk/CheckM18.agda:9.1-12.52: error: [FileNotFound]
+Failed to find source of module
+Sovereign.Algebra.LinearAlgebra.TensorRankCircuitGF3 in any of the
+following locations:
+  /private/tmp/m17chk/Sovereign/Algebra/LinearAlgebra/TensorRankCircuitGF3.AGDA
+  /Users/zesheng/agda-stdlib-2.4.1/src/Sovereign/Algebra/LinearAlgebra/TensorRankCircuitGF3.AGDA
+  /private/tmp/m17chk/src/Sovereign/Algebra/LinearAlgebra/TensorRankCircuitGF3.AGDA
+  /tmp/m17chk/Sovereign/Algebra/LinearAlgebra/TensorRankCircuitGF3.AGDA
+  /Users/zesheng/.local/share/agda/2.9.0/lib/prim/Sovereign/Algebra/LinearAlgebra/TensorRankCircuitGF3.AGDA
+where .AGDA denotes a legal extension for an Agda file
+(i.e., one of .agda .lagda .lagda.rst .lagda.tex .lagda.md
+ .lagda.org .lagda.tree .lagda.typ)
+when scope checking the declaration
+  open import Sovereign.Algebra.LinearAlgebra.TensorRankCircuitGF3 using (Cir;
+                                                                          mulCount; eval; Computes;
+                                                                          RankLERect; rankLE₃→rect;
+                                                                          bilinearize;
+                                                                          bilinearize-square;
+                                                                          gateTotal; schoolbook;
+                                                                          schoolbook-computes;
+                                                                          schoolbook-mulCount;
+                                                                          schoolbook-gateTotal)

@@ -1,0 +1,57 @@
+M55 重条目分册 32: 单模块 TensorRankLeaves3Heavy32GF3（5760 行, 275 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy32GF3 exit=0 自身警告/错误=0 重编  11.93 real 11.48 user 0.43 sys  2026504192 maximum resident set size 
+M55 重条目分册 35: 共享数据 TensorRankLeaves3Heavy35DataGF3（948 行）+ 树 3 个模块（叶子 [762, 928, 973]）+ 主模块 TensorRankLeaves3Heavy35GF3（80 行）; 合计 2.29 MB
+TensorRankLeaves3Heavy35DataGF3 exit=0 自身警告/错误=0 未重编  3.08 real 2.74 user 0.33 sys  1188708352 maximum resident set size 
+TensorRankLeaves3Heavy35Part0GF3 exit=0 自身警告/错误=0 未重编  3.64 real 3.29 user 0.33 sys  1198129152 maximum resident set size 
+TensorRankLeaves3Heavy35Part1GF3 exit=0 自身警告/错误=0 未重编  4.03 real 3.64 user 0.36 sys  1337671680 maximum resident set size 
+TensorRankLeaves3Heavy35Part2GF3 exit=0 自身警告/错误=0 未重编  3.95 real 3.61 user 0.33 sys  1244266496 maximum resident set size 
+TensorRankLeaves3Heavy35GF3 exit=0 自身警告/错误=0 重编  3.74 real 3.35 user 0.38 sys  1585610752 maximum resident set size 
+M55 重条目分册 36: 共享数据 TensorRankLeaves3Heavy36DataGF3（947 行）+ 树 3 个模块（叶子 [762, 928, 973]）+ 主模块 TensorRankLeaves3Heavy36GF3（79 行）; 合计 2.29 MB
+TensorRankLeaves3Heavy36DataGF3 exit=0 自身警告/错误=0 未重编  3.08 real 2.73 user 0.33 sys  1188708352 maximum resident set size 
+TensorRankLeaves3Heavy36Part0GF3 exit=0 自身警告/错误=0 未重编  3.68 real 3.33 user 0.33 sys  1206534144 maximum resident set size 
+TensorRankLeaves3Heavy36Part1GF3 exit=0 自身警告/错误=0 未重编  3.85 real 3.50 user 0.34 sys  1336557568 maximum resident set size 
+TensorRankLeaves3Heavy36Part2GF3 exit=0 自身警告/错误=0 未重编  3.98 real 3.63 user 0.34 sys  1270480896 maximum resident set size 
+TensorRankLeaves3Heavy36GF3 exit=0 自身警告/错误=0 重编  3.67 real 3.29 user 0.37 sys  1590853632 maximum resident set size 
+M55 重条目分册 39: 共享数据 TensorRankLeaves3Heavy39DataGF3（949 行）+ 树 3 个模块（叶子 [791, 531, 914]）+ 主模块 TensorRankLeaves3Heavy39GF3（81 行）; 合计 2.32 MB
+TensorRankLeaves3Heavy39DataGF3 exit=0 自身警告/错误=0 未重编  3.13 real 2.77 user 0.34 sys  1188708352 maximum resident set size 
+TensorRankLeaves3Heavy39Part0GF3 exit=0 自身警告/错误=0 未重编  3.82 real 3.46 user 0.34 sys  1329217536 maximum resident set size 
+TensorRankLeaves3Heavy39Part1GF3 exit=0 自身警告/错误=0 未重编  3.70 real 3.34 user 0.33 sys  1248477184 maximum resident set size 
+TensorRankLeaves3Heavy39Part2GF3 exit=0 自身警告/错误=0 未重编  4.23 real 3.86 user 0.35 sys  1455046656 maximum resident set size 
+TensorRankLeaves3Heavy39GF3 exit=0 自身警告/错误=0 重编  3.66 real 3.28 user 0.37 sys  1614053376 maximum resident set size 
+M55 重条目分册 40: 单模块 TensorRankLeaves3Heavy40GF3（6388 行, 668 片叶子, 0.45 MB）
+TensorRankLeaves3Heavy40GF3 exit=0 自身警告/错误=0 重编  13.27 real 12.79 user 0.46 sys  2329690112 maximum resident set size 
+M55 重条目分册 41: 单模块 TensorRankLeaves3Heavy41GF3（6387 行, 668 片叶子, 0.45 MB）
+TensorRankLeaves3Heavy41GF3 exit=0 自身警告/错误=0 重编  13.00 real 12.55 user 0.44 sys  2141831168 maximum resident set size 
+M55 重条目分册 43: 单模块 TensorRankLeaves3Heavy43GF3（8497 行, 570 片叶子, 0.61 MB）
+TensorRankLeaves3Heavy43GF3 exit=0 自身警告/错误=0 重编  16.72 real 16.09 user 0.61 sys  3249356800 maximum resident set size 
+M55 重条目分册 44: 单模块 TensorRankLeaves3Heavy44GF3（3423 行, 305 片叶子, 0.25 MB）
+TensorRankLeaves3Heavy44GF3 exit=0 自身警告/错误=0 重编  7.80 real 7.26 user 0.39 sys  1519992832 maximum resident set size 
+M55 重条目分册 45: 共享数据 TensorRankLeaves3Heavy45DataGF3（949 行）+ 树 3 个模块（叶子 [950, 507, 860]）+ 主模块 TensorRankLeaves3Heavy45GF3（81 行）; 合计 1.78 MB
+TensorRankLeaves3Heavy45DataGF3 exit=0 自身警告/错误=0 未重编  3.18 real 2.81 user 0.35 sys  1189724160 maximum resident set size 
+TensorRankLeaves3Heavy45Part0GF3 exit=0 自身警告/错误=0 未重编  3.76 real 3.39 user 0.34 sys  1380548608 maximum resident set size 
+TensorRankLeaves3Heavy45Part1GF3 exit=0 自身警告/错误=0 未重编  3.53 real 3.16 user 0.35 sys  1397325824 maximum resident set size 
+TensorRankLeaves3Heavy45Part2GF3 exit=0 自身警告/错误=0 未重编  3.87 real 3.49 user 0.36 sys  1466564608 maximum resident set size 
+TensorRankLeaves3Heavy45GF3 exit=0 自身警告/错误=0 重编  3.55 real 3.16 user 0.38 sys  1549959168 maximum resident set size 
+M55 重条目分册 49: 单模块 TensorRankLeaves3Heavy49GF3（3555 行, 346 片叶子, 0.25 MB）
+TensorRankLeaves3Heavy49GF3 exit=0 自身警告/错误=0 重编  8.02 real 7.61 user 0.40 sys  1938391040 maximum resident set size 
+M55 重条目分册 50: 单模块 TensorRankLeaves3Heavy50GF3（2690 行, 243 片叶子, 0.18 MB）
+TensorRankLeaves3Heavy50GF3 exit=0 自身警告/错误=0 重编  6.59 real 6.19 user 0.36 sys  1374240768 maximum resident set size 
+M55 重条目分册 55: 单模块 TensorRankLeaves3Heavy55GF3（9516 行, 847 片叶子, 0.81 MB）
+TensorRankLeaves3Heavy55GF3 exit=0 自身警告/错误=0 重编  23.17 real 21.75 user 1.03 sys  4024811520 maximum resident set size 
+M55 重条目分册 58: 单模块 TensorRankLeaves3Heavy58GF3（5895 行, 631 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy58GF3 exit=0 自身警告/错误=0 重编  14.15 real 13.60 user 0.42 sys  2493104128 maximum resident set size 
+M55 重条目分册 60: 单模块 TensorRankLeaves3Heavy60GF3（2621 行, 201 片叶子, 0.20 MB）
+TensorRankLeaves3Heavy60GF3 exit=0 自身警告/错误=0 重编  7.28 real 6.90 user 0.37 sys  2062139392 maximum resident set size 
+M55 重条目分册 65: 共享数据 TensorRankLeaves3Heavy65DataGF3（947 行）+ 树 3 个模块（叶子 [709, 459, 810]）+ 主模块 TensorRankLeaves3Heavy65GF3（79 行）; 合计 1.37 MB
+TensorRankLeaves3Heavy65DataGF3 exit=0 自身警告/错误=0 未重编  3.04 real 2.72 user 0.30 sys  1189756928 maximum resident set size 
+TensorRankLeaves3Heavy65Part0GF3 exit=0 自身警告/错误=0 未重编  3.42 real 3.10 user 0.30 sys  1181351936 maximum resident set size 
+TensorRankLeaves3Heavy65Part1GF3 exit=0 自身警告/错误=0 未重编  3.30 real 2.98 user 0.31 sys  1226506240 maximum resident set size 
+TensorRankLeaves3Heavy65Part2GF3 exit=0 自身警告/错误=0 未重编  3.56 real 3.22 user 0.31 sys  1211727872 maximum resident set size 
+TensorRankLeaves3Heavy65GF3 exit=0 自身警告/错误=0 重编  3.54 real 3.17 user 0.34 sys  1458831360 maximum resident set size 
+M55 重条目分册 69: 单模块 TensorRankLeaves3Heavy69GF3（2689 行, 243 片叶子, 0.18 MB）
+TensorRankLeaves3Heavy69GF3 exit=0 自身警告/错误=0 重编  6.57 real 6.23 user 0.33 sys  1378418688 maximum resident set size 
+M55 重条目分册 70: 单模块 TensorRankLeaves3Heavy70GF3（5929 行, 636 片叶子, 0.41 MB）
+TensorRankLeaves3Heavy70GF3 exit=0 自身警告/错误=0 重编  14.02 real 13.55 user 0.47 sys  2800336896 maximum resident set size 
+M55 重条目分册 88: 单模块 TensorRankLeaves3Heavy88GF3（2098 行, 133 片叶子, 0.16 MB）
+TensorRankLeaves3Heavy88GF3 exit=0 自身警告/错误=0 重编  5.96 real 5.60 user 0.35 sys  1549451264 maximum resident set size 
+done

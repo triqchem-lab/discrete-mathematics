@@ -1,0 +1,33 @@
+I Reading from /tmp/hk2/verify-stage0/verify_22579_matrix_q03_n333_v1.pb.txt ...
+I Read 51197 bytes
+I Verifying dim=9, count=1
+I Verifying dim=8, count=3
+I Verifying dim=7, count=14
+I Verifying dim=6, count=84
+I Verifying dim=5, count=266
+I Verifying dim=4, count=266
+I Verifying dim=3, count=84
+I Verifying dim=2, count=14
+I Verifying dim=1, count=3
+I Verifying dim=0, count=1
+I Verified. Rank lower bound for matrix_q03_n333 is 17.
+I UNCONSTRAINED TENSOR RANK LOWER BOUND: 17
+I OK. Verified /tmp/hk2/verify-stage0/verify_22579_matrix_q03_n333_v1.pb.txt
+        2.45 real         7.39 user         0.06 sys
+           174374912  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               11101  page reclaims
+                  16  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                   4  voluntary context switches
+                7456  involuntary context switches
+         91492353814  instructions retired
+         22943406029  cycles elapsed
+           173933096  peak memory footprint

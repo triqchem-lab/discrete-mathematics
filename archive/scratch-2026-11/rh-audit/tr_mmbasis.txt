@@ -1,0 +1,16 @@
+mm-basis (fzero , fzero) (fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fzero) (fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fzero) (fsuc fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fzero) (fsuc fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fsuc fzero) (fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fsuc fzero) (fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fsuc fzero) (fsuc fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fzero , fsuc fzero) (fsuc fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fzero) (fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fzero) (fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fzero) (fsuc fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fzero) (fsuc fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fsuc fzero) (fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fsuc fzero) (fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fsuc fzero) (fsuc fzero , fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }
+mm-basis (fsuc fzero , fsuc fzero) (fsuc fzero , fsuc fzero) = λ { (fzero , fzero) → refl ; (fzero , fsuc fzero) → refl ; (fsuc fzero , fzero) → refl ; (fsuc fzero , fsuc fzero) → refl }

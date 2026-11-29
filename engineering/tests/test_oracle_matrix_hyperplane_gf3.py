@@ -10,7 +10,7 @@
              prop→inSpan / inSpan→prop（与 M25 的词汇对接）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankLower11GF3.agda (M37, 立项书 F-T6b)
              ★★ rank-lower-11₃ : ∀ r → RankLE₃ 3 r → 11 ≤ r（全空间下界; 库内此前是展平的 9）、★ Ψ-inj、★★ full-le11
-  · 检查件 : ~/work/checks/CheckMatrix3Hyperplane.agda（不在仓库里; 内核在库内真实的 Laderman 分解上
+  · 检查件 : engineering/kernel_checks/CheckMatrix3Hyperplane.agda（不在仓库里; 内核在库内真实的 Laderman 分解上
              算出成比例的项数 N = 1, 离线矩阵上 N = 0, 并验证 9 项分解 ⟹ ⊥）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
@@ -22,7 +22,7 @@
      检查件里的具体读数（切片、投影）在这里用 Python 复算一遍。
   5. M37（全空间下界 11）: 没有新的数值内容（它的最小秩事实就是上面的切片秩 ≥ 3）, 只守文件在盘上、
      主签名在、零 postulate / REWRITE / 洞。负对照「展平下界排除不了 9 项、新界排除得了」在检查件
-     ~/work/checks/CheckTensorRankLower11.agda 里（chk-flatten-accepts-9 / chk-no-9）。
+     engineering/kernel_checks/CheckTensorRankLower11.agda 里（chk-flatten-accepts-9 / chk-no-9）。
 """
 
 import importlib.util
@@ -188,7 +188,7 @@ class Matrix3HyperplaneOracle(unittest.TestCase):
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 
     def test_check_file_readings(self):
-        # 检查件 ~/work/checks/CheckMatrix3Hyperplane.agda 用 Laderman 第 0、1 个首因子与 E(0,1)+E(1,0)
+        # 检查件 engineering/kernel_checks/CheckMatrix3Hyperplane.agda 用 Laderman 第 0、1 个首因子与 E(0,1)+E(1,0)
         import sys as _s
         _s.path.insert(0, os.path.join(ROOT, "engineering"))
         import oracle_tensor_rank_capacity_gf3 as C

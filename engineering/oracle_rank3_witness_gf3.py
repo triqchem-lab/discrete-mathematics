@@ -36,6 +36,7 @@
 运行: python3 engineering/oracle_rank3_witness_gf3.py   （退出码 0 = 全部判据通过）
 """
 import json
+import os
 import random
 import sys
 
@@ -428,6 +429,7 @@ def emit_agda(path="/tmp/r23fetch/emitted_laderman.agda"):
                         f" = λ {{ {branches} }}")
     lines.append("-- ↑↑ 发射段结束 ↑↑")
     text = "\n".join(lines) + "\n"
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)   # 缺省目录在别的机器上可能不存在
     with open(path, "w") as f:
         f.write(text)
     import re
@@ -457,6 +459,7 @@ def emit_trirv(path="/tmp/r23fetch/trirv_data.c"):
         f"int lad_V[621] = {{ {flat(LAD['V'])} }};\n"
         f"int lad_W[621] = {{ {flat(LAD['W'])} }};\n"
     )
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     with open(path, "w") as f:
         f.write(text)
     print(f"[9] TriRV 数据 → {path}: 3×621 系数")

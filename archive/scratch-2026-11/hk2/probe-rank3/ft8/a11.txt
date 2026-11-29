@@ -1,0 +1,1 @@
+    hu′ = trans (sym (+-suc u′ j)) hu

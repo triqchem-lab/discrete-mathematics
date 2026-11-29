@@ -1,0 +1,2 @@
+unskip {suc r} (fsuc i₀) fzero ne = fzero
+unskip (fsuc i₀) (fsuc i) ne

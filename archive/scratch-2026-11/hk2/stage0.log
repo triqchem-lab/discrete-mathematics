@@ -1,0 +1,18 @@
+== ① C++ verifier (/tmp/wang-f3/verifier_f3) ==
+   I Verified. Rank lower bound for matrix_q03_n333 is 17.
+   I UNCONSTRAINED TENSOR RANK LOWER BOUND: 17
+   I OK. Verified /tmp/hk2/verify-stage0/verify_22579_matrix_q03_n333_v1.pb.txt
+           2.45 real         7.39 user         0.06 sys
+              174374912  maximum resident set size
+   verifier rc = 0
+== ② independent Python/C checker ==
+   UNCONSTRAINED TENSOR RANK LOWER BOUND: 17
+   OK. 已核对 736 轨道: {'flatten': 15, 'forced': 2, 'backtracking': 339, 'degenerate': 380}; forced 路径 {'c': 2}; backtracking 路径 {'nodes': 22520923, 'c': 339}
+          38.99 real        37.52 user         2.29 sys
+              425623552  maximum resident set size
+   checker rc = 0
+== ③ negative control (final orbit's claim += 7) ==
+AssertionError: orbit 735: backtracking kernel rejected: claim > proved
+   corrupted run rc = 1  (must be non-zero; orbit 735)
+logs: /tmp/hk2/verify-stage0/verify_22579_matrix_q03_n333_v1.{verifier,checker,corrupt}.log
+verify.sh exit=0

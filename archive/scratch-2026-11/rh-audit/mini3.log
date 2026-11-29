@@ -1,0 +1,11 @@
+Checking Mini3 (/private/tmp/rh-audit/mini/Mini3.agda).
+
+/private/tmp/rh-audit/mini/Mini3.agda:3.26-4.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)
+/private/tmp/rh-audit/mini/Mini3.agda:8.14-15: error: [UnsolvedMetaVariables]
+Unsolved metas at the following locations:
+  /private/tmp/rh-audit/mini/Mini3.agda:8.14-15

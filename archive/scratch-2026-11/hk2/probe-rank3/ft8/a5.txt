@@ -1,0 +1,1 @@
+        (sym (⊕-assoc (f fzero) (sumFin (λ (i : Fin (suc m)) → f (i ↑ˡ n))) (sumFin (λ (j : Fin n) → f ((suc m) ↑ʳ j)))))

@@ -1,0 +1,17 @@
+Checking Sovereign.Application.Problems.RH.NormFormPositive (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Application/Problems/RH/NormFormPositive.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Application/Problems/RH/NormFormPositive.agda:22.26-23.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)
+
+———— All done; warnings encountered ————————————————————————
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Application/Problems/RH/NormFormPositive.agda:22.26-23.38: warning: -W[no]ModuleDoesntExport
+The module Data.Integer doesn't export the following:
+  _≡_
+when scope checking the declaration
+  open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ; _≡_)
+                           renaming (_+_ to _+ℤ_; _*_ to _*ℤ_)

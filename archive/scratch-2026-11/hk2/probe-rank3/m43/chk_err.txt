@@ -1,0 +1,495 @@
+Checking CheckTensorRankForced3b (/Users/zesheng/work/checks/CheckTensorRankForced3b.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.35-41: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.43-49: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.51-57: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.41-47: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.49-55: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.57-63: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.47-53: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.55-61: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.63-69: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.53-59: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.61-67: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.69-75: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.85-91: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.75-81: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.83-89: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.81-87: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:401.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Jacobian/Matrix.agda:27.47-28.31: warning: -W[no]ModuleDoesntExport
+The module Sovereign.Algebra.FieldTower.GF27 doesn't export the
+following:
+  Mat2
+  det2
+  I2
+  GF3²
+when scope checking the declaration
+  open import Sovereign.Algebra.FieldTower.GF27 using (negate-⊕;
+                                                       negate-⊗; Mat2; det2; I2; GF3²)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Count.agda:25.22-78: warning: -W[no]ModuleDoesntExport
+The module Data.Fin doesn't export the following:
+  zero′ (did you mean 'zero'?)
+when scope checking the declaration
+  open import Data.Fin using (Fin; zero′)
+                       renaming (zero to fzero; suc to fsuc)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3LaplacianN.agda:26.26-47: warning: -W[no]ModuleDoesntExport
+The module Data.Product doesn't export the following:
+  _↔_
+when scope checking the declaration
+  open import Data.Product using (_×_; _,_; _↔_)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RowOps.agda:40.34-48: warning: -W[no]ModuleDoesntExport
+The module Data.Bool.Properties doesn't export the following:
+  &&-idʳ
+when scope checking the declaration
+  open import Data.Bool.Properties using (&&-idʳ)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.35-41: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.43-49: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.51-57: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:394.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.41-47: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.49-55: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.57-63: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:395.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.47-53: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.55-61: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.63-69: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:396.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.53-59: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.61-67: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.69-75: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:397.85-91: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.59-65: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.67-73: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.75-81: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:398.83-89: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.65-71: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.73-79: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:399.81-87: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.71-77: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:400.79-85: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3GF3.agda:401.77-83: warning: -W[no]UserWarning
+Warning: ≤-step was deprecated in v2.0. Please use m≤n⇒m≤1+n instead. 
+when scope checking ≤-step
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3Dim.agda:76.33-60: warning: -W[no]ModuleDoesntExport
+The module Data.Fin.Properties doesn't export the following:
+  fsuc-injective
+  (did you mean
+     'lift-injective' or
+     'pinch-injective' or
+     'suc-injective' or
+     'toℕ-injective' or
+     '↑ʳ-injective' or
+     '↑ˡ-injective'?)
+when scope checking the declaration
+  open import Data.Fin.Properties using (_≟_; fsuc-injective)
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/LinearAlgebra/GF3RankNullity.agda:38.33-40.20: warning: -W[no]ModuleDoesntExport
+The module Data.Nat.Properties doesn't export the following:
+  n≤1+n<
+  (did you mean
+     'n<1+n' or
+     'n≤1+n'?)
+when scope checking the declaration
+  open import Data.Nat.Properties using (^-monoʳ-<; <-irrefl; <-cmp;
+                                         <-trans; ≤-refl; ≤-trans; m≤m+n; n≤1+n<)
+
+/Users/zesheng/work/checks/CheckTensorRankForced3b.agda:98.9-119: error: [UnequalTypes]
+The type
+  Data.Vec.N-ary.Eqʰ 3
+  (Relation.Binary.Bundles.Setoid._≈_
+   (Algebra.Structures.IsMagma.setoid
+    (Algebra.Structures.IsSemigroup.isMagma
+     (Algebra.Structures.IsMonoid.isSemigroup
+      (Algebra.Structures.IsCommutativeMonoid.isMonoid
+       (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+        (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+         (Algebra.Structures.IsCommutativeSemiring.isSemiring
+          (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+            (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+             Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)))))))))))
+  (Data.Vec.N-ary.curryⁿ
+   TritSolver.⟦
+   proj₁
+   (Relation.Binary.Reflection.close
+    (Algebra.Structures.IsMagma.setoid
+     (Algebra.Structures.IsSemigroup.isMagma
+      (Algebra.Structures.IsMonoid.isSemigroup
+       (Algebra.Structures.IsCommutativeMonoid.isMonoid
+        (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+         (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+          (Algebra.Structures.IsCommutativeSemiring.isSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+            (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+             (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+              Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+    TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+    TritSolver.correct 3
+    (λ c₀ c₁ c₂ →
+       (_ Algebra.Solver.Ring.:+ _) _ _
+       ((_ Algebra.Solver.Ring.:+ _) _ _
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂))
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₁ (conₜ T₀)))
+       ((_ Algebra.Solver.Ring.:* _) _ _ c₂ (conₜ T₀))
+       := (_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂)))
+   ⟧↓)
+  (Data.Vec.N-ary.curryⁿ
+   TritSolver.⟦
+   proj₂
+   (Relation.Binary.Reflection.close
+    (Algebra.Structures.IsMagma.setoid
+     (Algebra.Structures.IsSemigroup.isMagma
+      (Algebra.Structures.IsMonoid.isSemigroup
+       (Algebra.Structures.IsCommutativeMonoid.isMonoid
+        (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+         (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+          (Algebra.Structures.IsCommutativeSemiring.isSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+            (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+             (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+              Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+    TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+    TritSolver.correct 3
+    (λ c₀ c₁ c₂ →
+       (_ Algebra.Solver.Ring.:+ _) _ _
+       ((_ Algebra.Solver.Ring.:+ _) _ _
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂))
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₁ (conₜ T₀)))
+       ((_ Algebra.Solver.Ring.:* _) _ _ c₂ (conₜ T₀))
+       := (_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂)))
+   ⟧↓) →
+  Data.Vec.N-ary.Eq 3
+  (Relation.Binary.Bundles.Setoid._≈_
+   (Algebra.Structures.IsMagma.setoid
+    (Algebra.Structures.IsSemigroup.isMagma
+     (Algebra.Structures.IsMonoid.isSemigroup
+      (Algebra.Structures.IsCommutativeMonoid.isMonoid
+       (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+        (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+         (Algebra.Structures.IsCommutativeSemiring.isSemiring
+          (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+            (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+             Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring)))))))))))
+  (Data.Vec.N-ary.curryⁿ
+   TritSolver.⟦
+   proj₁
+   (Relation.Binary.Reflection.close
+    (Algebra.Structures.IsMagma.setoid
+     (Algebra.Structures.IsSemigroup.isMagma
+      (Algebra.Structures.IsMonoid.isSemigroup
+       (Algebra.Structures.IsCommutativeMonoid.isMonoid
+        (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+         (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+          (Algebra.Structures.IsCommutativeSemiring.isSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+            (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+             (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+              Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+    TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+    TritSolver.correct 3
+    (λ c₀ c₁ c₂ →
+       (_ Algebra.Solver.Ring.:+ _) _ _
+       ((_ Algebra.Solver.Ring.:+ _) _ _
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂))
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₁ (conₜ T₀)))
+       ((_ Algebra.Solver.Ring.:* _) _ _ c₂ (conₜ T₀))
+       := (_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂)))
+   ⟧)
+  (Data.Vec.N-ary.curryⁿ
+   TritSolver.⟦
+   proj₂
+   (Relation.Binary.Reflection.close
+    (Algebra.Structures.IsMagma.setoid
+     (Algebra.Structures.IsSemigroup.isMagma
+      (Algebra.Structures.IsMonoid.isSemigroup
+       (Algebra.Structures.IsCommutativeMonoid.isMonoid
+        (Algebra.Structures.IsSemiringWithoutAnnihilatingZero.+-isCommutativeMonoid
+         (Algebra.Structures.IsSemiring.isSemiringWithoutAnnihilatingZero
+          (Algebra.Structures.IsCommutativeSemiring.isSemiring
+           (Algebra.Solver.Ring.AlmostCommutativeRing.IsAlmostCommutativeRing.isCommutativeSemiring
+            (Algebra.Solver.Ring.AlmostCommutativeRing.AlmostCommutativeRing.isAlmostCommutativeRing
+             (Algebra.Solver.Ring.AlmostCommutativeRing.fromCommutativeRing
+              Sovereign.Algebra.RingTheory.TritStdlibRing.trit-comring))))))))))
+    TritSolver.Polynomial.var TritSolver.⟦_⟧ TritSolver.⟦_⟧↓
+    TritSolver.correct 3
+    (λ c₀ c₁ c₂ →
+       (_ Algebra.Solver.Ring.:+ _) _ _
+       ((_ Algebra.Solver.Ring.:+ _) _ _
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂))
+        ((_ Algebra.Solver.Ring.:* _) _ _ c₁ (conₜ T₀)))
+       ((_ Algebra.Solver.Ring.:* _) _ _ c₂ (conₜ T₀))
+       := (_ Algebra.Solver.Ring.:* _) _ _ c₀ (conₜ T₂)))
+   ⟧)
+is not a subtype of
+  (((c fzero ⊗ T₂) ⊕ (c (fsuc fzero) ⊗ T₀)) ⊕
+   (c (fsuc (fsuc fzero)) ⊗ T₀))
+  ≡ (c fzero ⊗ T₂)
+when checking that the expression
+TritSolver.solve 3
+(λ c₀ c₁ c₂ →
+   c₀ :* conₜ T₂ :+ c₁ :* conₜ T₀ :+ c₂ :* conₜ T₀ := c₀ :* conₜ T₂)
+has type
+(((c fzero ⊗ T₂) ⊕ (c (fsuc fzero) ⊗ T₀)) ⊕
+ (c (fsuc (fsuc fzero)) ⊗ T₀))
+≡ (c fzero ⊗ T₂)

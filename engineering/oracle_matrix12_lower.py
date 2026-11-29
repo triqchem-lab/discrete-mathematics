@@ -8,6 +8,7 @@
 发射: 144 条 `mulEii-* : (E i i) *M12* (E i k) ≡ E i k` refl 实例（零 meta 形态）。
 """
 from itertools import product
+import os
 
 def emit():
     def fin(j):  # Fin 12 字面量
@@ -41,5 +42,7 @@ def emit():
     return "\n".join(L)
 
 body = emit()
-open("/tmp/oai-math-audit/mulEii_emitted.txt", "w", encoding="utf-8").write(body)
-print("发射块已生成", len(body), "chars")
+OUT = os.environ.get("MUL_EII_OUT", "/tmp/oai-math-audit/mulEii_emitted.txt")   # 缺省目录在别的机器上可能不存在
+os.makedirs(os.path.dirname(os.path.abspath(OUT)), exist_ok=True)
+open(OUT, "w", encoding="utf-8").write(body)
+print("发射块已生成", len(body), "chars →", OUT)
