@@ -37,7 +37,9 @@ open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
 open import Data.Product using (_×_; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; sym)
 
-open import Sovereign.Base.Trit using (Trit; T₀; T₁; _⊗_; ⊗-identityˡ)
+-- T₂ 必须导入: 没有它时下面 `suppInd T₂` 里的 T₂ 是一个新模式变量（兜底子句）, 不是构造子模式
+--（2026-11-29 由链门禁的 PatternShadowsConstructor 警告发现; 函数值不变——兜底恰好盖住真正的 T₂）。
+open import Sovereign.Base.Trit using (Trit; T₀; T₁; T₂; _⊗_; ⊗-identityˡ)
 open import Sovereign.Algebra.LinearAlgebra.GF3LaplacianN using (sumFin)
 open import Sovereign.Algebra.LinearAlgebra.TensorRankGF3
   using (RankLE₃; mm; Pos; Out)
