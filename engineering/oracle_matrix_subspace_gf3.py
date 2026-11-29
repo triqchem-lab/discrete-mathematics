@@ -1268,6 +1268,147 @@ def d3_degenerate(orbits, F, idx):
             len(ns9) == 2 and rank3([vec9(c) for c in C] + list(ns9), 9) == 2, badA, badB)
 
 
+# ---- 寅: d ≥ 6 的依赖盘点（F-T8c 的前置事实; 2026-11-29）----
+D6_TOP = 9                                                   # 证书里子空间的最大维度 d = 9（全空间）
+D6_TOP_ENTRY = 735                                           # d = 9 的那一条（全空间, 界 17）
+D8_ENTRIES = (732, 733, 734)                                  # d = 8 的三条（界 16）: 全空间那条的 9,841 片叶子指向它们
+
+
+_TARGETS_CACHE = {}                                            # entry_targets_full 的缓存（证书不变, 同一条目重放一次就够）
+
+
+def entry_targets_full(orbits, archive, base, F, idx):
+    """寅: 一条条目的全部目标轨道与树的规模。返回 (目标轨道号 → 块数, 回溯叶子数, 不同叶子子空间数, 内部节点数)。
+    backtracking 条目: 重放树; 每片叶子只在 V 的坐标里算它子空间的规范形（d ≤ 9 列的小 RREF）,
+    每个不同的叶子子空间只做一次见证规范化（第一版每片叶子都规范化, 6,400 片/秒; 这样快 20 倍以上）;
+    degenerate 条目: 加一条约束后的目标轨道, 叶子 0、子空间 1、节点 0。目标的维度严格小于本条的维度。"""
+    if idx in _TARGETS_CACHE:
+        return _TARGETS_CACHE[idx]
+    o = [q for q in orbits if q["index"] == idx][0]
+    index_of = {tuple(q["rows"]): q for q in orbits}
+    rows = list(o["rows"])
+    if o["kind"] == "degenerate":
+        t = index_of[tuple(F.canonical_from_witness_fq(rows + [o["extra_constraint"]], o["query_elem"], o["store_elem"]))]
+        _TARGETS_CACHE[idx] = ({t["index"]: 1}, 0, 1, 0)
+        return _TARGETS_CACHE[idx]
+    assert o["kind"] == "backtracking", (idx, o["kind"])
+    rows9 = rows9_of(F, rows)
+    B = nullspace3(rows9, 9)
+    d = len(B)
+    minimal = F.build_minimal_fq(rows)
+    min9 = rows9_of(F, minimal)
+    Wf = [tuple(ip3(b, m) for b in B) for m in min9]                    # 候选限制到 V 上的泛函
+    pr = base.decode_proof(archive[idx])
+    subs = {}                                                           # 叶子子空间（V 的坐标里的规范形）→ 一个代表（约束行、见证）
+    pi = [0]
+    nodes = [0]
+
+    def dfs(max_idx, path):
+        p = pi[0]
+        n = len(path)
+        if n == pr["sizes"][p]:
+            mask = pr["masks"][p]
+            pos = [q for q in range(n) if (mask >> q) & 1]
+            rn = [list(Wf[path[q]]) for q in pos]
+            key = tuple(tuple(r) for r in rref3(rn, d)[0][:rank3(rn, d)])
+            if key not in subs:
+                subs[key] = (rows + [minimal[path[q]] for q in pos], pr["queries"][p], pr["stores"][p])
+            pi[0] += 1
+            return
+        nodes[0] += 1
+        for i in range(max_idx + 1):
+            path.append(i)
+            dfs(i, path)
+            path.pop()
+
+    dfs(len(minimal) - 1, [])
+    assert pi[0] == len(pr["sizes"])
+    tg = {}
+    for (ext, q, s) in subs.values():
+        t = index_of[tuple(F.canonical_from_witness_fq(ext, q, s))]["index"]
+        tg[t] = tg.get(t, 0) + 1
+    _TARGETS_CACHE[idx] = (tg, pi[0], len(subs), nodes[0])
+    return _TARGETS_CACHE[idx]
+
+
+def entry_targets(orbits, archive, base, F, idx):
+    """寅: entry_targets_full 的前两项: (目标轨道号 → 块数, 回溯叶子数)"""
+    tg, nl, _, _ = entry_targets_full(orbits, archive, base, F, idx)
+    return tg, nl
+
+
+def d6_inventory(orbits, archive, base, F):
+    """寅: d ≥ 6 的条目盘点。返回 (按 d 的回溯汇总, degenerate 的 (d, 目标维度, 目标界) 计数, 被挡的条目数, 条目总数, 候选数)。
+    「被挡」= 至少有一个目标轨道的维度 ≥ 4（d = 4、5 的条目还没有进内核; d ≤ 3 的都进了）。
+    回溯汇总的每项 = (条目数, 叶子, 内部节点, 块, Σ块用到的候选数, 有转置的块, 目标维度 ≥ 4 的块, 被挡的条目数)。"""
+    dim = {o["index"]: 9 - len(o["rows"]) for o in orbits}
+    kind = {o["index"]: o["kind"] for o in orbits}
+    bound = {o["index"]: o["rank_lower_bound"] for o in orbits}
+    agg = {}
+    dtgt = {}
+    blocked = 0
+    nent = 0
+    ncand = {}
+    for o in orbits:
+        idx, d = o["index"], dim[o["index"]]
+        if d < 6:
+            continue
+        nent += 1
+        tg, nl = entry_targets(orbits, archive, base, F, idx)
+        if kind[idx] == "degenerate":
+            assert len(tg) == 1
+            t = next(iter(tg))
+            dtgt[(d, dim[t], kind[t], bound[t])] = dtgt.get((d, dim[t], kind[t], bound[t]), 0) + 1
+            blocked += dim[t] >= 4
+            continue
+        assert len(F.build_minimal_fq(list(o["rows"]))) == (3 ** d - 1) // 2, (idx, "候选数")
+        ncand[d] = (3 ** d - 1) // 2
+        # 逐块的明细要再走一遍树（entry_targets 只返回目标计数）: 这里只要被挡与否与块数
+        a = agg.setdefault(d, [0] * 8)
+        a[0] += 1
+        a[1] += nl
+        a[3] += sum(tg.values())
+        a[6] += sum(v for t, v in tg.items() if dim[t] >= 4)
+        bad = any(dim[t] >= 4 for t in tg)
+        a[7] += bad
+        blocked += bad
+    return ({d: tuple(a) for d, a in sorted(agg.items())}, tuple(sorted(dtgt.items())), blocked, nent, ncand)
+
+
+def dependency_closure(orbits, archive, base, F, dmin=6):
+    """寅: 要闭合 d ≥ dmin 的全部条目, 传递地需要 d = 4、5 的哪些条目（它们的界还没进内核; d ≤ 3 的都进了）。
+    依赖: backtracking 条目 → 它每个不同叶子子空间的目标轨道; degenerate 条目 → 加一条约束后的目标轨道。
+    目标的维度严格更小, 依赖无环, 所以从 dmin 出发按维度往下走即可。
+    **不在 oracle 的 main 里调用**: 要重放 d = 4、5 的 141 棵回溯树、636 万片叶子, 约 40 秒; 测试 test_d6_dependency_closure 跑它。
+    返回 {轨道号: (维度, 技术, 界, 回溯叶子数, 不同叶子子空间数, 内部节点数)}（只含 d ≥ 4 的）。"""
+    dim = {o["index"]: 9 - len(o["rows"]) for o in orbits}
+    need = {}
+    frontier = sorted(o["index"] for o in orbits if dim[o["index"]] >= dmin)
+    while frontier:
+        nxt = []
+        for idx in frontier:
+            if idx in need:
+                continue
+            o = [q for q in orbits if q["index"] == idx][0]
+            tg, nl, ns, nn = entry_targets_full(orbits, archive, base, F, idx)
+            need[idx] = (dim[idx], o["kind"], o["rank_lower_bound"], nl, ns, nn)
+            nxt += [t for t in tg if dim[t] >= 4 and t not in need]
+        frontier = nxt
+    return {i: v for i, v in need.items() if v[0] >= 4}
+
+
+def closure_summary(need):
+    """寅: 把 dependency_closure 的结果汇总成 {(d, kind): (条目数, 回溯叶子, 不同叶子子空间, 内部节点)}"""
+    out = {}
+    for (d, kind, _, nl, ns, nn) in need.values():
+        a = out.setdefault((d, kind), [0, 0, 0, 0])
+        a[0] += 1
+        a[1] += nl
+        a[2] += ns
+        a[3] += nn
+    return {k: tuple(v) for k, v in sorted(out.items())}
+
+
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
     print("M39 甲 行无关见证的搜索: 全部 %d 个 A 上, 见证行不独立 %d 个, n ≠ rk(A) %d 个, "
@@ -1445,6 +1586,17 @@ def main():
               % (idx, fe[3][1], fe[0], fe[2], fe[3], fe[4], fe[5], fe[7]))
         assert fe[1] == 3 and fe[2] == [1, 1, 1] and fe[3] == want_cyc[idx] and fe[7], (idx, fe[:4], fe[7])
         assert fe[4] == list(range(9)) and len(fe[5]) == 9
+    d6_agg, d6_dtgt, d6_blocked, d6_nent, d6_ncand = d6_inventory(orbits, archive, wbase, wF)
+    for d, a in d6_agg.items():
+        print("寅 d = %d 的 backtracking: 条目 %d, 叶子 %d, 块 %d, 目标维度 ≥ 4 的块 %d, 被挡的条目 %d（候选 %d = (3^d − 1) / 2）"
+              % ((d,) + (a[0], a[1], a[3], a[6], a[7]) + (d6_ncand[d],)))
+    print("寅 d ≥ 6 的 degenerate: (d, 目标维度, 目标技术, 目标界) 计数 %s" % (d6_dtgt,))
+    print("寅 d ≥ 6 共 %d 条, 目标全部落在 d = 4、5（还没进内核）而被挡的 %d 条: **F-T8c 不能在 d = 4、5 之前做**" % (d6_nent, d6_blocked))
+    assert d6_nent == 102 and d6_blocked == 102, (d6_nent, d6_blocked)
+    assert d6_ncand == {6: 364, 7: 1093, 8: 3280, 9: 9841}
+    assert {d: (a[0], a[1], a[3], a[6], a[7]) for d, a in d6_agg.items()} == {
+        6: (10, 66281, 3720, 3648, 10), 7: (10, 10930, 10930, 10930, 10), 8: (3, 9840, 9840, 9840, 3), 9: (1, 9841, 9841, 9841, 1)}, d6_agg
+    assert d6_dtgt == (((6, 5, "backtracking", 14), 74), ((7, 6, "backtracking", 15), 4)), d6_dtgt
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 

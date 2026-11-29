@@ -1014,6 +1014,58 @@ class Matrix3SubspaceOracle(unittest.TestCase):
                 compared += 1
         self.assertGreaterEqual(compared, 4)
 
+    def test_d6_inventory_blocked(self):
+        # oracle 寅: d ≥ 6 的 102 条的目标全部落在 d = 4、5（还没进内核）——F-T8c 不能在 d = 4、5 之前做。
+        # 2026-11-29: 我先向用户报了「d ≥ 6 约 80 MB、47 分钟」, 只估了体量没查目标在不在内核里; 这个测试把那一步钉住
+        M = self.mod
+        orbits, archive, base, F = M.load_certificate()
+        agg, dtgt, blocked, nent, ncand = M.d6_inventory(orbits, archive, base, F)
+        self.assertEqual((nent, blocked), (102, 102))
+        # 候选数 = (3^d − 1) / 2; d = 7、8、9 基本是深度 1 的树: 每个候选一片叶子
+        self.assertEqual(ncand, {6: 364, 7: 1093, 8: 3280, 9: 9841})
+        self.assertEqual({d: (a[0], a[1], a[3], a[6], a[7]) for d, a in agg.items()}, {
+            6: (10, 66281, 3720, 3648, 10), 7: (10, 10930, 10930, 10930, 10),
+            8: (3, 9840, 9840, 9840, 3), 9: (1, 9841, 9841, 9841, 1)})
+        # d = 6 的块里只有 72 个指向已在内核的 d = 2 轨道, 但它们所在的条目另有指向 d = 4、5 的块
+        self.assertEqual(agg[6][3] - agg[6][6], 72)
+        self.assertEqual(dtgt, (((6, 5, "backtracking", 14), 74), ((7, 6, "backtracking", 15), 4)))
+        # 目标的维度严格小于本条的维度: 依赖关系无环, 闭合 d ≥ 6 必须先有 d = 4、5 的界
+        tg9, leaves9 = M.entry_targets(orbits, archive, base, F, M.D6_TOP_ENTRY)
+        self.assertEqual(leaves9, 9841)
+        self.assertEqual(sorted(tg9.values()), [169, 4056, 5616])         # 三片 d = 8 的超平面各挂多少片叶子
+        self.assertTrue(all(9 - len(q["rows"]) == 8 for q in orbits if q["index"] in tg9))
+        self.assertEqual(tuple(sorted(tg9)), M.D8_ENTRIES)                   # 目标就是 d = 8 的那三条
+
+    def test_d6_dependency_closure(self):
+        # oracle 寅: 要闭合 d ≥ 6, 传递地需要 d = 4、5 的哪些条目、多少片回溯叶子（约 35 秒: 重放 141 棵树、636 万片叶子）
+        M = self.mod
+        orbits, archive, base, F = M.load_certificate()
+        need = M.dependency_closure(orbits, archive, base, F)
+        blocked45 = {i: v for i, v in need.items() if v[0] in (4, 5)}
+        summ = M.closure_summary(blocked45)
+        #              条目  叶子       不同叶子子空间  内部节点
+        self.assertEqual(summ[(5, "backtracking")], (45, 3876703, 7329, 639110))
+        self.assertEqual(summ[(5, "degenerate")], (32, 0, 32, 0))
+        self.assertEqual(summ[(4, "backtracking")], (96, 2486497, 4921, 864082))
+        self.assertEqual(summ[(4, "degenerate")], (127, 0, 127, 0))
+        self.assertEqual(len(summ), 4)
+        leaves = sum(v[3] for v in blocked45.values())
+        self.assertEqual(leaves, 6363200)
+        # 需要的 d = 4、5 的条目的每个目标也在这个集合里（或者维度 ≤ 3）: 闭包是闭的
+        dim = {o["index"]: 9 - len(o["rows"]) for o in orbits}
+        for i in blocked45:
+            tg, nl = M.entry_targets(orbits, archive, base, F, i)
+            self.assertEqual(nl, blocked45[i][3])
+            self.assertTrue(all(t in blocked45 or dim[t] <= 3 for t in tg), i)
+        # 只闭合全空间那一条（d = 9, 界 17）就几乎需要全部: 差 652 片叶子
+        need9 = M.dependency_closure(orbits, archive, base, F, 9)
+        self.assertEqual(sum(v[3] for v in need9.values() if v[0] in (4, 5)), 6362548)
+        big = sorted((v[3] for i, v in blocked45.items() if v[1] == "backtracking"), reverse=True)
+        self.assertEqual((big[0], sum(1 for x in big if x >= 100000), sum(1 for x in big if x < 1000)), (724556, 13, 79))
+        # 按 PROVEN §三十九 的读数线性外推: 源码约 5.3 GB、编译约 51 小时——按片存数据的做法到 d = 3 为止
+        self.assertGreater(leaves * 0.84 / 1e6, 5.0)
+        self.assertGreater(leaves * 0.029 / 3600, 50)
+
     def test_flat_entries(self):
         # oracle 癸: 十条 flatten 条目的数值与负对照
         M = self.mod
