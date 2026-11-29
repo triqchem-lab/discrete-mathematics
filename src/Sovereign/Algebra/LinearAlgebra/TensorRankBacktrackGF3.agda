@@ -26,7 +26,7 @@
 --     ★ drops（第一因子恒零的 k 个互不相同的项同时丢弃）;
 --   · §4 BPath / path-nth、data BT（一般 mask 的回溯树）、argmax-ℕ;
 --   · §4′（2026-11-29 增补, 立项书 F-T8b）: tab₁ / tab₂ / tab₃ 与 ★ tab₁-inj / tab₂-inj / tab₃-inj（格两两不同 ⟹ mask 单射;
---     实例的叶子不必逐片列 m² 条子句）、emb / emb-≡、kids / kids-tab 与 ★ upto（挂在下标 m 下的节点只写它的真实孩子, 一个嵌套的元组）;
+--     实例的叶子不必逐片列 m² 条子句）、emb / emb-≡、kids / kids-tab 与 ★ upto（挂在下标 m 下的节点只写它的真实孩子, 一个嵌套的元组）、★ leaf′（正交性按候选编号查的叶子接口; 同一块的叶子共用一张表）;
 --   · §5 ★ module Walk: walk（树 + 分解 + 挑选状态 ⟹ 矛盾）;
 --   · §6 nz-or-zero、bt-refute（补成 L−1 项后推出矛盾）、★★ bt-sound: 树上的张量至少 L 项。
 --
@@ -329,6 +329,20 @@ upto {N} {L} {d} {ω} {Y} {Z} {T} {j} {p} {m} hl k = node hl child
   child : ∀ (i′ : Fin N) → (toℕ i′ < suc (toℕ m)) → BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ i′) (suc (toℕ i′))
   child i′ h = subst (λ x → BT N L d ω Y Z T (suc (suc j)) ((p ▷ m) ▷ x) (suc (toℕ x))) (emb-≡ m i′ h)
                 (kids-tab (toℕ m) P k (fromℕ< h))
+
+-- ★ 叶子的另一种接口（实例里同一块的叶子共用一张正交性表）: 格子仍由位置表 pos 给出, 但正交性按候选编号查:
+--    Σ_k A c k ⊗ ω (Mi q) k ≡ T₀; pick 把 Mi q 与第 pos q 格的候选对上。可靠性不变（就是 leaf）。
+leaf′ : ∀ {N L d} {ω : Fin N → Fin d → Trit} {Y Z : Set} {T : Fin d → Y → Z → Trit} {j : ℕ} {p : BPath N (suc j)} {b : ℕ} {e m : ℕ} →
+  (A : Fin e → Fin d → Trit) (pos : Fin m → Fin (suc j)) → (∀ q q′ → pos q ≡ pos q′ → q ≡ q′) → (Mi : Fin m → Fin N) →
+  (∀ q → (path-nth p (pos q)) ≡ (Mi q)) →
+  (∀ c q → sumFin (λ k → (A c k) ⊗ (ω (Mi q) k)) ≡ T₀) →
+  (hb : ℕ) (hyp : ∀ {r} → RankLE (Fin e) Y Z (λ c y z → sumFin (λ k → (A c k) ⊗ (T k y z))) r → hb ≤ r) →
+  L ≤ m + hb → BT N L d ω Y Z T (suc j) p b
+leaf′ {N} {L} {d} {ω} {Y} {Z} {T} {j} {p} {b} {e} {m} A pos pos-inj Mi pick orth hb hyp h =
+  leaf e m A pos pos-inj orth′ hb hyp h
+  where
+  orth′ : ∀ c q → sumFin (λ k → (A c k) ⊗ (ω (path-nth p (pos q)) k)) ≡ T₀
+  orth′ c q = subst (λ i → sumFin (λ k → (A c k) ⊗ (ω i k)) ≡ T₀) (sym (pick q)) (orth c q)
 
 --------------------------------------------------------------------------------
 -- §5 走树

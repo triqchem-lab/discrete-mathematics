@@ -494,7 +494,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         for name in ("sumFin-cut", "pad-inject+", "pad-raise", "rank-pad′", "no-suc≡0", "fin0-elim", "unskip", "unskip-skip",
                      "skip≢", "skip-inj", "inj-≤", "drops", "path-nth", "argmax-ℕ", "suc≤-absurd", "idx-absurd",
                      "nz-or-zero", "bt-refute-body", "bt-refute", "bt-sound",
-                     "tab₁", "tab₁-inj", "tab₂", "tab₂-inj", "tab₃", "tab₃-inj", "emb", "emb-≡", "kids", "kids-tab", "upto"):
+                     "tab₁", "tab₁-inj", "tab₂", "tab₂-inj", "tab₃", "tab₃-inj", "emb", "emb-≡", "kids", "kids-tab", "upto", "leaf′"):
             self.assertTrue(sig_in(text, name), "签名缺失: " + name)
         no_axioms(self, text)
         code = strip_comments(text)
@@ -689,7 +689,22 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertNotIn("⊥-elim (idx-absurd", code)
         self.assertEqual(code.count("upto (s≤s"), 338 - 15)                 # 内部节点数减去 15 个根
         self.assertEqual(len(re.findall(r"^tree[₀-₉]+ = node ", code, re.M)), 15)
-        self.assertEqual(len(re.findall(r"leaf [12] [0-9]+ A", code)), 380)                 # 叶子节点数
+        # 叶子节点数: 逐片写正交性的叶子（leaf）+ 用块的共用表的叶子（lf）= 380; 两种写法每片叶子恰居其一
+        perleaf = len(re.findall(r"leaf [12] [0-9]+ A", code))
+        shared = len(re.findall(r"\(lf[₀-₉]+ₚ[0-9]+ \(", code))
+        self.assertEqual(perleaf + shared, 380)
+        self.assertGreater(shared, 0)
+        nleaves = {23: 13, 24: 13, 25: 13, 27: 17, 29: 13, 30: 13, 100: 13, 101: 13, 33: 24, 37: 39, 38: 39, 51: 24, 71: 61, 73: 61, 79: 24}
+        for n in [str(i).translate(sub) for i in want]:
+            # 用共用表的块: Sel、o（2·s 条）、lf 齐全; 不用的块没有这三件
+            for bn in re.findall(r"^(lf%sₚ([0-9]+) : )" % n, code, re.M):
+                k = bn[1]
+                ms = re.search(r"^Sel%sₚ%s : Fin (\d+) → Fin 13$" % (n, k), code, re.M)     # 表里 s 个候选编号
+                self.assertIsNotNone(ms, (n, k))
+                self.assertEqual(len(re.findall(r"^Sel%sₚ%s [^:]" % (n, k), code, re.M)), int(ms.group(1)))
+                self.assertEqual(len(re.findall(r"^o%sₚ%s [^:]" % (n, k), code, re.M)), 2 * int(ms.group(1)))   # 每个 (c, 编号) 一条
+            self.assertEqual(len(re.findall(r"^orth%sₗ[0-9]+ :" % n, code, re.M)) + len(re.findall(r"^s%sₗ[0-9]+ :" % n, code, re.M)),
+                             nleaves[int(n.translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")))])
         self.assertGreater(code.count("(tab₃ "), 40)
         self.assertGreater(code.count("(tab₂ "), 80)
         # 轨道 5: 规范基 Bc₅ 经 X₅、Y₅ 得到 M41 的 B₅
