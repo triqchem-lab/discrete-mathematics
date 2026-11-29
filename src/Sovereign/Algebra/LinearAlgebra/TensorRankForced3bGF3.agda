@@ -30,7 +30,7 @@
 --
 -- 诚实边界
 --   · 不改进全空间的内核下界（仍是 11, M37）。只把这一个余维 6 子空间的叶子从 6 提到 12。
---   · 12 不是这个张量的真实秩的断言 [直觉·未验证]: 证书的界是下界, 我没有算过 T₂₀ 的真实秩。
+--   · 12 恰是 T₂₀ 的真实秩: 本件只给下界; 12 项分解与精确性见 M44 的 ★★ T₂₀-min（TensorRankForcedExactGF3, 2026-11-29 补）。
 --   · 「骨架可复用」只在这两条 forced product 条目上检验过; flatten / backtracking / degenerate 叶子能否用 [未验证·路线推测]。
 --
 -- 复用（先查后写）: normalize·Res·G¹·G²(TensorRankForcedGenGF3, M42) / span-bound·arith₃(M42) /

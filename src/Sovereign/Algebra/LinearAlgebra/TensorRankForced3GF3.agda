@@ -31,7 +31,7 @@
 --   · 只做了证书里两条 forced product 条目的一条（另一条是轨道 20, 余维 6, 界 12; 框架的分类是 3 个秩 1 切片 + 3 个其余,
 --     结构相同 [未验证·路线推测: 没有逐个核对切片的位置]; 核对动作 = 用 wang_cert_check_fq 的 forced_classify 打印切片指标）。
 --   · 没有做成「对任意子空间」的引理: 切片的位置、单积的形状都是这个轨道的数据。
---   · 9 不是这个张量的真实秩的断言 [直觉·未验证]: 证书的界是下界, 我没有算过 T₅ 的真实秩。
+--   · 9 恰是 T₅ 的真实秩: 本件只给下界; 9 项分解与精确性见 M44 的 ★★ T₅-min（TensorRankForcedExactGF3, 2026-11-29 补）。
 --
 -- 复用（先查后写）: slice-normalize·module SpanGen·negate-T₂·sumFin-scale(TensorRankAlgebraGF3, M23) /
 --   rank-swap·rank-rot·rank-pull·RankLE(TensorRankIndexGF3, M22) / TB·par·lin-dim(Matrix3SubspaceGF3, M38) /

@@ -17,12 +17,15 @@
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3bGF3.agda (M43, 立项书 F-T7s 续)
              证书轨道 20（余维 6）上的 forced product, 建在 M42 上: ★ slice₂₀ / g₂₀-w / ★ normalize₂₀ / ★ S₂₀-eval / ★ Wemb /
              ★★ res-bound₂₀（余项至少 9 项）/ ★★ V₂₀-bound（轨道 20 上的张量至少 12 项）
+  · Agda   : src/Sovereign/Algebra/LinearAlgebra/TensorRankForcedExactGF3.agda (M44, 两片叶子的精确秩)
+             ★ module DiagBlock（dec）/ ★ pieces₂₀ / dec₂₀（12 项分解）/ ★★ T₂₀-min（T₂₀ 的秩恰为 12）
+             ★ pieces₅ / dec₅（9 项分解）/ ★★ T₅-min（T₅ 的秩恰为 9）
   · Agda   : src/Sovereign/Algebra/LinearAlgebra/Matrix3F27GF3.agda (M40)
              ★ F27-det（27 个行列式逐个算）/ F27-inj / H₈ / w / orth / W-eq / W-eq? / W-eq→span
              ★★ F27-cap（首因子落在 W = F27^⊥ 里的项数 N 满足 N + 11 ≤ r）/ F27-cap⊥
   · 检查件 : ~/work/checks/CheckMatrix3Subspace.agda、~/work/checks/CheckMatrix3SliceRank.agda、
              ~/work/checks/CheckMatrix3F27.agda、~/work/checks/CheckTensorRankForced3.agda、
-             ~/work/checks/CheckTensorRankForced3b.agda（不在仓库里）
+             ~/work/checks/CheckTensorRankForced3b.agda、~/work/checks/CheckTensorRankForcedExact.agda（不在仓库里）
 
 本测试不重证任何定理（裁决在 Agda 内核）; 它守住四件事:
   1. oracle 全部通过, 且非空转（枚举总数、负对照的反例数 > 0）;
@@ -32,7 +35,8 @@
      无迹超平面实例的读数（八个生成元、Laderman 里迹为零的首因子 N = 12）与检查件逐一相同;
      F27 的 26 个非零元全可逆、W 的六个生成元与 F27 正交、三条方程定义 729 个矩阵、Laderman 里 N = 1（检查件 chk-N 由内核归约得到同一个数）;
      轨道 5 的 forced product: 余项的闭式与直接按定义算出的余项逐点相同, 框架式枚举给 9 = 证书的 claim;
-     轨道 20 的 forced product: 同上, 框架式枚举（3⁹ 组全部）给 12 = 证书的 claim。
+     轨道 20 的 forced product: 同上, 框架式枚举（3⁹ 组全部）给 12 = 证书的 claim;
+     两片叶子的精确秩: 显式分解（12 项 / 9 项）在全部点上逐点正确、无冗余项, 与内核的下界相合。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
      cap-sub / sub-le 本身（对任何分解成立）不能暴力验证, 以 Agda 件与检查件为准。
 """
@@ -55,6 +59,7 @@ AGDA_F27 = os.path.join(LIN, "Matrix3F27GF3.agda")
 AGDA_FP = os.path.join(LIN, "TensorRankForced3GF3.agda")
 AGDA_GEN = os.path.join(LIN, "TensorRankForcedGenGF3.agda")
 AGDA_FP2 = os.path.join(LIN, "TensorRankForced3bGF3.agda")
+AGDA_EX = os.path.join(LIN, "TensorRankForcedExactGF3.agda")
 
 
 def load_oracle():
@@ -140,6 +145,10 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIsNotNone(fp2)
         self.assertEqual(fp2.groups(), ("[1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]",
                                         "[0, 0, 0, 1, 1, 1, 3, 3, 3]", "0", "0", "225", "450", "19683", "12", "0", "9", "5", "6"))
+        ex = re.search(r"T₂₀ 的显式分解 (\d+) 项, 逐点失配 (\d+), 抽掉某一项仍能拼出的项数 (\d+), 秩 1 块张成 V₂₀ 的基矩阵 (\w+); "
+                       r"T₅ 的显式分解 (\d+) 项, 逐点失配 (\d+), 抽掉某一项仍能拼出的项数 (\d+), 秩 1 块张成 V₅ 的基矩阵 (\w+)", out)
+        self.assertIsNotNone(ex)
+        self.assertEqual(ex.groups(), ("12", "0", "0", "True", "9", "0", "0", "True"))
 
     def test_values(self):
         M = self.mod
@@ -149,6 +158,8 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.check_f27(), (27, 0, 6, 6, 18, 729, 0, 0, 1, 1, 2187))
         self.assertEqual(M.check_forced_v5(), ([1, 1, 2, 2, 2, 2, 2, 2], [0, 0, 0, 1, 1, 1, 2, 2, 2], 0, 0, 112, 9, 27, 6, 4, 6))
         self.assertEqual(M.check_forced_v20(), ([1] * 8 + [2] * 18, [0, 0, 0, 1, 1, 1, 3, 3, 3], 0, 0, 225, 450, 12, 19683, 0, 9, 5, 6))
+        self.assertEqual(M.check_exact(M.t20, M.V20, M.PIECES20), (12, 0, 0, True))
+        self.assertEqual(M.check_exact(M.t5, M.V5, M.PIECES5), (9, 0, 0, True))
 
     # ---- 2. 区分力 ----------------------------------------------------------
 
@@ -265,6 +276,21 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         for x in (1, 2):
             self.assertEqual([sum(M.t20(x, M.H.POS3[y], M.H.POS3[z]) for y in range(9)) for z in range(9)], [0] * 6 + [1, 1, 1])
 
+    def test_oracle_catches_wrong_pieces(self):
+        # 显式分解的表不是「怎么写都对」: 行、列写反（我第一次手抄的错法）, 或多塞一个零块, 都会被抓到
+        M = self.mod
+        swapped = tuple((s, v, u, t) for (s, u, v, t) in M.PIECES20)
+        n, bad, dead, ok = M.check_exact(M.t20, M.V20, swapped)
+        self.assertGreater(bad, 0)
+        self.assertFalse(ok)
+        padded = M.PIECES20 + ((0, 0, 0, 0),)
+        n, bad, dead, ok = M.check_exact(M.t20, M.V20, padded)
+        self.assertEqual((n, bad, dead), (15, 0, 3))             # 零块给出 3 个凑数的项: 抽掉它们仍能拼出
+        # 块数 3 个不够: 去掉任何一块都拼不出
+        for i in range(4):
+            n, bad, dead, ok = M.check_exact(M.t20, M.V20, M.PIECES20[:i] + M.PIECES20[i + 1:])
+            self.assertGreater(bad, 0)
+
     # ---- 3. Agda 件 ---------------------------------------------------------
 
     def test_agda_subspace_file_and_signatures(self):
@@ -323,7 +349,7 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIn("res-bound₅ : ∀ r₃ u v w → RankLE (Fin 2 → Trit) (Out 3) (Pos 3) (Res₅ u v w) r₃ → 6 ≤ r₃", code)
         # 头部如实写着边界
         self.assertIn("[未验证·路线推测: 没有逐个核对切片的位置]", text)
-        self.assertIn("9 不是这个张量的真实秩的断言 [直觉·未验证]", text)
+        self.assertIn("9 恰是 T₅ 的真实秩", text)                 # 2026-11-29: 真实秩已算出并进内核（M44）
 
     def test_agda_forced_gen_file_and_signatures(self):
         self.assertTrue(os.path.exists(AGDA_GEN), AGDA_GEN)
@@ -357,8 +383,27 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertIn("arith₃ 8 r (res-bound₂₀", code)
         self.assertNotIn("lin-dim", code)                              # lin-dim 只经 span-bound 进入
         # 头部如实写着边界
-        self.assertIn("12 不是这个张量的真实秩的断言 [直觉·未验证]", text)
+        self.assertIn("12 恰是 T₂₀ 的真实秩", text)              # 2026-11-29: 真实秩已算出并进内核（M44）
         self.assertIn("[未验证·路线推测]", text)
+
+    def test_agda_exact_file_and_signatures(self):
+        self.assertTrue(os.path.exists(AGDA_EX), AGDA_EX)
+        text = read(AGDA_EX)
+        for name in ("bas₂₀", "sgn₂₀", "rw₂₀", "cl₂₀", "pieces₂₀", "dec₂₀", "T₂₀-min",
+                     "bas₅", "sgn₅", "rw₅", "cl₅", "pieces₅", "dec₅", "T₅-min"):
+            self.assertTrue(sig_in(text, name), "签名缺失: " + name)
+        no_axioms(self, text)
+        code = strip_comments(text)
+        self.assertIn("module DiagBlock", code)
+        self.assertIn("dec : RankLE (Fin n → Trit) (Pos 3) (Out 3) (TB B) (P * 3)", code)
+        self.assertIn("dec₂₀ : RankLE (Fin 3 → Trit) (Pos 3) (Out 3) T₂₀ 12", code)
+        self.assertIn("dec₅ : RankLE (Fin 2 → Trit) (Pos 3) (Out 3) T₅ 9", code)
+        # 精确性 = 分解 + 下界: 两个分量都指名引自 M43 / M41
+        self.assertIn("T₂₀-min = 12 , (dec₂₀ , V₂₀-bound)", code)
+        self.assertIn("T₅-min = 9 , (dec₅ , V₅-bound)", code)
+        # 头部如实写着没有检验过的范围
+        self.assertIn("[未验证·路线推测]", text)
+        self.assertIn("[直觉·未验证]", text)
 
     # ---- 4. 两轨对账: 检查件里的读数用 Python 复算 ---------------------------
 
@@ -417,6 +462,14 @@ class Matrix3SubspaceOracle(unittest.TestCase):
         self.assertEqual(M.residual_closed20(0, 2, 1, O), [2, 2, 2])
         self.assertEqual(M.residual_closed20(2, 2, 1, O), [0, 1, 0])
         self.assertEqual(M.residual_closed20(1, 1, 1, O), [0, 1, 0])
+        # 检查件 ~/work/checks/CheckTensorRankForcedExact.agda 的读数: 第 0 项 (块 0, 列 0) 的三个因子
+        terms = M.terms_from_pieces(M.PIECES20, 3)
+        self.assertEqual(terms[0], ((1, 0, 0), M.H.eye(2, 0), M.H.eye(1, 0)))      # c₀ ⊗ [a = 2][b = 0] ⊗ [k′ = 1][k = 0]
+        self.assertEqual(terms[3], ((2, 0, 0), M.H.eye(0, 0), M.H.eye(2, 0)))      # 2c₀ ⊗ [a = 0][b = 0] ⊗ [k′ = 2][k = 0]
+        self.assertEqual(M.terms_from_pieces(M.PIECES5, 2)[0], ((1, 0), M.H.eye(2, 0), M.H.eye(1, 0)))
+        # 项的次序: 块为外层循环、列为内层（我先把期望写成按列为外层, 程序读数否掉）
+        self.assertEqual([sum(a) for a, _, _ in terms], [1, 1, 1, 2, 2, 2, 1, 1, 1, 1, 1, 1])
+        self.assertEqual([a for a, _, _ in terms[3:6]], [(2, 0, 0)] * 3)
 
 
 if __name__ == "__main__":

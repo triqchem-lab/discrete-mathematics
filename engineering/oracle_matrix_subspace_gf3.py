@@ -17,11 +17,14 @@
   · src/Sovereign/Algebra/LinearAlgebra/TensorRankForced3bGF3.agda（M43, 立项书 F-T7s 续）
       证书轨道 20（余维 6）上的 forced product, 建在 M42 上: ★ slice₂₀ / g₂₀-w / ★ normalize₂₀ / ★ S₂₀-eval / ★ Wemb /
       ★★ res-bound₂₀（余项至少 9 项）/ ★★ V₂₀-bound（轨道 20 上的张量至少 12 项）
+  · src/Sovereign/Algebra/LinearAlgebra/TensorRankForcedExactGF3.agda（M44, 两片叶子的精确秩）
+      ★ module DiagBlock（dec: 基矩阵都是秩 1 块的线性组合 ⟹ TB B 有 P·3 项分解）/ ★ pieces₂₀ / dec₂₀（12 项分解）/
+      ★★ T₂₀-min（T₂₀ 的秩恰为 12）/ ★ pieces₅ / dec₅（9 项分解）/ ★★ T₅-min（T₅ 的秩恰为 9）
   · src/Sovereign/Algebra/LinearAlgebra/Matrix3SliceRankGF3.agda（M39, 立项书 F-T6d）
       ★ rows-le（线性无关的行数 ≤ 项数）、row₁ / row₂ / row-dep→sum₂ / row₃（行无关见证的三种情形）、
       ★ SL-rows（行族嵌进切片的行）、★ row-wit（见证的搜索）、★★ SL-sum-rank（3·rk ≤ m）、★★ SL-det≥9
 
-本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住六件事, 每条都打印「前提成立数」并断言 > 0:
+本 oracle 不重证任何定理（裁决在 Agda 内核）。它守住七件事, 每条都打印「前提成立数」并断言 > 0:
   甲  行无关见证的搜索（与 row-wit 同形的三步搜索, 用在 Aᵀ 上）在全枚举 19683 个 A 上:
       选出的 n 个 Aᵀ 的行（= A 的列）线性无关; n = rk(A)（与 RankF 一致, 用独立的 RREF 秩 gf3_rank 对账）;
       把它们嵌进切片的行 (σₜ, b) 后这 3n 行线性无关, 且 3n = rank(切片) —— SL-sum-rank 在每个 A 上取等。
@@ -49,6 +52,10 @@
       y-展平秩（行 y = (a, b), 列 (x, k)）都是 9（与轨道 5 同样的消法: 未知量只进入 x = 0 那一行, 靠 x = 2 行上的修正项消掉; 这里三行得 9, 轨道 5 两行得 6）;
       镜像框架的枚举（3⁹ 组全部）: 最小最优展平秩 9, 3 + 9 = 12, 与证书的 claim 相同。
       负对照: 把 E 变号、或去掉强制项的因子 [a = 2], 闭式与直接计算都有失配; 初等机制在 V₂₀ 上直接只给出 5（E 表值 6）, 都低于 12。
+  庚  两片 forced product 叶子的精确秩（M44）: 把张量按 Y、Z 的列切开, 每一列上是同一个 3×3×3 小张量 𝒯(c; u; v), 而 V 的基矩阵都是
+      秩 1 块的线性组合（V₂₀ 四块、V₅ 三块）, 所以 𝒯 有 4 项 / 3 项分解, 整个张量有 12 项 / 9 项分解 —— 与内核的下界（12、9）相合,
+      即真实秩恰为 12 与 9, 证书这两片叶子的界都是紧的。这里核对: 这两个分解在全部点上逐点正确（0 失配）, 且抽掉任何一项都拼不出
+      （没有凑数的零项）; 秩 1 块按所属基矩阵加起来恰是 V 的基矩阵。对照: Laderman 的 23 项限制到 V₂₀ 后首因子不为零的还有 16 项。
   （rank(切片) = 3·rk(A) 的全枚举在 M36 oracle 的乙里, 这里不重复; SL-det≥9 是它在 det ≠ 0 情形的读法:
       det ≠ 0 ⟹ rk = 3 ⟹ 切片秩 9。可逆矩阵的个数 11232 = |GL(3,3)| = 26·18·24 在乙里顺带核对。）
 
@@ -503,6 +510,52 @@ def check_forced_v20():
     elem_E = max([1 + 3 * min(r) - 1 for r in lines.values()] + [2 + 3 * mr - 1 for mr in planes.values()] + [elem_direct])
     return dist, sz, low, bad, bad_neg, bad_noa, fb, ncomb, nlow, base, elem_direct, elem_E
 
+# ---- 庚: 两片叶子的精确秩（M44）----
+# (系数, 行 u, 列 v, 所属基矩阵): 基矩阵 t = Σ 系数·e_u·e_vᵀ
+PIECES20 = ((1, 1, 2, 0), (2, 2, 0, 0), (1, 2, 1, 1), (1, 2, 2, 2))   # E₁₂ + 2·E₂₀,  E₂₁,  E₂₂
+PIECES5 = ((1, 1, 2, 0), (2, 2, 1, 0), (1, 2, 2, 1))                   # E₁₂ + 2·E₂₁,  E₂₂
+
+
+def terms_from_pieces(pieces, dim):
+    """(块 p, 列 k) 上的项: 第一因子 = 系数·c_t, 第二因子 = E(v, k), 第三因子 = E(u, k)（与 Agda 的 DiagBlock.fa / fb / fc 同一公式）"""
+    out = []
+    for (sg, u, v, t) in pieces:
+        a = [0] * dim
+        a[t] = sg
+        for k in range(3):
+            out.append((tuple(a), H.eye(v, k), H.eye(u, k)))
+    return out
+
+
+def eval_terms(terms, c, y, z, dim):
+    return sum(sum(a[j] * c[j] for j in range(dim)) * H.ent(b, y[0], y[1]) * H.ent(g, z[0], z[1]) for a, b, g in terms) % 3
+
+
+def check_exact(t, V, pieces):
+    """庚: 返回 (项数, 逐点失配数, 抽掉某一项仍能拼出的项数, 秩 1 块按所属基矩阵加起来是否恰是 V 的基矩阵)"""
+    dim = len(V)
+    terms = terms_from_pieces(pieces, dim)
+    val = lambda c, y, z: sum(c[j] * t(j, y, z) for j in range(dim)) % 3      # noqa: E731
+    bad = 0
+    for c in itertools.product(range(3), repeat=dim):
+        for y in H.POS3:
+            for z in H.POS3:
+                bad += eval_terms(terms, c, y, z, dim) != val(c, y, z)
+    probe_cs = [tuple(1 if j == i else 0 for j in range(dim)) for i in range(dim)] + [tuple([1] * dim), tuple([2] * dim)]
+    dead = 0
+    for i in range(len(terms)):
+        rest = terms[:i] + terms[i + 1:]
+        dead += all(eval_terms(rest, c, y, z, dim) == val(c, y, z) for c in probe_cs for y in H.POS3 for z in H.POS3)
+    span_ok = True
+    for tb in range(dim):
+        acc = [0] * 9
+        for (sg, u, v, t) in pieces:
+            if t == tb:
+                m = H.as_mat9(H.eye(u, v))
+                acc = [(acc[k] + sg * m[k]) % 3 for k in range(9)]
+        span_ok = span_ok and tuple(acc) == tuple(V[tb])
+    return len(terms), bad, dead, span_ok
+
 
 def main():
     m, b1, b2, b3, b4, neg = check_row_wit()
@@ -545,6 +598,12 @@ def main():
     assert d20 == [1] * 8 + [2] * 18 and sz20 == [0, 0, 0, 1, 1, 1, 3, 3, 3]
     assert low20 == 0 and bad20 == 0 and badneg20 > 0 and badnoa20 > 0 and fb20 == 12
     assert ncomb20 == 3 ** 9 and nlow20 == 0 and base20 == 9 and ed20 == 5 and ee20 == 6
+    e20 = check_exact(t20, V20, PIECES20)
+    e5 = check_exact(t5, V5, PIECES5)
+    print("M44 庚 两片叶子的精确秩: T₂₀ 的显式分解 %d 项, 逐点失配 %d, 抽掉某一项仍能拼出的项数 %d, 秩 1 块张成 V₂₀ 的基矩阵 %s; "
+          "T₅ 的显式分解 %d 项, 逐点失配 %d, 抽掉某一项仍能拼出的项数 %d, 秩 1 块张成 V₅ 的基矩阵 %s"
+          % (e20[0], e20[1], e20[2], e20[3], e5[0], e5[1], e5[2], e5[3]))
+    assert e20 == (12, 0, 0, True) and e5 == (9, 0, 0, True)
     print("Matrix3 subspace oracle: ALL_PASS")
     return 0
 
