@@ -90,7 +90,9 @@ open import Sovereign.Logic.Relation27
          rel27-zero-count; rel27-full-count;
          rel27-id; rel27-id-holds→; rel27-id-holds←;
          rel27-compose; rel27-compose-holds→; rel27-compose-holds←;
-         rel27-all; rel27-exists; rel27-reflexive; rel27-symmetric)
+         rel27-all; rel27-exists; rel27-reflexive; rel27-symmetric;
+         rel27-compose-id; rel27-compose-idˡ→; rel27-compose-idˡ←;
+         rel27-compose-idʳ→; rel27-compose-idʳ←)
 open import Sovereign.Logic.Rel27Count
   using (rel27ToRows; rowsToRel27; rel27-rows-round; rows-rel27-round;
          rel27ToFin; finToRel27; rel27-fin-round; fin-rel27-round;
@@ -255,6 +257,12 @@ chk-rel27-rows-round = rows-rel27-round
 
 chk-rel27-fin-round : ∀ R → finToRel27 (rel27ToFin R) ≡ R
 chk-rel27-fin-round = rel27-fin-round
+
+chk-rel27-lunit : ∀ R s t → Rel27-holds R s t → Rel27-holds (rel27-compose rel27-id R) s t
+chk-rel27-lunit = rel27-compose-idˡ←
+
+chk-rel27-runit : ∀ R s t → Rel27-holds R s t → Rel27-holds (rel27-compose R rel27-id) s t
+chk-rel27-runit = rel27-compose-idʳ←
 
 chk-detp27 : detT P27 ≡ T₂
 chk-detp27 = detT-P27

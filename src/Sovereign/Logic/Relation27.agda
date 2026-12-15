@@ -16,6 +16,8 @@ open import Data.Nat using (ℕ; _*_)
 open import Data.Vec using (Vec; tabulate; lookup)
 open import Data.Vec.Properties using (lookup∘tabulate; tabulate∘lookup; tabulate-cong)
 open import Data.Product using (∃; _,_; proj₁; proj₂; _×_)
+open import Relation.Nullary using (Dec; yes; no; ¬_)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong; sym; subst)
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
 open import Data.Fin.Properties using (any?; all?)
@@ -211,6 +213,44 @@ rel27-compose-holds← R S s t (u , pR , pS) =
         (isYes-any-holds (λ k → decRel27 R s (st27-decode k) ×? decRel27 S (st27-decode k) t)
                          (st27-code u , subst (λ z → Rel27-holds R s z × Rel27-holds S z t)
                                               (sym (st27-decode-code u)) (pR , pS)))
+
+--------------------------------------------------------------------------------
+-- 2b'. 恒等关系是复合的单位元
+--------------------------------------------------------------------------------
+
+rel27-compose-idˡ→ : ∀ R s t → Rel27-holds (rel27-compose rel27-id R) s t →
+  Rel27-holds R s t
+rel27-compose-idˡ→ R s t h = go (rel27-compose-holds→ rel27-id R s t h)
+  where
+    go : ∃ (λ u → Rel27-holds rel27-id s u × Rel27-holds R u t) → Rel27-holds R s t
+    go (u , pid , pR) = subst (λ z → Rel27-holds R z t) (sym (rel27-id-holds→ s u pid)) pR
+
+rel27-compose-idˡ← : ∀ R s t → Rel27-holds R s t →
+  Rel27-holds (rel27-compose rel27-id R) s t
+rel27-compose-idˡ← R s t pR =
+  rel27-compose-holds← rel27-id R s t (s , rel27-id-holds← s s refl , pR)
+
+rel27-compose-idʳ→ : ∀ R s t → Rel27-holds (rel27-compose R rel27-id) s t →
+  Rel27-holds R s t
+rel27-compose-idʳ→ R s t h = go (rel27-compose-holds→ R rel27-id s t h)
+  where
+    go : ∃ (λ u → Rel27-holds R s u × Rel27-holds rel27-id u t) → Rel27-holds R s t
+    go (u , pR , pid) = subst (λ z → Rel27-holds R s z) (rel27-id-holds→ u t pid) pR
+
+rel27-compose-idʳ← : ∀ R s t → Rel27-holds R s t →
+  Rel27-holds (rel27-compose R rel27-id) s t
+rel27-compose-idʳ← R s t pR =
+  rel27-compose-holds← R rel27-id s t (t , pR , rel27-id-holds← t t refl)
+
+rel27-compose-id :
+  ∀ R s t →
+  ((Rel27-holds (rel27-compose rel27-id R) s t → Rel27-holds R s t) ×
+   (Rel27-holds R s t → Rel27-holds (rel27-compose rel27-id R) s t)) ×
+  ((Rel27-holds (rel27-compose R rel27-id) s t → Rel27-holds R s t) ×
+   (Rel27-holds R s t → Rel27-holds (rel27-compose R rel27-id) s t))
+rel27-compose-id R s t =
+  (rel27-compose-idˡ→ R s t , rel27-compose-idˡ← R s t) ,
+  (rel27-compose-idʳ→ R s t , rel27-compose-idʳ← R s t)
 
 --------------------------------------------------------------------------------
 -- 2c. 关系性质的可判定判定
