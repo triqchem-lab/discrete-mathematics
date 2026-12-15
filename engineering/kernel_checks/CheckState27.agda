@@ -83,10 +83,18 @@ open import Sovereign.Logic.Relation27
   using (Rel27; rel27-lookup; Rel27-holds; decRel27;
          transTable27-Rel; transTable27-holds→Trans27;
          rel27-from-pred; rel27-from-pred-lookup;
+         rel27-to-pred; rel27-from-to; rel27-to-from;
          rel27-complement; rel27-union; rel27-intersect;
          rel27-zero; rel27-full; rel27-zero-not; rel27-full-holds;
          rel27-complement-true; rel27-true-count; rel27-cell-count;
-         rel27-zero-count; rel27-full-count)
+         rel27-zero-count; rel27-full-count;
+         rel27-id; rel27-id-holds→; rel27-id-holds←;
+         rel27-compose; rel27-compose-holds→; rel27-compose-holds←;
+         rel27-all; rel27-exists; rel27-reflexive; rel27-symmetric)
+open import Sovereign.Logic.Rel27Count
+  using (rel27ToRows; rowsToRel27; rel27-rows-round; rows-rel27-round;
+         rel27ToFin; finToRel27; rel27-fin-round; fin-rel27-round;
+         rel27-card-exponent)
 open import Sovereign.Algebra.Jacobian.CRTDet using (detT)
 open import Sovereign.Base.Trit using (T₁; T₂)
 open import Sovereign.Logic.DetP27
@@ -234,6 +242,19 @@ chk-rel27-zero-count = rel27-zero-count
 
 chk-rel27-full : ∀ s t → Rel27-holds rel27-full s t
 chk-rel27-full = rel27-full-holds
+
+chk-rel27-from-to : ∀ R → rel27-from-pred (λ s t → rel27-lookup R s t) ≡ R
+chk-rel27-from-to = rel27-from-to
+
+chk-rel27-to-from : ∀ (f : State27 → State27 → Bool) s t →
+  rel27-to-pred (rel27-from-pred f) s t ≡ f s t
+chk-rel27-to-from = rel27-to-from
+
+chk-rel27-rows-round : ∀ R → rowsToRel27 (rel27ToRows R) ≡ R
+chk-rel27-rows-round = rows-rel27-round
+
+chk-rel27-fin-round : ∀ R → finToRel27 (rel27ToFin R) ≡ R
+chk-rel27-fin-round = rel27-fin-round
 
 chk-detp27 : detT P27 ≡ T₂
 chk-detp27 = detT-P27

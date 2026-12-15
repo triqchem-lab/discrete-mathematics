@@ -14,16 +14,19 @@ module Sovereign.Logic.Relation27 where
 open import Data.Bool using (Bool; true; false; not; _∨_; _∧_)
 open import Data.Nat using (ℕ; _*_)
 open import Data.Vec using (Vec; tabulate; lookup)
-open import Data.Vec.Properties using (lookup∘tabulate)
-open import Data.Empty using (⊥)
+open import Data.Vec.Properties using (lookup∘tabulate; tabulate∘lookup; tabulate-cong)
+open import Data.Product using (∃; _,_; proj₁; proj₂; _×_)
+open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
-open import Relation.Nullary using (Dec; yes; no)
-open import Relation.Nullary.Decidable.Core using (isYes)
+open import Data.Fin.Properties using (any?; all?)
+open import Relation.Nullary using (Dec; yes; no; ¬_)
+open import Relation.Nullary.Decidable.Core using (isYes; _×?_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; trans; cong; sym; subst)
 open import Sovereign.Synthesis.NumberTheory.HammingMetric using (bool→ℕ)
 open import Sovereign.Algebra.LinearAlgebra.TensorRankCircuitGF3 using (sumℕ)
 
-open import Sovereign.Logic.State27 using (State27; st27-code; st27-decode; st27-decode-code)
+open import Sovereign.Logic.State27
+  using (State27; st27-code; st27-decode; st27-decode-code; st27-code-decode; decEqState27)
 open import Sovereign.Logic.Decidable27 using (lookupAt27)
 open import Sovereign.Logic.Transition27 using (Trans27; decTrans27)
 open import Sovereign.Logic.TransTable27
@@ -67,6 +70,32 @@ rel27-from-pred-lookup f s t =
              (cong (f s) (st27-decode-code t))))
 
 --------------------------------------------------------------------------------
+-- 1b. Rel27 与 (State27 → State27 → Bool) 的双射
+--------------------------------------------------------------------------------
+
+rel27-to-pred : Rel27 → State27 → State27 → Bool
+rel27-to-pred R s t = rel27-lookup R s t
+
+rel27-from-to : ∀ (R : Rel27) →
+  rel27-from-pred (λ s t → rel27-lookup R s t) ≡ R
+rel27-from-to R =
+  trans (tabulate-cong step1) (tabulate∘lookup R)
+  where
+    step1 : ∀ i →
+      tabulate (λ j → lookup (lookup R (st27-code (st27-decode i)))
+                             (st27-code (st27-decode j))) ≡ lookup R i
+    step1 i =
+      trans (tabulate-cong (λ j →
+              trans (cong (λ z → lookup (lookup R z) (st27-code (st27-decode j)))
+                          (st27-code-decode i))
+                    (cong (lookup (lookup R i)) (st27-code-decode j))))
+            (tabulate∘lookup (lookup R i))
+
+rel27-to-from : ∀ (f : State27 → State27 → Bool) s t →
+  rel27-to-pred (rel27-from-pred f) s t ≡ f s t
+rel27-to-from f s t = rel27-from-pred-lookup f s t
+
+--------------------------------------------------------------------------------
 -- 2. 关系运算（逐点，经 rel27-from-pred）
 --------------------------------------------------------------------------------
 
@@ -101,6 +130,108 @@ rel27-complement-true R s t h h' = rel27-false≢true (trans (sym (cong not h'))
     eq = rel27-from-pred-lookup (λ s' t' → not (rel27-lookup R s' t')) s t
     p : not (rel27-lookup R s t) ≡ true
     p = trans (sym eq) h
+
+--------------------------------------------------------------------------------
+-- 2b. 量词判定与恒等 / 复合关系
+--------------------------------------------------------------------------------
+
+decBoolEq : ∀ (b c : Bool) → Dec (b ≡ c)
+decBoolEq true true = yes refl
+decBoolEq true false = no (λ ())
+decBoolEq false true = no (λ ())
+decBoolEq false false = yes refl
+
+decAll27 : ∀ (P : State27 → Set) → (∀ s → Dec (P s)) → Dec (∀ s → P s)
+decAll27 P P? with all? {P = λ k → P (st27-decode k)} (λ k → P? (st27-decode k))
+... | yes p = yes (λ s → subst P (st27-decode-code s) (p (st27-code s)))
+... | no ¬p = no (λ q → ¬p (λ k → q (st27-decode k)))
+
+decAny27 : ∀ (P : State27 → Set) → (∀ s → Dec (P s)) → Dec (∃ P)
+decAny27 P P? with any? {P = λ k → P (st27-decode k)} (λ k → P? (st27-decode k))
+... | yes (k , pk) = yes (st27-decode k , pk)
+... | no ¬p = no (λ { (s , ps) → ¬p (st27-code s , subst P (sym (st27-decode-code s)) ps) })
+
+-- 通用 Dec / isYes 助手（不分裂抽象关系上的计算 Dec）。
+isYes-holds : ∀ {A : Set} (d : Dec A) → isYes d ≡ true → A
+isYes-holds (yes a) _ = a
+isYes-holds (no ¬a) h = ⊥-elim (rel27-false≢true h)
+
+isYes-any-holds : ∀ {n} {P : Fin n → Set} (P? : ∀ k → Dec (P k)) →
+  ∃ P → isYes (any? {P = P} P?) ≡ true
+isYes-any-holds {n} {P} P? e with any? {P = P} P?
+... | yes _ = refl
+... | no ¬p = ⊥-elim (¬p e)
+
+-- 恒等关系：lookup s t = true iff s ≡ t。
+rel27-id : Rel27
+rel27-id = rel27-from-pred (λ s t → isYes (decEqState27 s t))
+
+isYes-decEq-true : ∀ s t → s ≡ t → isYes (decEqState27 s t) ≡ true
+isYes-decEq-true s t e with decEqState27 s t
+... | yes _ = refl
+... | no ¬e = ⊥-elim (¬e e)
+
+rel27-id-holds← : ∀ s t → s ≡ t → Rel27-holds rel27-id s t
+rel27-id-holds← s t e =
+  trans (rel27-from-pred-lookup (λ a b → isYes (decEqState27 a b)) s t)
+        (isYes-decEq-true s t e)
+
+rel27-id-holds→ : ∀ s t → Rel27-holds rel27-id s t → s ≡ t
+rel27-id-holds→ s t h = go (decEqState27 s t)
+  (trans (sym (rel27-from-pred-lookup (λ a b → isYes (decEqState27 a b)) s t)) h)
+  where
+    go : (d : Dec (s ≡ t)) → isYes d ≡ true → s ≡ t
+    go (yes e) _ = e
+    go (no ¬e) hh = ⊥-elim (rel27-false≢true hh)
+
+compose-step : (R S : Rel27) (s t : State27) →
+  Dec (∃ (λ k → Rel27-holds R s (st27-decode k) × Rel27-holds S (st27-decode k) t))
+compose-step R S s t =
+  any? {P = λ k → Rel27-holds R s (st27-decode k) × Rel27-holds S (st27-decode k) t}
+       (λ k → decRel27 R s (st27-decode k) ×? decRel27 S (st27-decode k) t)
+
+-- 关系复合：存在中介状态 u 使 R s u 且 S u t。
+rel27-compose : Rel27 → Rel27 → Rel27
+rel27-compose R S = rel27-from-pred (λ s t → isYes (compose-step R S s t))
+
+rel27-compose-holds→ : ∀ R S s t → Rel27-holds (rel27-compose R S) s t →
+  ∃ (λ u → Rel27-holds R s u × Rel27-holds S u t)
+rel27-compose-holds→ R S s t h =
+  rewrap (isYes-holds (compose-step R S s t)
+    (trans (sym (rel27-from-pred-lookup (λ a b → isYes (compose-step R S a b)) s t)) h))
+  where
+    rewrap : ∃ (λ k → Rel27-holds R s (st27-decode k) × Rel27-holds S (st27-decode k) t) →
+             ∃ (λ u → Rel27-holds R s u × Rel27-holds S u t)
+    rewrap (k , pk) = st27-decode k , pk
+
+rel27-compose-holds← : ∀ R S s t → ∃ (λ u → Rel27-holds R s u × Rel27-holds S u t) →
+  Rel27-holds (rel27-compose R S) s t
+rel27-compose-holds← R S s t (u , pR , pS) =
+  trans (rel27-from-pred-lookup (λ a b → isYes (compose-step R S a b)) s t)
+        (isYes-any-holds (λ k → decRel27 R s (st27-decode k) ×? decRel27 S (st27-decode k) t)
+                         (st27-code u , subst (λ z → Rel27-holds R s z × Rel27-holds S z t)
+                                              (sym (st27-decode-code u)) (pR , pS)))
+
+--------------------------------------------------------------------------------
+-- 2c. 关系性质的可判定判定
+--------------------------------------------------------------------------------
+
+rel27-all : ∀ R → Dec (∀ s t → Rel27-holds R s t)
+rel27-all R = decAll27 (λ s → ∀ t → Rel27-holds R s t)
+  (λ s → decAll27 (λ t → Rel27-holds R s t) (λ t → decRel27 R s t))
+
+rel27-exists : ∀ R → Dec (∃ (λ s → ∃ (λ t → Rel27-holds R s t)))
+rel27-exists R =
+  decAny27 (λ s → ∃ (λ t → Rel27-holds R s t))
+    (λ s → decAny27 (λ t → Rel27-holds R s t) (λ t → decRel27 R s t))
+
+rel27-reflexive : ∀ R → Dec (∀ s → Rel27-holds R s s)
+rel27-reflexive R = decAll27 (λ s → Rel27-holds R s s) (λ s → decRel27 R s s)
+
+rel27-symmetric : ∀ R → Dec (∀ s t → rel27-lookup R s t ≡ rel27-lookup R t s)
+rel27-symmetric R = decAll27 (λ s → ∀ t → rel27-lookup R s t ≡ rel27-lookup R t s)
+  (λ s → decAll27 (λ t → rel27-lookup R s t ≡ rel27-lookup R t s)
+           (λ t → decBoolEq (rel27-lookup R s t) (rel27-lookup R t s)))
 
 --------------------------------------------------------------------------------
 -- 3. 一般关系的真项计数（按 Fin 27 下标求和）
