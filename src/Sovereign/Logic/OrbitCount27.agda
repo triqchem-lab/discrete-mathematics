@@ -1,14 +1,19 @@
 {-# OPTIONS --rewriting --guardedness --cubical -WnoUnsupportedIndexedMatch #-}
 
 -- | Sovereign.Logic.OrbitCount27
--- 与 27 状态上下文相关的两个有限计数（不是「27 状态机轨道」）：
---   1. 全枚举 3⁹ = 19,683 个 3×3 GF(3) 矩阵中，没有 F₃ 特征值的矩阵恰 3,456 个；
---   2. 由该计数得到的「8 个非零元素全可逆的平面」计数：
---        11232 * 3456 / 48 ≡ 808704
---      以及平面总数 [9 choose 2]₃ = 8069620。
--- 这两个数是 F₃⁹ 子空间 / 矩阵空间的群作用计数（wang_capacity_probe.py 的
--- no_eigenvalue_count / plane_structure），**不是** 27 状态机的轨道数；
--- 本模块不声称 736 轨道或 808,704 坏平面与 27 状态机等价。
+-- 与 27 状态上下文相关的有限计数（不是「27 状态机轨道」）。
+-- **本模块里只有第 1 项是枚举计数，第 2–4 项都是闭式 / 算术式的值**，读数时不要混同：
+--   1. noEigCount ≡ 3456 —— 枚举计数：对全部 3⁹ = 19,683 个 3×3 GF(3) 矩阵逐个求和
+--      （判据 det(M − rI) ≠ 0，r = 0,1,2），没有 F₃ 特征值的恰 3,456 个；
+--   2. GL3 ≡ 11232 —— 算术式 (3³−1)(3³−3)(3³−9) 的值。**不是**对可逆矩阵的计数；
+--      可逆矩阵的枚举计数是 Logic.MatrixEnum27.invCount（那里另证 invCount ≡ GL3）；
+--   3. totalPlanes ≡ 8069620 —— 高斯二项式 [9 choose 2]₃ 公式式的值。**不是**对 2 维子空间的计数；
+--   4. badPlanes ≡ 808704 —— 算术式 GL3 * 3456 / 48 的值。**不是**「全可逆平面共 808,704 个」这条
+--      计数定理：那个数出自台账 PROVEN §二十三 实测事实 4，本仓库只有 Python 全枚举核对
+--      （engineering/kernel_checks/probe-27-bridge/probe_bridge.py），双重计数那一步没有进内核。
+-- 这些对象是 F₃⁹ / M₃(F₃) 上的量（wang_capacity_probe.py 的 no_eigenvalue_count / plane_structure），
+-- **不是** 27 状态机的轨道数；本模块不声称 736 轨道或 808,704 坏平面与 27 状态机等价
+-- （27 状态机在自身转移下的轨道数是 1，见 Logic.Reach27.reach27-all）。
 -- 复用 Matrix3DetGF3.det₃、HammingMetric.bool→ℕ、TensorRankCircuitGF3.sumℕ。
 -- 0 postulate / 0 hole / 0 REWRITE 规则。
 module Sovereign.Logic.OrbitCount27 where
@@ -65,29 +70,31 @@ noEigCount-3456 : noEigCount ≡ 3456
 noEigCount-3456 = refl
 
 --------------------------------------------------------------------------------
--- 2. |GL₃(F₃)| 与平面计数
+-- 2. 三个算术式（闭式公式的值；不是枚举计数，见头注 2–4）
 --------------------------------------------------------------------------------
 
+-- 闭式 |GL₃(F₃)| = (3³−1)(3³−3)(3³−9)。
 GL3 : ℕ
 GL3 = (3 ^ 3 ∸ 1) * (3 ^ 3 ∸ 3) * (3 ^ 3 ∸ 9)
 
 GL3-11232 : GL3 ≡ 11232
 GL3-11232 = refl
 
--- 全部 2 维子空间数 [9 choose 2]₃ = ((3⁹−1)(3⁸−1))/((3²−1)(3−1))。
+-- 高斯二项式 [9 choose 2]₃ = ((3⁹−1)(3⁸−1))/((3²−1)(3−1)) 的值。
 totalPlanes : ℕ
 totalPlanes = ((3 ^ 9 ∸ 1) * (3 ^ 8 ∸ 1)) / ((3 ^ 2 ∸ 1) * (3 ∸ 1))
 
 totalPlanes-8069620 : totalPlanes ≡ 8069620
 totalPlanes-8069620 = refl
 
--- 每个这样的平面有 48 组有序基；由两种数法一致的计数：
+-- 台账里的算式：11232 × 3456 ÷ 48（每个全可逆平面 48 组有序基）。
+-- 这只是算术；「全可逆平面共 808,704 个」的计数论证不在本模块（见头注第 4 项）。
 badPlanes : ℕ
 badPlanes = GL3 * 3456 / 48
 
 badPlanes-808704 : badPlanes ≡ 808704
 badPlanes-808704 = refl
 
--- 交叉乘法核对（无除法）：11232 * 3456 = 48 * 808704。
+-- 交叉乘法核对（无除法）：11232 * 3456 = 48 * 808704（算术恒等式，不是计数定理）。
 badPlanes-cross : GL3 * 3456 ≡ 48 * 808704
 badPlanes-cross = refl
