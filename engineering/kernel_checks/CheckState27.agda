@@ -9,6 +9,8 @@
 --   · Sovereign.Logic.Output27
 --   · Sovereign.Logic.BridgeTensor27
 --   · Sovereign.Logic.BridgeT6State27
+--   以及 Output27Count / StructureConstants27 / TransTableCount27 / SO2F3 / Relation27 /
+--   Rel27Count / DetP27 / OrbitCount27 / Reach27 / MatrixEnum27（见下方 import）。
 --
 -- 本文件只做检查，不新增 postulate / hole / REWRITE 规则。
 module CheckState27 where
@@ -85,7 +87,7 @@ open import Sovereign.Logic.Relation27
          rel27-from-pred; rel27-from-pred-lookup;
          rel27-to-pred; rel27-from-to; rel27-to-from;
          rel27-complement; rel27-union; rel27-intersect;
-         rel27-zero; rel27-full; rel27-zero-not; rel27-full-holds;
+         rel27-zero; rel27-full; rel27-zero-not; rel27-full-holds; rel27-false≢true;
          rel27-complement-true; rel27-true-count; rel27-cell-count;
          rel27-zero-count; rel27-full-count;
          rel27-id; rel27-id-holds→; rel27-id-holds←;
@@ -97,6 +99,30 @@ open import Sovereign.Logic.Rel27Count
   using (rel27ToRows; rowsToRel27; rel27-rows-round; rows-rel27-round;
          rel27ToFin; finToRel27; rel27-fin-round; fin-rel27-round;
          rel27-card-exponent)
+open import Sovereign.Logic.Reach27
+  using (Reach27; trans27→reach27; reach27-all)
+open import Sovereign.Logic.MatrixEnum27
+  using (invCount; invCount-11232; invCount≡GL3; planeRepCount; planeRepCount-576;
+         invCount·planeRepCount)
+open import Sovereign.Logic.PlaneEig27
+  using (eigAgree; allInv-IN≡noEig; eigRepCount; eigRepCount-576;
+         eigRepCount≡planeRepCount)
+open import Sovereign.Logic.Rel27Algebra
+  using (rel27-ext; rel27-converse; rel27-converse²; rel27-converse-union;
+         rel27-converse-intersect; rel27-converse-compose; rel27-converse-id;
+         rel27-union-comm; rel27-union-assoc; rel27-intersect-comm; rel27-intersect-assoc;
+         rel27-union-absorb; rel27-intersect-absorb;
+         rel27-intersect-distribˡ; rel27-intersect-distribʳ;
+         rel27-union-distribˡ; rel27-union-distribʳ;
+         rel27-union-identityˡ; rel27-union-identityʳ;
+         rel27-intersect-identityˡ; rel27-intersect-identityʳ;
+         rel27-union-zeroˡ; rel27-union-zeroʳ;
+         rel27-intersect-zeroˡ; rel27-intersect-zeroʳ;
+         rel27-union-complement; rel27-intersect-complement; rel27-complement-involutive;
+         rel27-complement-union; rel27-complement-intersect;
+         rel27-compose-assoc; rel27-compose-distrˡ; rel27-compose-distrʳ;
+         rel27-compose-unitˡ; rel27-compose-unitʳ;
+         rel27-compose-zeroˡ; rel27-compose-zeroʳ)
 open import Sovereign.Algebra.Jacobian.CRTDet using (detT)
 open import Sovereign.Base.Trit using (T₁; T₂)
 open import Sovereign.Logic.DetP27
@@ -281,3 +307,263 @@ chk-orbit-cross = badPlanes-cross
 
 chk-orbit-totalplanes : totalPlanes ≡ 8069620
 chk-orbit-totalplanes = totalPlanes-8069620
+
+--------------------------------------------------------------------------------
+-- 7. 单轨性（2026-12-15 续）：27 状态机在自身转移下恰是一条轨道
+--------------------------------------------------------------------------------
+
+chk-reach-trans : ∀ {s t} → Trans27 s t → Reach27 s t
+chk-reach-trans = trans27→reach27
+
+chk-reach-all : ∀ s t → Reach27 s t
+chk-reach-all = reach27-all
+
+-- 负控制（证明形式的，不是「编译失败」）：只用 {恒等, Frobenius} 时原点哪里也去不了。
+-- 原点是 Frobenius 的不动点，而可达关系保持「等于原点」这一性质；
+-- 所以 reach27-all 里三个坐标步进缺一不可，这条定理不是空转。
+data ReachF27 : State27 → State27 → Set where
+  rf-id   : ∀ s → ReachF27 s s
+  rf-frob : ∀ s → ReachF27 s (frob27 s)
+  rf-seq  : ∀ {s t u} → ReachF27 s t → ReachF27 t u → ReachF27 s u
+
+reachF27-pres :
+  (P : State27 → Set) → (∀ s → P s → P (frob27 s)) →
+  ∀ {s t} → ReachF27 s t → P s → P t
+reachF27-pres P hf (rf-id s)    ps = ps
+reachF27-pres P hf (rf-frob s)  ps = hf s ps
+reachF27-pres P hf (rf-seq p q) ps =
+  reachF27-pres P hf q (reachF27-pres P hf p ps)
+
+frob27-origin-fixed : frob27 (fzero , fzero , fzero) ≡ (fzero , fzero , fzero)
+frob27-origin-fixed = refl
+
+-- 单独给 0 ∈ Fin 3 起名：直接写 fsuc fzero ≢ fzero 会留下隐参数 n 的未解元变量，
+-- 而本机 Agda 不接受把类型标注 (fzero : Fin 3) 直接作中缀运算符的操作数（2026-12-15 探针实测）。
+chk-zero27 : Fin 3
+chk-zero27 = fzero
+
+fsuc27≢fzero : fsuc fzero ≡ chk-zero27 → ⊥
+fsuc27≢fzero ()
+
+chk-reach-neg : ReachF27 (fzero , fzero , fzero) (fsuc fzero , fzero , fzero) → ⊥
+chk-reach-neg p =
+  fsuc27≢fzero
+    (cong proj₁ (reachF27-pres (λ t → t ≡ (fzero , fzero , fzero)) hf p refl))
+  where
+  hf : ∀ s → s ≡ (fzero , fzero , fzero) →
+       frob27 s ≡ (fzero , fzero , fzero)
+  hf s e = trans (cong frob27 e) frob27-origin-fixed
+
+--------------------------------------------------------------------------------
+-- 8. 枚举计数（2026-12-15 续）：可逆矩阵 11232、过 I 的全可逆平面规范代表元 576
+--------------------------------------------------------------------------------
+
+-- 枚举计数（3⁹ 个矩阵逐个求和后由内核归约），不是闭式。
+chk-inv-count : invCount ≡ 11232
+chk-inv-count = invCount-11232
+
+-- 闭式 GL3 = (3³−1)(3³−3)(3³−9) 与枚举计数相同。
+chk-inv-count-GL3 : invCount ≡ GL3
+chk-inv-count-GL3 = invCount≡GL3
+
+-- 枚举计数（N₁₁ = 0 的 3⁸ 个矩阵逐个求和后由内核归约）。
+chk-plane-reps : planeRepCount ≡ 576
+chk-plane-reps = planeRepCount-576
+
+-- 算术恒等式；**不是**「全可逆平面共 808,704 个」的计数定理（双重计数那一步未进内核，
+-- 见 MatrixEnum27 头注的诚实边界）。
+chk-inv-times-reps : invCount * planeRepCount ≡ 8 * 808704
+chk-inv-times-reps = invCount·planeRepCount
+
+--------------------------------------------------------------------------------
+-- 9. 全可逆 ⟺ 无特征值（2026-12-15 续）：Logic.PlaneEig27
+--------------------------------------------------------------------------------
+
+-- span{I,N} 的 8 个非零元全可逆 ⟺ N 没有 F₃ 特征值（N₁₁ = 0）。
+-- 内核对 3⁸ = 6,561 个 N 逐个判定；负控制 neg/NegEigWrongN11.agda 把 N₁₁ 错写成 1，被内核报否。
+chk-plane-eig : ∀ q r s t u v w x → eigAgree q r s t u v w x
+chk-plane-eig = allInv-IN≡noEig
+
+-- 第二个枚举计数（规范代表元 ∧ 无特征值）：与 planeRepCount 判据不同、数值相同。
+chk-eig-rep-count : eigRepCount ≡ 576
+chk-eig-rep-count = eigRepCount-576
+
+-- 两个计数逐层相等（由 chk-plane-eig 经 sumℕ-cong 搬运）。
+chk-eig-rep≡plane : eigRepCount ≡ planeRepCount
+chk-eig-rep≡plane = eigRepCount≡planeRepCount
+
+--------------------------------------------------------------------------------
+-- 10. 关系代数律（2026-12-15 续）：Logic.Rel27Algebra
+--     都是**表层面**的等式（Vec (Vec Bool 27) 27 相等），不只是「成立层面」的等价。
+--------------------------------------------------------------------------------
+
+-- 外延性：逐点 lookup 相等 ⇒ 表相等（其余各律都经它化成逐点 Bool 等式）。
+chk-rel27-ext : ∀ R S → (∀ s t → rel27-lookup R s t ≡ rel27-lookup S s t) → R ≡ S
+chk-rel27-ext = rel27-ext
+
+-- 布尔代数律：交换、结合、吸收
+chk-rel27-union-comm : ∀ R S → rel27-union R S ≡ rel27-union S R
+chk-rel27-union-comm = rel27-union-comm
+
+chk-rel27-intersect-comm : ∀ R S → rel27-intersect R S ≡ rel27-intersect S R
+chk-rel27-intersect-comm = rel27-intersect-comm
+
+chk-rel27-union-assoc : ∀ R S T →
+  rel27-union (rel27-union R S) T ≡ rel27-union R (rel27-union S T)
+chk-rel27-union-assoc = rel27-union-assoc
+
+chk-rel27-intersect-assoc : ∀ R S T →
+  rel27-intersect (rel27-intersect R S) T ≡ rel27-intersect R (rel27-intersect S T)
+chk-rel27-intersect-assoc = rel27-intersect-assoc
+
+chk-rel27-union-absorb : ∀ R S → rel27-union R (rel27-intersect R S) ≡ R
+chk-rel27-union-absorb = rel27-union-absorb
+
+chk-rel27-intersect-absorb : ∀ R S → rel27-intersect R (rel27-union R S) ≡ R
+chk-rel27-intersect-absorb = rel27-intersect-absorb
+
+-- 分配律（四条）
+chk-rel27-intersect-distribˡ : ∀ R S T →
+  rel27-intersect R (rel27-union S T) ≡
+  rel27-union (rel27-intersect R S) (rel27-intersect R T)
+chk-rel27-intersect-distribˡ = rel27-intersect-distribˡ
+
+chk-rel27-intersect-distribʳ : ∀ R S T →
+  rel27-intersect (rel27-union R S) T ≡
+  rel27-union (rel27-intersect R T) (rel27-intersect S T)
+chk-rel27-intersect-distribʳ = rel27-intersect-distribʳ
+
+chk-rel27-union-distribˡ : ∀ R S T →
+  rel27-union R (rel27-intersect S T) ≡
+  rel27-intersect (rel27-union R S) (rel27-union R T)
+chk-rel27-union-distribˡ = rel27-union-distribˡ
+
+chk-rel27-union-distribʳ : ∀ R S T →
+  rel27-union (rel27-intersect R S) T ≡
+  rel27-intersect (rel27-union R T) (rel27-union S T)
+chk-rel27-union-distribʳ = rel27-union-distribʳ
+
+-- 单位元与零元
+chk-rel27-union-identityˡ : ∀ R → rel27-union rel27-zero R ≡ R
+chk-rel27-union-identityˡ = rel27-union-identityˡ
+
+chk-rel27-union-identityʳ : ∀ R → rel27-union R rel27-zero ≡ R
+chk-rel27-union-identityʳ = rel27-union-identityʳ
+
+chk-rel27-intersect-identityˡ : ∀ R → rel27-intersect rel27-full R ≡ R
+chk-rel27-intersect-identityˡ = rel27-intersect-identityˡ
+
+chk-rel27-intersect-identityʳ : ∀ R → rel27-intersect R rel27-full ≡ R
+chk-rel27-intersect-identityʳ = rel27-intersect-identityʳ
+
+chk-rel27-union-zeroˡ : ∀ R → rel27-union rel27-full R ≡ rel27-full
+chk-rel27-union-zeroˡ = rel27-union-zeroˡ
+
+chk-rel27-union-zeroʳ : ∀ R → rel27-union R rel27-full ≡ rel27-full
+chk-rel27-union-zeroʳ = rel27-union-zeroʳ
+
+chk-rel27-intersect-zeroˡ : ∀ R → rel27-intersect rel27-zero R ≡ rel27-zero
+chk-rel27-intersect-zeroˡ = rel27-intersect-zeroˡ
+
+chk-rel27-intersect-zeroʳ : ∀ R → rel27-intersect R rel27-zero ≡ rel27-zero
+chk-rel27-intersect-zeroʳ = rel27-intersect-zeroʳ
+
+-- 补
+chk-rel27-union-complement : ∀ R → rel27-union R (rel27-complement R) ≡ rel27-full
+chk-rel27-union-complement = rel27-union-complement
+
+chk-rel27-intersect-complement : ∀ R → rel27-intersect R (rel27-complement R) ≡ rel27-zero
+chk-rel27-intersect-complement = rel27-intersect-complement
+
+chk-rel27-complement-involutive : ∀ R → rel27-complement (rel27-complement R) ≡ R
+chk-rel27-complement-involutive = rel27-complement-involutive
+
+chk-rel27-complement-union : ∀ R S →
+  rel27-complement (rel27-union R S) ≡
+  rel27-intersect (rel27-complement R) (rel27-complement S)
+chk-rel27-complement-union = rel27-complement-union
+
+chk-rel27-complement-intersect : ∀ R S →
+  rel27-complement (rel27-intersect R S) ≡
+  rel27-union (rel27-complement R) (rel27-complement S)
+chk-rel27-complement-intersect = rel27-complement-intersect
+
+-- 复合：结合律、对并的左 / 右分配律、单位元、零元
+chk-rel27-compose-assoc : ∀ R S T →
+  rel27-compose (rel27-compose R S) T ≡ rel27-compose R (rel27-compose S T)
+chk-rel27-compose-assoc = rel27-compose-assoc
+
+chk-rel27-compose-distrˡ : ∀ R S T →
+  rel27-compose (rel27-union R S) T ≡
+  rel27-union (rel27-compose R T) (rel27-compose S T)
+chk-rel27-compose-distrˡ = rel27-compose-distrˡ
+
+chk-rel27-compose-distrʳ : ∀ R S T →
+  rel27-compose R (rel27-union S T) ≡
+  rel27-union (rel27-compose R S) (rel27-compose R T)
+chk-rel27-compose-distrʳ = rel27-compose-distrʳ
+
+chk-rel27-compose-unitˡ : ∀ R → rel27-compose rel27-id R ≡ R
+chk-rel27-compose-unitˡ = rel27-compose-unitˡ
+
+chk-rel27-compose-unitʳ : ∀ R → rel27-compose R rel27-id ≡ R
+chk-rel27-compose-unitʳ = rel27-compose-unitʳ
+
+chk-rel27-compose-zeroˡ : ∀ R → rel27-compose rel27-zero R ≡ rel27-zero
+chk-rel27-compose-zeroˡ = rel27-compose-zeroˡ
+
+chk-rel27-compose-zeroʳ : ∀ R → rel27-compose R rel27-zero ≡ rel27-zero
+chk-rel27-compose-zeroʳ = rel27-compose-zeroʳ
+
+-- 逆关系
+chk-rel27-converse² : ∀ R → rel27-converse (rel27-converse R) ≡ R
+chk-rel27-converse² = rel27-converse²
+
+chk-rel27-converse-union : ∀ R S →
+  rel27-converse (rel27-union R S) ≡
+  rel27-union (rel27-converse R) (rel27-converse S)
+chk-rel27-converse-union = rel27-converse-union
+
+chk-rel27-converse-intersect : ∀ R S →
+  rel27-converse (rel27-intersect R S) ≡
+  rel27-intersect (rel27-converse R) (rel27-converse S)
+chk-rel27-converse-intersect = rel27-converse-intersect
+
+chk-rel27-converse-compose : ∀ R S →
+  rel27-converse (rel27-compose R S) ≡
+  rel27-compose (rel27-converse S) (rel27-converse R)
+chk-rel27-converse-compose = rel27-converse-compose
+
+chk-rel27-converse-id : rel27-converse rel27-id ≡ rel27-id
+chk-rel27-converse-id = rel27-converse-id
+
+-- 两张具体表（内核算得动）：下标 1 的坐标步进、Frobenius。
+one₃ : Fin 3
+one₃ = fsuc fzero
+
+step2-table : Rel27
+step2-table = rel27-from-pred (λ s t → isYes (decEqState27 (stepAt27 one₃ s) t))
+
+frob-table : Rel27
+frob-table = rel27-from-pred (λ s t → isYes (decEqState27 (frob27 s) t))
+
+chk-origin27 : State27
+chk-origin27 = fzero , fzero , fzero
+
+chk-e2-27 : State27
+chk-e2-27 = fzero , fsuc fzero , fzero
+
+-- 反序律在这两张具体表上由内核整表算出（单独探针里比只加载依赖多约 17 秒，单次读数；
+-- 全量门禁的总时间波动大于这个增量，不能拿门禁总时间来估这一条的开销）。
+chk-rel27-conv-compose-computed :
+  rel27-converse (rel27-compose step2-table frob-table) ≡
+  rel27-compose (rel27-converse frob-table) (rel27-converse step2-table)
+chk-rel27-conv-compose-computed = refl
+
+-- 负控制（证明形式的）：复合不可交换。(原点, e₂) 这一格上，
+-- 「先步进后 Frobenius」是 false，「先 Frobenius 后步进」是 true（内核归约读出）。
+-- 负控制文件 neg/NegAlgebraOrder.agda 把反序律的次序写反，被内核报否。
+chk-rel27-compose-noncomm :
+  rel27-compose step2-table frob-table ≡ rel27-compose frob-table step2-table → ⊥
+chk-rel27-compose-noncomm e =
+  rel27-false≢true (cong (λ T → rel27-lookup T chk-origin27 chk-e2-27) e)
