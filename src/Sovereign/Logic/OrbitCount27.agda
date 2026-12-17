@@ -9,8 +9,11 @@
 --      可逆矩阵的枚举计数是 Logic.MatrixEnum27.invCount（那里另证 invCount ≡ GL3）；
 --   3. totalPlanes ≡ 8069620 —— 高斯二项式 [9 choose 2]₃ 公式式的值。**不是**对 2 维子空间的计数；
 --   4. badPlanes ≡ 808704 —— 算术式 GL3 * 3456 / 48 的值。**不是**「全可逆平面共 808,704 个」这条
---      计数定理：那个数出自台账 PROVEN §二十三 实测事实 4，本仓库只有 Python 全枚举核对
---      （engineering/kernel_checks/probe-27-bridge/probe_bridge.py），双重计数那一步没有进内核。
+--      计数定理：那个数出自台账 PROVEN §二十三 实测事实 4，Python 全枚举核对在
+--      engineering/kernel_checks/probe-27-bridge/probe_bridge.py。计数定理本身在 Logic.PlaneBij27
+--      （2026-12-17：canon-plane-bij 把全可逆平面按 SamePlane 分类、与规范坐标 (k , Y) 一一对应，
+--      canon-count 数出规范坐标的个数 = 144 × 5,616 = 808,704）；本模块的算术式与它只是数值相同，
+--      两条路线之间的结构对应没有证。
 -- 这些对象是 F₃⁹ / M₃(F₃) 上的量（wang_capacity_probe.py 的 no_eigenvalue_count / plane_structure），
 -- **不是** 27 状态机的轨道数；本模块不声称 736 轨道或 808,704 坏平面与 27 状态机等价
 -- （27 状态机在自身转移下的轨道数是 1，见 Logic.Reach27.reach27-all）。
