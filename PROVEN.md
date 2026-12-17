@@ -2647,7 +2647,7 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 
 **起因**：§四十 B 定的核对动作——「先在 d = 3 的一条重条目（比如轨道 35，2,663 片叶子）上量：去掉每片叶子的项、只留最短的数据，内核检查一次要多久」。
 2026-12-15 的第一版原型（`CheckOrbit35NoTree.agda`）在 2 GB 堆上爆堆，没有出读数。本节登记 2026-12-17 的结果与更正。
-全部文件在 `engineering/kernel_checks/probe-no-tree-orbit35/`（本地提交 `e35f57a4`、`d2d4534e`）；**没有动 `src` 里的任何模块**。
+全部文件在 `engineering/kernel_checks/probe-no-tree-orbit35/`（提交 `e35f57a4`、`d2d4534e`，已随 Logic 线的 8 个提交一起按用户指示推送，`origin/master` = `a08e8b79`）；**没有动 `src` 里的任何模块**。
 
 **进了内核的一条定理（库外检查件）**：
 

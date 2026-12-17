@@ -302,7 +302,9 @@ budget to make the v1 root-`with` probe pass — that it exhausts is the measure
 
 ## Worktree state
 
-Committed locally on 2026-12-17 in two commits (this directory only, `probes/` excluded
-by `.gitignore`); **not pushed**. No `src` module, PROVEN entry, or plan status was
-changed; registering the result in PROVEN and the Linux rerun remain open. The
-repository is PUBLIC; push only after explicit authorization.
+Committed on 2026-12-17 (`e35f57a4` experiment, `d2d4534e` audit; `probes/` excluded by `.gitignore`)
+and pushed the same day on the user's explicit instruction (option A: push all 12 local commits,
+so this directory went out together with the Logic-line commits; `origin/master` = `a08e8b79`).
+PROVEN §四十二 and the plan's F-T8d row are registered (`1a890fd4`, `a08e8b79`). No `src` module
+is changed by this directory's commits. The Linux rerun remains open.
+The repository is PUBLIC; push only after explicit authorization.
