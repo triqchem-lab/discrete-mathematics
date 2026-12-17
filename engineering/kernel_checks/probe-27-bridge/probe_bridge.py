@@ -17,10 +17,14 @@
      无特征值矩阵数与「过 I 的全可逆平面」的关系。
   C. 27 状态机自身的轨道：转移群阶、点轨道数、729 个格子的轨道数。
   D. 能找到的结构桥：Frobenius 在 M3(F3) 里由共轭实现。
+  E. 分类层：frob27 的 11 条轨道划分 GF(3)^3（27 个状态从 Transition27.agda 的文本解析），
+     以及平移不变关系的差集刻画。
 任何断言失败即非零退出。
 """
 
 import itertools
+import os
+import re
 import sys
 
 CHECKS = 0
@@ -292,6 +296,92 @@ def main():
     assert total_i == 3280 and planes_i == T
     ok("B5 过直线 F3·I 的平面总数 = 3280（规范枚举；同台账「过一条固定直线的平面共 3,280 个」）")
 
+    # ---- B（续）. 与 Logic.F27Copies / F27Span 同一判据的读数（2026-12-16）--------
+    # S(N) = { x·I + y·N + z·N² }，参数 (x, y, z)；in_span 同内核的 in-span?：
+    # 按 9 个位置逐位筛参数，剩下的候选再做整矩阵比较。
+    trip = list(itertools.product(range(3), repeat=3))
+    ns_trip = [s for s in trip if (s[1], s[2]) != (0, 0)]
+    assert len(trip) == 27 and len(ns_trip) == 24
+
+    def span_par(n, n2, s):
+        x, y, z = s
+        return add(add(smul(x, I9), smul(y, n)), smul(z, n2))
+
+    def in_span(n, n2, m):
+        cands = trip
+        for t in range(9):
+            cands = [s for s in cands if span_par(n, n2, s)[t] == m[t]]
+        return any(span_par(n, n2, s) == m for s in cands)
+
+    def distinct27(n, n2):
+        return len({span_par(n, n2, s) for s in trip}) == 27
+
+    def ok_gen_at(n, n2, s):
+        """F27Copies.ok-gen 的五个合取项，代表元参数显式给出。"""
+        r = span_par(n, n2, s)
+        r2 = mul(r, r)
+        return (all(no_root(span_par(n, n2, u)) for u in ns_trip) and distinct27(n, n2)
+                and in_span(r, r2, n) and in_span(r, r2, n2) and in_span(n, n2, r2))
+
+    def rep_param(n, n2):
+        """S(N) 的 24 个非纯量元里按位字典序最小的那个的参数。"""
+        return min(ns_trip, key=lambda s: span_par(n, n2, s))
+
+    reps = [n for n in IRR if span_par(n, mul(n, n), rep_param(n, mul(n, n))) == n]
+    assert len(reps) == 144
+    assert all(ok_gen_at(n, mul(n, n), rep_param(n, mul(n, n))) for n in IRR)
+    ok("B6 F27Copies 的两条读数：自身为代表元的无特征值矩阵 144 个；逐生成元事实的五个合取项对 3456 个无特征值矩阵全部成立")
+
+    assert all(ok_gen_at(n, mul(n, n), s) for n in IRR for s in ns_trip)
+    ok("B7 S(N) 的每个非纯量元都满足逐生成元事实（3456 × 24 = 82,944 组，不只是字典序最小的那个）")
+
+    scalars = [smul(x, I9) for x in range(3)]
+    assert all(span_par(n, mul(n, n), s) not in scalars for n in IRR for s in ns_trip)
+    ok("B8 N 无特征值时，非纯量参数给出的成员都不是纯量矩阵（82,944 组）")
+
+    rep_set = set(reps)
+    assert rep_set == {span_par(n, mul(n, n), rep_param(n, mul(n, n))) for n in IRR}
+    sep = sum(1 for r in reps for r2 in reps if r != r2 and in_span(r, mul(r, r), r2))
+    assert sep == 0
+    ok("B9 代表元两两分离：不同的代表元 R、R′，R′ 从不属于 S(R)（144 × 143 对）；144 个代表元恰是各 S(N) 的最小非纯量元")
+
+    # ---- B（续 2）. 与 Logic.F27Gen 同一判据的读数（2026-12-16）------------------
+    # GenP 的五个分量，对全部 19,683 个矩阵（不带「N 无特征值」这个前提）逐个判定：
+    #   ① 24 个非纯量元都无特征值 ② 27 个成员两两不同 ③ N ∈ S(rep N) ④ N² ∈ S(rep N) ⑤ (rep N)² ∈ S(N)
+    # in-span? 仍按 9 个位置逐位筛参数、剩下的候选再做整矩阵比较；27 个成员先算好备用（判据不变）。
+    def sieve(members, m):
+        cands = list(range(27))
+        for t in range(9):
+            cands = [k for k in cands if members[k][t] == m[t]]
+        return any(members[k] == m for k in cands)
+
+    false5 = [0, 0, 0, 0, 0]
+    c1_set = set()
+    transpose_bad = 0
+    for n in MAT:
+        n2 = mul(n, n)
+        members = [span_par(n, n2, s) for s in trip]
+        r = members[trip.index(rep_param(n, n2))]
+        r2 = mul(r, r)
+        rmembers = [span_par(r, r2, s) for s in trip]
+        vals = (all(no_root(members[trip.index(u)]) for u in ns_trip),
+                len(set(members)) == 27,
+                sieve(rmembers, n), sieve(rmembers, n2), sieve(members, r2))
+        false5 = [k + (not v) for k, v in zip(false5, vals)]
+        if vals[0]:
+            c1_set.add(n)
+        if no_root(n):
+            transpose = tuple(n[3 * j + i] for i in range(3) for j in range(3))
+            transpose_bad += not sieve(rmembers, transpose)
+            assert set(members) == set(rmembers)
+    assert false5 == [16227, 1017, 10092, 6728, 0], false5
+    assert c1_set == set(IRR)
+    ok("B10 F27Gen 的五个分量对全部 19,683 个矩阵的假值个数 = 16227 / 1017 / 10092 / 6728 / 0："
+       "① 为真恰是 3456 个无特征值矩阵；⑤ 对全部矩阵为真；③④ 必须带「N 无特征值」前提")
+    assert transpose_bad == 3264
+    ok("B11 无特征值的 N 里，转置 ᵗN 不落在 S(rep N) 的有 3264 个（负控制 NegF27GenTransposeRep 的依据）；"
+       "S(N) 与 S(rep N) 是同一个 27 元集合（3456 个全部）")
+
     # ---- A（续）. 全可逆平面的总数与三种数法 -----------------------------------
     rep_a = tuple(int(ch) for ch in "022110100")
     rep_b = tuple(int(ch) for ch in "020100001")
@@ -382,6 +472,138 @@ def main():
     print("     使 P N P⁻¹ = N³ 的 P 的个数（按嵌入 F27）= %s" % sorted(set(conj_counts)))
     assert all(c == 26 for c in conj_counts)
     ok("D1 对每个嵌入 F27 的最小生成元 N：恰 26 个 P ∈ GL3 使 P N P⁻¹ = N³")
+
+    # ---- E. 分类层（2026-12-16）：frob27 的 11 条轨道划分 GF(3)^3 --------------------
+    # E1–E4 用到的 27 个状态全部从 Transition27.agda 的源码文本解析出来（不手抄），
+    # 与这里独立算出的 frob 轨道比对。
+    here = os.path.dirname(os.path.abspath(__file__))
+    trans_src = open(os.path.join(here, "..", "..", "..", "src", "Sovereign", "Logic",
+                                  "Transition27.agda"), encoding="utf-8").read()
+    flat = re.sub(r"\s+", " ", trans_src)
+
+    def fin_value(tok):
+        """`fzero` / `fsuc fzero` / `fsuc (fsuc fzero)` → 0 / 1 / 2。"""
+        tok = tok.strip()
+        assert tok.count("fzero") == 1, tok
+        return tok.count("fsuc")
+
+    def parse_tuple_txt(txt):
+        """`(a , b , c)`，分量里可以带括号（如 fsuc (fsuc fzero)）。"""
+        body = txt.strip()
+        assert body[0] == "(" and body[-1] == ")", body
+        parts, depth, cur = [], 0, ""
+        for ch in body[1:-1]:
+            if ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+            if ch == "," and depth == 0:
+                parts.append(cur)
+                cur = ""
+            else:
+                cur += ch
+        parts.append(cur)
+        assert depth == 0
+        vals = tuple(fin_value(p) for p in parts)
+        assert len(vals) == 3
+        return vals
+
+    alias = {k: fin_value(v) for k, v in re.findall(r"^(f\d) = (.+)$", trans_src, re.M)}
+    assert alias == {"f0": 0, "f1": 1, "f2": 2}, alias
+
+    cyc_txt = re.findall(
+        r"frob27-cycle(\d) = cycle27 ((?:\(f\d\s*,\s*f\d\s*,\s*f\d\)\s*){3})", flat)
+    assert sorted(int(n) for n, _ in cyc_txt) == list(range(1, 9))
+    cyc_cells = {}
+    for n, block in cyc_txt:
+        trip = [tuple(alias[x] for x in re.findall(r"f\d", tt))
+                for tt in re.findall(r"\(f\d\s*,\s*f\d\s*,\s*f\d\)", block)]
+        assert len(trip) == 3
+        cyc_cells[int(n)] = tuple(trip)
+    fixed = {int(n): parse_tuple_txt(tt)
+             for n, tt in re.findall(r"frob27-fixed-(\d) : frob27 (\(.*?\)) ≡", flat)}
+    assert sorted(fixed) == [0, 1, 2], fixed
+
+    listed = [fixed[i] for i in (0, 1, 2)] + [s for n in range(1, 9) for s in cyc_cells[n]]
+    assert len(listed) == 27 and len(set(listed)) == 27
+    ok("E1 源码里的 3 个不动点 + 8 个循环的 24 个状态：共 27 个且两两不同")
+
+    assert all(frob(frob(frob(s))) == s for s in ST)
+    for n in range(1, 9):
+        a, b, c = cyc_cells[n]
+        assert frob(a) == b and frob(b) == c and frob(c) == a and len({a, b, c}) == 3, n
+    ok("E2 8 个循环的每个三元组 (a, b, c)：frob(a)=b、frob(b)=c、frob(c)=a，三者互不相同（frob³ = id 逐点）")
+
+    assert all(frob(fixed[i]) == fixed[i] for i in (0, 1, 2))
+    ok("E3 3 个不动点确实是 frob 的不动点")
+
+    computed = {frozenset({s, frob(s), frob(frob(s))}) for s in ST}
+    listed_cells = ({frozenset({fixed[i]}) for i in (0, 1, 2)}
+                    | {frozenset(cyc_cells[n]) for n in range(1, 9)})
+    assert computed == listed_cells
+    assert sum(len(o) for o in computed) == 27 and len(computed) == 11
+    ok("E4 独立算出的 frob 轨道恰是这 11 个集合（3 个单点 + 8 个三元组），合起来是全部 27 个状态")
+
+    fix1 = sum(1 for s in ST if frob(s) == s)
+    fix2 = sum(1 for s in ST if frob(frob(s)) == s)
+    assert (27 + fix1 + fix2) % 3 == 0 and (27 + fix1 + fix2) // 3 == 11
+    assert 2 ** 27 == 134217728 and 2 ** 11 == 2048
+    ok("E5 Burnside：轨道数 = (27 + %d + %d) / 3 = 11；2^11 = 2048（算术，不是枚举）" % (fix1, fix2))
+
+    def vadd(x, y):
+        return tuple((a + b) % 3 for a, b in zip(x, y))
+
+    assert all(sub(vadd(t, u), vadd(s, u)) == sub(t, s)
+               for s in ST for t in ST for u in ST)
+    ok("E6 平移不变关系的差集刻画：(t+u) − (s+u) = t − s 对全部 27³ 个三元组成立"
+       "（关系由差集 D ⊆ GF(3)^3 决定，个数 2^27 只是算术）")
+
+    # F. 既平移不变又 Frobenius 不变（Logic.FrobInv27）。E4 独立算出的 11 条轨道直接用。
+    orbits = sorted(tuple(sorted(o)) for o in computed)
+    orb_of = {s: i for i, o in enumerate(orbits) for s in o}
+    rep = [o[0] for o in orbits]
+    assert len(orbits) == 11 and len(orb_of) == 27
+
+    def vneg(x):
+        return tuple((-a) % 3 for a in x)
+
+    assert all(frob(vadd(s, t)) == vadd(frob(s), frob(t)) for s in ST for t in ST)
+    assert all(frob(vneg(s)) == vneg(frob(s)) for s in ST)
+    ok("F1 frob 对加法与取负线性：frob(s+t)=frob s+frob t（27² 对）、frob(−s)=−frob s（27 个）")
+
+    # 2048 个轨道赋值 B: Orbit11 → Bool，逐个造差集 D_B(s) = B(orbit(s))。
+    for bits in range(2 ** 11):
+        B = {i: (bits >> i) & 1 for i in range(11)}
+        D = {s: B[orb_of[s]] for s in ST}
+        assert all(D[frob(s)] == D[s] for s in ST)
+        # 差集关系 R_D 的 Frobenius 不变：R(frob s, frob t) = R(s, t)，即 D(frob t − frob s) = D(t − s)
+        assert all(D[sub(frob(t), frob(s))] == D[sub(t, s)] for s in ST for t in ST)
+        # 往返：在代表元上取值，再按轨道铺开，回到 B
+        assert all(D[rep[i]] == B[i] for i in range(11))
+    ok("F2 全部 2^11 = 2048 个轨道赋值：造出的差集 frob 不变（2048 × 27 个点）、"
+       "差集关系 Frobenius 不变（2048 × 27² 对）、代表元取值往返回到 B（2048 × 11）")
+
+    # 鉴别性对照（对应 neg/NegFrobInvSingle.agda、neg/NegFrobInvClassify.agda）：
+    # 单点差集 D0 = {(0,1,0)} 的关系 R0 平移不变，但不 Frobenius 不变。
+    p0 = (0, 1, 0)
+    D0 = {s: int(s == p0) for s in ST}
+    R0 = [[D0[sub(t, s)] for t in ST] for s in ST]
+    assert all(R0[IX[vadd(s, u)]][IX[vadd(t, u)]] == R0[IX[s]][IX[t]]
+               for s in ST for t in ST for u in ST)
+    fail_pairs = {(s, t) for s in ST for t in ST
+                  if R0[IX[frob(s)]][IX[frob(t)]] != R0[IX[s]][IX[t]]}
+    assert len(fail_pairs) > 0
+    assert ((0, 0, 0), p0) in fail_pairs          # frobInv-diff← 用的正是 s = 原点这一对
+    assert D0[frob(p0)] != D0[p0]                 # frob27 (010) = 210 ≠ 010
+    # NegFrobInvClassify 的对照：换成「在轨道上取常值」的 D1（整条轨道 {010, 210, 110}），
+    # 造出的关系 R1 与 R0 不等（真格数 81 对 27）。
+    D1 = {s: D0[rep[orb_of[s]]] for s in ST}
+    R1 = [[D1[sub(t, s)] for t in ST] for s in ST]
+    assert sum(D1.values()) == 3 and frob(p0) == (2, 1, 0)
+    assert sum(map(sum, R0)) == 27 and sum(map(sum, R1)) == 81
+    assert any(R0[i][j] != R1[i][j] for i in range(27) for j in range(27))
+    ok("F3 鉴别性对照：单点差集 {(0,1,0)} 的关系平移不变（27³ 个三元组）但不 Frobenius 不变"
+       "（%d 对 (s,t) 失败，含 (原点, 010)）；换成轨道常值后关系改变（真格 27 → 81）" % len(fail_pairs))
 
     print("ALL_PASS %d checks" % CHECKS)
     return 0
