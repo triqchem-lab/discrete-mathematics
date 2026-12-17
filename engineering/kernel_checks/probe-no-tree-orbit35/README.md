@@ -14,7 +14,9 @@ explicit tree. The statement is byte-for-byte the stored-tree theorem
 `V₃₅-bound` at `TensorRankLeaves3Heavy35GF3.agda:79` (only the tree name differs).
 
 This establishes only that the d = 3 heavy entry orbit 35 admits a no-tree encoding on
-this machine. It gives **no** cost estimate for d = 4, 5 and does not close F-T8d.
+this machine. It gives **no** cost estimate for d = 4, 5 and does not close F-T8d. A
+follow-up Python audit (section below) extends the classification rule to all 271
+backtracking entries of d = 4, 5; nothing beyond orbit 35 has been checked in Agda.
 
 > **This file supersedes its own first draft (2026-12-17 16:48).** The first draft
 > attributed the 12-15 failure to `with` on the recursive spine and the cost of the
@@ -131,6 +133,68 @@ different tree (3,807–3,933 nodes, 2,671–2,822 leaves). Only two of the 13 p
 are load-bearing for completeness. This bears on "how short can the per-leaf data be"
 and is unverified beyond the simulation.
 
+## Classification audit on d = 4 and d = 5 (Python only; no Agda check beyond orbit 35)
+
+`audit_types_d4.py` generalizes orbit 35's rule to any d. A **type** is the row space of
+the functionals a certificate leaf picks (in the coordinates of the entry's space V),
+together with its bound hb; Sel = the candidates lying in that row space. The
+certificate tree is fully expanded, so the simulated tree ("leaf as soon as some type has
+m + hb ≥ L") is that tree cut at qualifying nodes: completeness follows once every
+certificate leaf is recognized, and what needs measuring is the node count and a cost
+index (type scans × depth, compared with orbit 35's measured 7.3 s).
+
+Self-check and cross-checks: the generalized code reproduces orbit 35's 19 types /
+3,789 nodes / 2,663 leaves / depth 11; the d = 4 and d = 5 leaf counts equal the plan's
+inventory table (5,327,247 and 13,380,569); the closure of d ≥ 6 reproduces PROVEN §四十
+(141 trees, 6,363,200 leaves, 12,250 distinct leaf subspaces, 478 types at orbit 417,
+37 s).
+
+A fact about certificates that matters for the rule: leaves routinely pick the same
+candidate more than once. All 2,663 orbit-35 leaves have more mask positions than the
+rank of the picked functionals (e.g. path (0,0,0): m = 3, rank 1, 3 + 9 = 12); overall
+2,392,839 of 5,327,247 leaves at d = 4 and 2,248,646 of 13,380,569 at d = 5. The bound
+counts positions, not rank: `leaf` requires only distinct positions and orthogonality,
+and each position matches a different term of a putative decomposition.
+
+| | d = 4 | d = 5 |
+|---|---|---|
+| backtracking entries | 106 | 165 |
+| bound L / candidates per entry | 10–13 / 40 | 13–14 / 121 |
+| certificate leaves / internal nodes | 5,327,247 / 1,887,800 | 13,380,569 / 1,781,813 |
+| leaves with insufficient bound | 0 | 0 |
+| simulated tree vs certificate tree | identical, 106 / 106 | identical, 165 / 165 |
+| types: total (min / median / max per entry) | 5,802 (40 / 41 / 209) | 27,251 (121 / 137 / 478) |
+| max depth | 12 | 13 |
+| where the types' targets live | all in d ≤ 3 | 7,286 in d ≤ 3; 19,965 in d = 4 (8,553 backtracking, 11,412 degenerate) |
+| cost index → hours, linear from orbit 35 | 3.38 G → 15.3 h | 5.97 G → 27.0 h |
+
+So d = 4 depends on nothing unfinished (all its targets are d ≤ 3, already kernel
+theorems); d = 5 depends on d = 4.
+
+**What is actually needed** (`audit_closure.py`, closure algorithm taken from
+`archive/scratch-2026-11/hk2/probe-rank3/ft8/inv_d6_closure2.py`):
+
+| | d ≥ 9 only (the entry that yields 17) | all d ≥ 6 |
+|---|---|---|
+| backtracking trees needed | 139 (43 of d = 5 + 96 of d = 4) | 141 (45 + 96) |
+| types | 12,002 | 12,250 |
+| internal nodes | 1,503,112 | 1,503,192 |
+| cost index → hours, linear | 3.19 G → 14.45 h | same |
+
+The ten heaviest needed entries carry ≈ 12.0 h of that (d = 5: 417 2.74 h, 413 1.26,
+447 1.08, 425 0.78, 411 0.69, 434 0.54; d = 4: 140 2.29, 133 0.98, 164 0.90, 139 0.72);
+the other 129 trees ≈ 2.5 h. The two heaviest d = 4 entries overall (169 and 170, ≈ 5 h
+each) are in no closure (nor are 295, 298, 299, 306, 307, 311, 314, 320).
+
+**Judgment** [未验证·路线推测 for the kernel side]: representation and completeness are
+measured in Python for all 271 trees. Kernel cost is extrapolated from one d = 3 point
+and carries an unmeasured factor (Sel tables of up to 13 / 40 candidates, depth 12 / 13),
+so read 14.45 h as 15–70 h single-process for the full closure — against ≈ 5.3 GB of
+source and ≈ 51 h of compile for per-leaf storage (PROVEN §四十). The next verifiable
+step is one light d = 4 entry in Agda, to measure the real per-unit cost; that needs a
+d-general entry generator and a constructor parametrized in N, L, d, neither of which
+exists.
+
 ## Rules for the zero-with style (kept; real, but not what made this compile)
 
 The checked file is written without `with` on its recursive spine. Writing that style
@@ -181,9 +245,10 @@ constructor exists. Per the approved plan this experiment reports no d = 4, 5 co
 - Static audits: paren depth 0 at EOF; `dupscan` 32 top-level signatures, 0 identical;
   `audit0` postulate 0 / REWRITE 0 / with 0 / holes 2 (known false positives: the `?`
   in `_≟_` and `_≤?_`).
-- Logs: 27 files under `logs/` (main check ×2, baseline probe, four controls, eleven
-  v1 bisection probes, four cost-split probes, the forward-reference error, and the
-  four 12-15 logs).
+- Logs: 36 files under `logs/` (main check ×2, baseline probe, four controls, eleven
+  v1 bisection probes, four cost-split probes, the forward-reference error, the four
+  12-15 logs, the two audit outputs with their tables, the closure output and its four
+  needed-lists).
 
 ## Files
 
@@ -196,7 +261,9 @@ constructor exists. Per the approved plan this experiment reports no d = 4, 5 co
 | `probe_cost_split.py` → `probes/ProbeNoTree2*.agda` | cost split of the checked file |
 | `probe_v1_bisect.py` → `probes/ProbeV1*.agda` | bisection of the 12-15 file |
 | `probe-closure35.agda` | closure-only baseline |
-| `logs/` | all measurement logs |
+| `audit_types_d4.py` | classification audit on all backtracking entries of a given d (self-checks on orbit 35) |
+| `audit_closure.py` | which d = 4, 5 entries the d ≥ 6 / d ≥ 9 closures need, joined with the audit tables |
+| `logs/` | all measurement logs (`audit-types-d{4,5}.out/.tsv`, `audit-closure.out`, `closure-needed-*.txt` included) |
 
 `neg/*.agda` and `probes/*.agda` are generated by the scripts named above; `probes/` is
 gitignored, and both regenerate with the commands below.
@@ -212,6 +279,8 @@ python3 -I $E/neg_predict.py
 python3 -I $E/gen_neg_controls.py && python3 -I $E/run_neg_controls.py [agda]
 python3 -I $E/probe_cost_split.py [agda]
 python3 -I $E/probe_v1_bisect.py [agda] [VA5 VA6 …]   # tags restrict the probes run
+python3 -I $E/audit_types_d4.py --d 4    # all 106 d = 4 entries, 130 s; --d 5 (165 entries) 302 s
+python3 -I $E/audit_closure.py           # 37 s, needs the two audit tables first
 /usr/bin/time -l ~/.local/bin/agda +RTS -M6g -RTS --no-write-interfaces \
   -i src -i $E $E/CheckOrbit35NoTree2.agda
 ```
@@ -233,7 +302,7 @@ budget to make the v1 root-`with` probe pass — that it exhausts is the measure
 
 ## Worktree state
 
-Committed locally on 2026-12-17 (this directory only, `probes/` excluded by
-`.gitignore`); **not pushed**. No `src` module, PROVEN entry, or plan status was
+Committed locally on 2026-12-17 in two commits (this directory only, `probes/` excluded
+by `.gitignore`); **not pushed**. No `src` module, PROVEN entry, or plan status was
 changed; registering the result in PROVEN and the Linux rerun remain open. The
 repository is PUBLIC; push only after explicit authorization.
