@@ -1,0 +1,22 @@
+=== table ===
+T0  闭包 + 数据模块的类型检查  rc=42  墙钟    4.2 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+A  + 模块实例（不强制求值）  rc=42  墙钟    3.6 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+B  + 搜索的头求值  rc=42  墙钟    3.6 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+C  + 荒谬子句的空性检查  rc=42  墙钟    3.7 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+D  + tree / 定理  rc=42  墙钟    3.6 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+E  + stats 对账  rc=42  墙钟    3.6 s  峰值 1.13 GiB  | discrete-mathematics/engineering/kernel_checks/probe-no-tree-calib/Entry35BridgeData.agda:314.29-30: error: [NotInScope]
+
+有探针 rc≠0——上面的差值不是读数, 先看日志
+=== mem ===
+T0  闭包 + 数据模块的类型检查  rc=42  墙钟    3.6 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+A  + 模块实例（不强制求值）  rc=42  墙钟    3.6 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+B  + 搜索的头求值  rc=42  墙钟    3.6 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+C  + 荒谬子句的空性检查  rc=42  墙钟    3.6 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+D  + tree / 定理  rc=42  墙钟    3.7 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+E  + stats 对账  rc=42  墙钟    4.0 s  峰值 1.12 GiB  | athematics/engineering/kernel_checks/probe-no-tree-calib/probes/Entry35BridgeDataMem.agda:103.29-30: error: [NotInScope]
+
+有探针 rc≠0——上面的差值不是读数, 先看日志
+=== control: hand-written CheckOrbit35NoTree2 (earlier today 26.2 s / 1.05 GiB) ===
+control rc=0
+359:       29.40 real        27.94 user         0.88 sys
+360:          1177403392  maximum resident set size

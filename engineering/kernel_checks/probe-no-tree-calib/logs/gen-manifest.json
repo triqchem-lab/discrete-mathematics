@@ -1,0 +1,112 @@
+{
+ "expected_sha256": "7d378ca9140257aa5784a0bff604c55f5db5d5050de1eb7a3b073ad54b95ba6e",
+ "cert_sha256": "5b6885472c0c77a82673da90fdaac941f888e3ad42bc490b9d326b0695ae302c",
+ "inputs": {
+  "generator": "174f68c55b360f9c6ad2df7206b062499794a87f109d6db62351a036c2b6c454",
+  "agdaparse": "7715607213213a5cffd2dc7d63253052f8ef1308689b1b68edb5bb71f7e7e5fc"
+ },
+ "entries": {
+  "35": {
+   "d": 3,
+   "L": 12,
+   "N": 13,
+   "K": 19,
+   "sim": {
+    "nodes": 3789,
+    "leaves": 2663,
+    "maxdepth": 11,
+    "scan": 82576,
+    "scan_depth": 448441
+   },
+   "data_sha256": "4fa7e95ccce02b378f02613a4968e31ea2cc68d7033cafef83e516e1bb6fb033",
+   "check_sha256": "877964912298b5e5c79dfb332283a17b56a1ea5116ecc5787d2ca5526f30a22c",
+   "types_by_e": {
+    "2": 13,
+    "1": 6
+   },
+   "targets": [
+    3,
+    5,
+    7,
+    11,
+    14
+   ]
+  },
+  "151": {
+   "d": 4,
+   "L": 12,
+   "N": 40,
+   "K": 47,
+   "sim": {
+    "nodes": 636,
+    "leaves": 1577,
+    "maxdepth": 9,
+    "scan": 42069,
+    "scan_depth": 201735
+   },
+   "data_sha256": "160861d6bac483b38541cdac64a135f29d6281fc52c29ee65af79db8639b8a58",
+   "check_sha256": "45120aa8f9b3d9d087b6ded7691e53ba2b3628ced8233eb9be03d69f2525284a",
+   "types_by_e": {
+    "3": 40,
+    "2": 7
+   },
+   "targets": [
+    6,
+    12,
+    22,
+    37,
+    42,
+    52,
+    54,
+    59,
+    61
+   ]
+  },
+  "286": {
+   "d": 4,
+   "L": 13,
+   "N": 40,
+   "K": 64,
+   "sim": {
+    "nodes": 14880,
+    "leaves": 26595,
+    "maxdepth": 12,
+    "scan": 1180594,
+    "scan_depth": 6961087
+   },
+   "data_sha256": "01716aea2f938491791d83d2c32b84ef5df22ecec0561189266b2ec19020ceb7",
+   "check_sha256": "c9636cc2432571b21c3dd2e9774e2f2dda7ce11daefb1f415f4e13f40c481c49",
+   "types_by_e": {
+    "3": 40,
+    "2": 22,
+    "1": 2
+   },
+   "targets": [
+    3,
+    13,
+    14,
+    15,
+    16,
+    43,
+    44,
+    46,
+    48,
+    53,
+    54,
+    55,
+    56,
+    60,
+    70,
+    72,
+    75,
+    78,
+    83,
+    85,
+    90,
+    93,
+    96,
+    97
+   ]
+  }
+ }
+}

@@ -1,0 +1,41 @@
+Checking Sovereign.Algebra.Complexity.Tableau-Clauses (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/Tableau-Clauses.agda).
+ Checking Sovereign.Algebra.Complexity.SATMember (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/SATMember.agda).
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+  Checking Sovereign.Algebra.Complexity.TimeBound (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/TimeBound.agda).
+  Checking Sovereign.Algebra.Complexity.PClass (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/PClass.agda).
+  Checking Sovereign.Algebra.Complexity.NPClass (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/NPClass.agda).
+ Checking Sovereign.Algebra.Complexity.Tableau (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/Tableau.agda).
+  Checking Sovereign.Algebra.Complexity.CNF (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/CNF.agda).
+  Checking Sovereign.Algebra.Complexity.CNF-Tseitin (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/CNF-Tseitin.agda).
+ Checking Sovereign.Algebra.Complexity.Tableau-Tape (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/Tableau-Tape.agda).
+  Checking Sovereign.Algebra.Automata.TuringMachine (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Automata/TuringMachine.agda).
+  Checking Sovereign.Algebra.Complexity.NPClass-TM (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/NPClass-TM.agda).
+   Checking Sovereign.Algebra.Complexity.TMBridge (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/TMBridge.agda).
+ Checking Sovereign.Algebra.Complexity.Tableau-Pool (/Users/zesheng/work/discrete-mathematics/src/Sovereign/Algebra/Complexity/Tableau-Pool.agda).
+
+———— All done; warnings encountered ————————————————————————
+
+/Users/zesheng/work/discrete-mathematics/src/Sovereign/Base/Trit.agda:78.1-11: warning: -W[no]UnreachableClauses
+Unreachable clause
+when checking the definition of _⊗_
+        3.51 real         2.78 user         0.43 sys
+           828751872  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+               48008  page reclaims
+                3592  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   0  signals received
+                 898  voluntary context switches
+                4485  involuntary context switches
+         35719628332  instructions retired
+         10876624336  cycles elapsed
+           779174896  peak memory footprint
