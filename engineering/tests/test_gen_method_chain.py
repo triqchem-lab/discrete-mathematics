@@ -93,7 +93,7 @@ class GenMethodChainTest(unittest.TestCase):
         check = CHECK.read_text(encoding="utf-8")
         items = dict(re.findall(r"^\s*(chk-\S+)\s*:\s*(.+)$", check, re.M))
         negs = g.build_negs(str(ROOT))
-        self.assertEqual(len(negs), 31)
+        self.assertEqual(len(negs), 30)
         self.assertEqual(sorted(pathlib.Path(f).name[:-5] for f in glob.glob(str(PROBE / "neg" / "Neg*.agda"))),
                          sorted(negs))
         for name, text in negs.items():

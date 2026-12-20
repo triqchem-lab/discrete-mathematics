@@ -24,23 +24,23 @@ M8 / M9 是接 M1 的两座桥，互不相干（GF(9) 一侧、状态层一侧�
 - `gen_method_chain.py` — 生成器。`--write-check` 写 `../CheckMethodChain.agda`，`--write-neg` 写 `neg/Neg*.agda`；
   都不给时只核对盘上文件与重新生成的逐字相同（`GEN_METHOD_CHAIN_CLEAN`）。
 - `run_neg_controls.py` — 负对照驱动。判据写在它的头注里（rc = 42、恰好一个 error 块、NotInScope = 0、
-  报错落在篡改点那一段、error 名属于「项 / 类型不等」）。31 份，全部应转红。
+  报错落在篡改点那一段、error 名属于「项 / 类型不等」）。30 份，全部应转红。
 - `measure_closure.py` — 闭包实测。`agda --dependency-graph` 给出的模块依赖图上量九个模块的传递闭包，
   20 条判据写在它的头注里（R1–R20）。
-- `neg/` — 31 份负对照（机器生成，勿手改）。
+- `neg/` — 30 份负对照（机器生成，勿手改）。
 
 ## 三件事
 
 1. **类型重述**（`Sig-*` 九个嵌套模块 + `NewtonAtZ`）：每个模块的顶层签名逐字取自库内源文件，右值是库内的证明。
    M2 的抽象部分在参数化模块里，类型里的运算符是环包的字段，不能逐字重述，改在 ℤ 实例上转写——
    转写与源文件的一致性由人核对。
-2. **闭读数**（`Readings`，99 条）：数由生成器的 Python 镜像算出。镜像逐字照库内定义抄
+2. **闭读数**（`Readings`，97 条）：数由生成器的 Python 镜像算出。镜像逐字照库内定义抄
    （`Eisenstein.agda` 的乘法 / 共轭 / 范数、`Gaussian.agda` 的乘法、`BSD_L3.t-rec`、`Witness.wt / ws`、
    `NoNormPrelude.pow3 / dub`、GF(27) / GF(9) 的 σ 与乘法），并全枚举核对它声称的恒等式（σ(x) = x³、σⁿ = x^(3ⁿ)、t-rec = tr(πⁿ⁺¹) 等）。
    M6 的一组读数带**有界枚举**：「−9ᵏ 在 Z[ω] 里不是平方」在 \|a\|, \|b\| ≤ ⌊√(2P)⌋ 的方框里枚举（界为什么够写在
    `e_square_root_bound`：取范数得 a² − ab + b² = P，再由 (a − b)² ≥ 0 得 a² + b² ≤ 2P）；
    同一个枚举在奇扩张处必须**恰好找到两个解** ±π^(2k+1)（正控制：上面「找不着」不是因为枚举本身坏了）。
-   M7 的 16 条读数用同一组镜像（Z[ω] 的乘法 / 迹 / 范数、`BSD_L3.t-rec`）落在 E2 / E6 / E2-9 的 α 上，数由镜像里的幂算出。
+   M7 的 14 条读数用同一组镜像（Z[ω] 的乘法 / 迹 / 范数、`BSD_L3.t-rec`）落在 E2 / E6 / E2-9 的 α 上，数由镜像里的幂算出。
    M8 / M9 的 13 条读数：σⁿ 在 C₄ 的 α 上的闭值（幂表 `alphaPow` 与 `inv4` 照 `GF9FrobeniusC4` 抄）、状态层迭代在 `gfTo-st27 G27.alpha` 上的桥与周期（State27 的 Fin ↔ Trit 换编码在镜像里是恒等）。
 3. **闭包见证**（`Closure`）：核心桥定理的类型里，被桥接的对象逐个出现（类型层）；模块级的定量实测见 `measure_closure.py`。
 
@@ -52,9 +52,13 @@ M8 / M9 是接 M1 的两座桥，互不相干（GF(9) 一侧、状态层一侧�
 
 ## 跑法（在仓库根）
 
+> 先把这九个模块直接编译一遍，让接口新鲜，再跑下面的命令。冷树下不要直接跑负对照：跑器带的 `--no-write-interfaces` 会让
+> 同一模块按 import 路径被反复重编——2026-12-20 实测第一份 `NegC4Even` 把库内模块编了 119 遍、212 秒没跑完、常驻 6.09 GB
+> （堆上限 6 GB）；接口新鲜时每份约 3 秒。读数与对照实验见 PROVEN §四十七「补报」。
+
 ```
 python3 -I engineering/kernel_checks/probe-method-chain/gen_method_chain.py          # 只核对
-python3 -I engineering/kernel_checks/probe-method-chain/run_neg_controls.py          # 31 份负对照
+python3 -I engineering/kernel_checks/probe-method-chain/run_neg_controls.py          # 30 份负对照
 python3 -I engineering/kernel_checks/probe-method-chain/measure_closure.py           # 闭包实测
 bash engineering/kernel_checks/run_checks.sh CheckMethodChain                        # 检查件本体
 python3 -W ignore -m unittest engineering/tests/test_gen_method_chain.py             # 生成器回归

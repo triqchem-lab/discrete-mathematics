@@ -94,8 +94,7 @@ MODULES = [
     ("Sovereign.Application.Problems.RH.EigenPowerNorm", "EigenPow", [
         "ep-pow9", "ep-t-rec-trace", "ep-t-rec-E2", "ep-t-rec-E6", "ep-t-rec-E2-9", "ep-norm-pow3",
         "ep-norm-pow-E2", "ep-norm-pow-E6", "ep-norm-pow-E2-9", "ep-weil-norm-gen", "ep-witness-from-norm",
-        "ep-weil-norm-E2", "ep-weil-norm-E6", "ep-weil-norm-E2-9", "ep-alpha-E6-sq", "ep-alpha-E6-cube",
-        "ep-alpha-E2-sq-unit"]),
+        "ep-weil-norm-E2", "ep-weil-norm-E6", "ep-weil-norm-E2-9"]),
     ("Sovereign.Algebra.FieldTower.FrobIterC4", "FrobIterC4", [
         "c4-alphaPow-pow", "c4-even", "c4-odd", "c4-sigma", "c4-odd-inverse", "c4-even-square"]),
     ("Sovereign.Logic.FrobIterBridge27", "FrobIterB27", [
@@ -187,7 +186,7 @@ GUARDS["Sovereign.Application.Problems.RH.EigenPowerNorm"] = [
     "ep-t-rec-trace α n = M4.wvf-re-inj (M4.trace-pow α n)",
     "ep-norm-pow3 α h n =",
     "ep-weil-norm-gen α q t s hn ht hs =",
-    "ep-alpha-E2-sq-unit = refl"]
+    "ep-weil-norm-E2-9 n t s ht hs ="]
 
 # 第三批（2026-12-20）: P1b 的两座桥与它们接的既有件
 GUARDS["Sovereign.Algebra.GF9FrobeniusC4"] = [
@@ -691,11 +690,6 @@ def readings():
     add(("chk-ep-witness-E2-9",
          "∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9",
          "EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2-9) (ℤm.+ 9) (EP.ep-norm-pow-E2-9 one)"))
-    # 闭链
-    assert e_mul(e_mul(A6, A6), A6) == (3, 6) and e_mul(e_mul(A2, A2), (0, 1)) == (3, 3)
-    add(("chk-ep-E6-cube", "WR.alpha-E6 E.*ᵉ WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) (ℤm.+ 6)", "EP.ep-alpha-E6-cube"))
-    add(("chk-ep-E2-sq-unit", "WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)",
-         "EP.ep-alpha-E2-sq-unit"))
     # ---- M8（FrobIterC4）: C₄ 的幂表、σⁿ 在 α 上的作用
     k1, k2, k3 = fin(1), fin(2), fin(3)                          # Fin 4 的字面量
     assert C4TAB[2] == mul9(ALPHA9, ALPHA9)
@@ -759,7 +753,6 @@ NEGATIVES = [
     ("NegPow9Exp", "chk-ep-pow9-2", "ℤm.+ 81", "ℤm.+ 27"),
     ("NegNormE29Exp", "chk-ep-norm-E2-9-2", "ℤm.+ 81", "ℤm.+ 9"),
     ("NegWitnessE29Norm", "chk-ep-witness-E2-9", "ℤm.+ 9", "ℤm.+ 3"),
-    ("NegAlphaE6Cube", "chk-ep-E6-cube", "E.eis (ℤm.+ 3) (ℤm.+ 6)", "E.eis (ℤm.+ 6) (ℤm.+ 3)"),
     ("NegC4Even", "chk-c4-even-2", "≡ C4.alphaPow (fsuc fzero)", "≡ C4.alphaPow fzero"),
     ("NegC4Odd", "chk-c4-odd-3", "≡ C4.alphaPow (fsuc (fsuc (fsuc fzero)))", "≡ C4.alphaPow (fsuc fzero)"),
     ("NegC4OddInverse", "chk-c4-odd-inverse", "G9.gf9-one", "G9.gf9-zero"),
@@ -794,7 +787,6 @@ NEG_WHY = {
     "NegPow9Exp": "9² = 81 = 3⁴, 不是 27",
     "NegNormE29Exp": "N((3 + 3ω)²) = 9² = 81, 不是 9",
     "NegWitnessE29Norm": "3 + 3ω 的范数是 9: 3² + 3·3² = 36 = 4·9, 不是 4·3",
-    "NegAlphaE6Cube": "(2 + ω)³ = 3 + 6ω, 不是 6 + 3ω",
     "NegC4Even": "σ² = id: σ²(α) = α, 不是 1（alphaPow 0）",
     "NegC4Odd": "σ³ = σ: σ³(α) = α³ = −α, 不是 α",
     "NegC4OddInverse": "α ≠ 0 且 α³ ≠ 0, 乘积不是 0",
@@ -831,7 +823,6 @@ def check_neg_values():
     assert 9 ** 2 == 81 != 27                                     # NegPow9Exp
     assert e_norm(e_pow(2, (3, 3))) == 81 != 9                    # NegNormE29Exp
     assert 3 * 3 + 3 * (3 * 3) == 36 != 12                        # NegWitnessE29Norm
-    assert e_mul(e_mul((2, 1), (2, 1)), (2, 1)) == (3, 6) != (6, 3)  # NegAlphaE6Cube
     assert it(frob9, ALPHA9, 2) == ALPHA9 != C4TAB[0] == (1, 0)    # NegC4Even
     assert it(frob9, ALPHA9, 3) == C4TAB[3] != ALPHA9               # NegC4Odd
     assert mul9(ALPHA9, it(frob9, ALPHA9, 3)) == (1, 0) != (0, 0)   # NegC4OddInverse

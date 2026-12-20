@@ -74,12 +74,12 @@ agda --no-write-interfaces -i src -i engineering/kernel_checks engineering/kerne
 | `CheckTensorRankTransport.agda` | §三十六 | (M49 增补 / M54 / M55: 三条恒等式与两条搬运定理、孩子表、单射 mask 与 ★ leaf′、d = 3 的 18 条回溯轻条目的签名重述; 轨道 23 的块 4 上一点的三个读数 0 / 0 / 1（修正公式成立、第一版不成立）; M41 的 B₅ 的三个位置; Laderman 的限制上 18 个界 ≤ 23; 每个子空间少一项 ⟹ ⊥) |
 | `CheckTensorRankLeaves3Rest.agda` | §三十七 | (M56 / M57: d = 3 的 39 条 degenerate 与 4 条 flatten 条目的界 11 / 11 / 12 与 9 的签名重述; 第一条的 eqB、restrict-basis、SubMatrix.bound 在 e = 3 上的签名; Laderman 的限制上 43 个界 ≤ 23; 每个子空间少一项 ⟹ ⊥) |
 | `CheckTensorRankLeaves3Heavy.agda` | §三十九 | (M55 的 18 个重条目分册: 界 11 / 12 / 13 的签名重述; Laderman 的限制上 18 个界 ≤ 23; 每个子空间少一项 ⟹ ⊥) |
-| `CheckMethodChain.agda` | — | (方法论依赖链九个新模块的检查件: `FrobeniusIter` / `NewtonIdentity` / `DiscriminantMatch` / `WitnessViaFrobenius` / `BoundaryFrobenius` / `BoundarySquare` / `EigenPowerNorm` / `FrobIterC4`（GF(9) 桥）/ `FrobIterBridge27`（状态层桥）的顶层签名逐字重述（109 条）+ Newton 抽象部分在 ℤ 实例上的转写（2 条; PROVEN 尚未登记）; 99 条闭读数（数由 Python 镜像算出并全枚举核对）; 闭包见证 12 条; 机器生成, 生成器 / 31 份负对照 / 闭包实测在 `probe-method-chain/`; 2026-12-20) |
+| `CheckMethodChain.agda` | — | (方法论依赖链九个新模块的检查件: `FrobeniusIter` / `NewtonIdentity` / `DiscriminantMatch` / `WitnessViaFrobenius` / `BoundaryFrobenius` / `BoundarySquare` / `EigenPowerNorm` / `FrobIterC4`（GF(9) 桥）/ `FrobIterBridge27`（状态层桥）的顶层签名逐字重述（106 条）+ Newton 抽象部分在 ℤ 实例上的转写（2 条; PROVEN 尚未登记）; 97 条闭读数（数由 Python 镜像算出并全枚举核对）; 闭包见证 12 条; 机器生成, 生成器 / 30 份负对照 / 闭包实测在 `probe-method-chain/`; 2026-12-20) |
 
 ## 子目录与其它文件
 
 - `run_checks.sh`：上面那个汇总脚本。
-- `probe-method-chain/`（方法论依赖链, 2026-12-20）：`CheckMethodChain.agda` 与 31 份负对照的生成器 `gen_method_chain.py`、负对照驱动 `run_neg_controls.py`、闭包实测 `measure_closure.py`（`agda --dependency-graph`，R1–R20）；说明见它的 `README.md`。
+- `probe-method-chain/`（方法论依赖链, 2026-12-20）：`CheckMethodChain.agda` 与 30 份负对照的生成器 `gen_method_chain.py`、负对照驱动 `run_neg_controls.py`、闭包实测 `measure_closure.py`（`agda --dependency-graph`，R1–R20）；说明见它的 `README.md`。
 - `probe-capacity/`（PROVEN §二十三 / §二十四）与 `probe-ft7/`（立项书 F-T7 的前置分析）：会话级的探索脚本与日志，
   原样保存，不保证可重跑；说明见各自的 `NOTES.txt` / 脚本头注释。
 - `proto-idem_oracle.py`：互补幂等恒等式的 oracle 原型（M23 / M24 之前的数值实现）。

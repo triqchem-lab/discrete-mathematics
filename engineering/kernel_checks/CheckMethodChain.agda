@@ -445,15 +445,6 @@ module Sig-EigenPow where
   ep-weil-norm-E2-9′ : ∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n))
   ep-weil-norm-E2-9′ = ep-weil-norm-E2-9
 
-  ep-alpha-E6-sq′ : WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ WR.alpha-E2-9
-  ep-alpha-E6-sq′ = ep-alpha-E6-sq
-
-  ep-alpha-E6-cube′ : (WR.alpha-E6 E.*ᵉ WR.alpha-E6) E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) E.0ℤ E.*ᵉ WR.alpha-E1
-  ep-alpha-E6-cube′ = ep-alpha-E6-cube
-
-  ep-alpha-E2-sq-unit′ : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis E.0ℤ (ℤm.+ 1) ≡ WR.alpha-E2-9
-  ep-alpha-E2-sq-unit′ = ep-alpha-E2-sq-unit
-
 --------------------------------------------------------------------------------
 -- §A Sovereign.Algebra.FieldTower.FrobIterC4（类型逐字取自库内源文件）
 --------------------------------------------------------------------------------
@@ -824,12 +815,6 @@ module Readings where
 
   chk-ep-witness-E2-9 : ∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9
   chk-ep-witness-E2-9 = EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2-9) (ℤm.+ 9) (EP.ep-norm-pow-E2-9 one)
-
-  chk-ep-E6-cube : WR.alpha-E6 E.*ᵉ WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) (ℤm.+ 6)
-  chk-ep-E6-cube = EP.ep-alpha-E6-cube
-
-  chk-ep-E2-sq-unit : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)
-  chk-ep-E2-sq-unit = EP.ep-alpha-E2-sq-unit
 
   chk-c4-pow-2 : C4.alphaPow (fsuc (fsuc fzero)) ≡ G9.gf9-pow G9.alpha two
   chk-c4-pow-2 = C4B.c4-alphaPow-pow (fsuc (fsuc fzero))

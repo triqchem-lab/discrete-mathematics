@@ -16,19 +16,20 @@
 -- DiscriminantMatch（four-norm / traceᵉ / imᵉ）、NewtonIdentity（powℤ）、NoNormPrelude（pow3 / dub / dub-suc）。
 --
 -- 本件（0 postulate / 0 条 REWRITE 规则；--rewriting 旗标由 Eisenstein / BSD_L3 传染，本模块无规则）：
---   辅助引理一律带 ep- 前缀，★ 定理不带前缀。
+--   名字一律带 ep- 前缀，★ 定理也带。顶层签名 14 条 = 批准清单，其中 ★ 7 条。
 --   §1 ★ ep-pow9（9ⁿ = 3²ⁿ）
 --   §2 ★ ep-t-rec-trace 与三条实例 ep-t-rec-E2 / E6 / E2-9
 --   §3 αⁿ 的范数：ep-norm-pow3、ep-norm-pow-E2 / E6 / E2-9
 --   §4 ★ ep-weil-norm-gen、★ ep-witness-from-norm，与 ep-weil-norm-E2 / E6 / E2-9
---   §5 闭链：ep-alpha-E6-sq / ep-alpha-E6-cube / ep-alpha-E2-sq-unit
 --
 -- 诚实边界：
 --   · [直觉·未验证]「这三条曲线的 Frobenius 本征值就是 WeilRigidity 里的这些 α」——本库没有「曲线的 Frobenius
 --     本征值」这个对象，这只是 WeilRigidity 头注的口径；本模块只对这些 α 陈述。
 --   · M4 的 weil-norm-from-alpha 要求范数形如 + (pow3 n)（q 是 3 的幂）；本模块的 ★ ep-weil-norm-gen /
 --     ★ ep-witness-from-norm 把这个限制摘掉（q 任意）。E6-9 没有单独的条目：WeilRigidity 里 alpha-E6-9 与
---     alpha-E2-9 是同一个元素 eis (+ 3) (+ 3)，§5 的 ep-alpha-E6-sq 给出它就是 α₆²。
+--     alpha-E2-9 的定义相同（都是 eis (+ 3) (+ 3)）。
+--   · 三个 α 之间的关系没有定理：闭链三条（α₆²、α₆³、α₂²·ω；曾在提交 3d47bcb2 的本模块里，各是一行 refl）
+--     不在批准清单里，按用户 2026-12-20 的裁决删掉了。
 --   · αⁿ 的闭式（像 E1 的 M4.pow-even / pow-odd 那样）没有做；「tₙ / sₙ 满足 Hasse 界」也没有做。
 
 module Sovereign.Application.Problems.RH.EigenPowerNorm where
@@ -150,19 +151,3 @@ ep-weil-norm-E2-9 : ∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t �
   t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n))
 ep-weil-norm-E2-9 n t s ht hs =
   ep-weil-norm-gen (M4.powᵉ n WR.alpha-E2-9) (ℤm.+ (pow3 (dub n))) t s (ep-norm-pow-E2-9 n) ht hs
-
---------------------------------------------------------------------------------
--- §5 闭链（三个 α 之间的关系）
---------------------------------------------------------------------------------
-
--- α₆² = 3 + 3ω
-ep-alpha-E6-sq : WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ WR.alpha-E2-9
-ep-alpha-E6-sq = refl
-
--- α₆³ = 3 + 6ω = 3·π（π = √−3 = alpha-E1）
-ep-alpha-E6-cube : (WR.alpha-E6 E.*ᵉ WR.alpha-E6) E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) E.0ℤ E.*ᵉ WR.alpha-E1
-ep-alpha-E6-cube = refl
-
--- α₂² = −3ω；再乘单位 ω 才是 alpha-E2-9 = 3 + 3ω（两者只差一个单位）
-ep-alpha-E2-sq-unit : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis E.0ℤ (ℤm.+ 1) ≡ WR.alpha-E2-9
-ep-alpha-E2-sq-unit = refl
