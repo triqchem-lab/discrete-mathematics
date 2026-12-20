@@ -14,6 +14,8 @@
   M5 Application/Problems/RH/BoundaryFrobenius  边界: t = 0、偶扩张处 Z[ω] 里没有这样的元素
   M6 Application/Problems/RH/BoundarySquare     边界的几何含义: −9ᵏ 在 Z[ω] 里不是平方、在 ℤ[i] 里是平方
                                                 （2026-12-20 第二批, P0; 复用 M4 / M5 / M3 与 Foundation/Gaussian）
+  M7 Application/Problems/RH/EigenPowerNorm      本征值幂的推广: E2 / E6 / E2-9 在一切 n 上的迹递推与范数恒等式
+                                                （2026-12-20 第二批, P1a; 不改 M4）
   M1 与 M4 互不 import（域元素层与本征值层之间库内没有桥, 规范也禁止）。
 
 ## 检查件做什么（三件事, 与其它检查件相同: 重述签名、内核读数、负对照）
@@ -85,6 +87,11 @@ MODULES = [
         "bsq-pos≢neg", "bsq-sq-neg", "bsq-zero-product", "bsq-eis-inj", "char-poly", "trace-zero-square",
         "bsq-im-identity", "bsq-norm-add", "bsq-square-root-split",
         "no-square-in-Zomega", "square-in-Zomega-odd", "square-in-Gaussian"]),
+    ("Sovereign.Application.Problems.RH.EigenPowerNorm", "EigenPow", [
+        "ep-pow9", "ep-t-rec-trace", "ep-t-rec-E2", "ep-t-rec-E6", "ep-t-rec-E2-9", "ep-norm-pow3",
+        "ep-norm-pow-E2", "ep-norm-pow-E6", "ep-norm-pow-E2-9", "ep-weil-norm-gen", "ep-witness-from-norm",
+        "ep-weil-norm-E2", "ep-weil-norm-E6", "ep-weil-norm-E2-9", "ep-alpha-E6-sq", "ep-alpha-E6-cube",
+        "ep-alpha-E2-sq-unit"]),
 ]
 
 # 只引用、不修改的既有件：它们的定义形状一变，镜像就失配，生成器中止。
@@ -166,6 +173,13 @@ GUARDS["Sovereign.Application.Problems.RH.BoundarySquare"] = [
     "no-square-in-Zomega k (E.eis a b , e)",
     "  M4.powᵉ (suc (dub k)) M4.frobα ,",
     "GI.gi GI.z0 (ℤm.+ (pow3 k)) , cong₂ GI.gi e-re e-im"]
+# 第二批（2026-12-20）: M7 EigenPowerNorm
+GUARDS["Sovereign.Application.Problems.RH.EigenPowerNorm"] = [
+    "ep-pow9 zero = refl",
+    "ep-t-rec-trace α n = M4.wvf-re-inj (M4.trace-pow α n)",
+    "ep-norm-pow3 α h n =",
+    "ep-weil-norm-gen α q t s hn ht hs =",
+    "ep-alpha-E2-sq-unit = refl"]
 
 
 def check_mirror(root):
@@ -382,7 +396,7 @@ READINGS_HEADER = """module Readings where
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
 import Data.Integer as ℤm
-open import Data.Product using (_,_; _×_; ∃; proj₁; proj₂)
+open import Data.Product using (_,_; _×_; ∃; ∃₂; proj₁; proj₂)
 open import Data.Empty using (⊥)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; trans; sym)
@@ -402,6 +416,7 @@ import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
 import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
 import Sovereign.Foundation.Gaussian as GI
 import Sovereign.Application.Problems.RH.BoundarySquare as S
+import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
 one two three four six seven : ℕ
 one = suc zero
 two = suc one
@@ -546,6 +561,47 @@ def readings():
     add(("chk-sq-char",
          "E.eis (+ 2) (+ 1) E.*ᵉ E.eis (+ 2) (+ 1) E.+ᵉ E.eis (+ 3) E.0ℤ ≡ E.eis (+ 6) (+ 3)",
          "trans (S.char-poly (E.eis (+ 2) (+ 1))) refl"))
+    # ---- M7（EigenPowerNorm）
+    A2, A6, A29 = (-1, 1), (2, 1), (3, 3)                 # WeilRigidity.alpha-E2 / alpha-E6 / alpha-E2-9
+    assert e_trace(A2) == -3 and e_trace(A6) == 3 and e_trace(A29) == 3
+    assert e_norm(A2) == 3 and e_norm(A6) == 3 and e_norm(A29) == 9
+    assert 9 ** 2 == 81 == pow3(dub(2))
+    add(("chk-ep-pow9-2", "N2.powℤ two (ℤm.+ 9) ≡ ℤm.+ 81", "EP.ep-pow9 two"))
+    # t-rec 的下标 n 对应 αⁿ⁺¹ 的迹
+    assert t_rec(3, -3, 0) == -3 == e_trace(e_pow(1, A2))
+    add(("chk-ep-trec-E2-0", "B.t-rec (ℤm.+ 3) WR.t1-E2 zero ≡ WR.t1-E2", "EP.ep-t-rec-E2 zero"))
+    assert t_rec(3, -3, 1) == 3 == e_trace(e_pow(2, A2)) and t_rec(3, 3, 1) == 3 == e_trace(e_pow(2, A6))
+    add(("chk-ep-trec-E2-1", "B.t-rec (ℤm.+ 3) WR.t1-E2 one ≡ WR.t2-E2", "trans (EP.ep-t-rec-E2 one) refl"))
+    add(("chk-ep-trec-E6-1", "B.t-rec (ℤm.+ 3) WR.t1-E6 one ≡ WR.t2-E6", "trans (EP.ep-t-rec-E6 one) refl"))
+    assert t_rec(3, -3, 3) == -9 == e_trace(e_pow(4, A2)) and t_rec(3, 3, 3) == -9 == e_trace(e_pow(4, A6))
+    add(("chk-ep-trec-E2-3", "B.t-rec (ℤm.+ 3) WR.t1-E2 three ≡ %s" % lit(-9), "trans (EP.ep-t-rec-E2 three) refl"))
+    add(("chk-ep-trec-E6-3", "B.t-rec (ℤm.+ 3) WR.t1-E6 three ≡ %s" % lit(-9), "trans (EP.ep-t-rec-E6 three) refl"))
+    assert t_rec(9, 3, 1) == -9 == e_trace(e_pow(2, A29))
+    add(("chk-ep-trec-E2-9-1", "B.t-rec (ℤm.+ 9) WR.t2-E2 one ≡ %s" % lit(-9), "trans (EP.ep-t-rec-E2-9 one) refl"))
+    # αⁿ 的范数
+    assert e_norm(e_pow(3, A2)) == 27 and e_norm(e_pow(4, A6)) == 81 and e_norm(e_pow(2, A29)) == 81
+    add(("chk-ep-norm-E2-3", "E.normᵉ (M4.powᵉ three WR.alpha-E2) ≡ ℤm.+ 27", "trans (EP.ep-norm-pow-E2 three) refl"))
+    add(("chk-ep-norm-E6-4", "E.normᵉ (M4.powᵉ four WR.alpha-E6) ≡ ℤm.+ 81", "EP.ep-norm-pow-E6 four"))
+    add(("chk-ep-norm-E2-9-2", "E.normᵉ (M4.powᵉ two WR.alpha-E2-9) ≡ ℤm.+ 81", "EP.ep-norm-pow-E2-9 two"))
+    # 一切 n 上的范数恒等式（n = 2 的 E2、n = 1 的 E2-9）与见证
+    assert e_pow(2, A2) == (0, -3)
+    add(("chk-ep-weil-E2-2",
+         "(ℤm.+ 3) ℤm.* (ℤm.+ 3) ℤm.+ (ℤm.+ 3) ℤm.* (%s ℤm.* %s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9" % (lit(-3), lit(-3)),
+         "EP.ep-weil-norm-E2 two (ℤm.+ 3) %s refl refl" % lit(-3)))
+    add(("chk-ep-weil-E2-9-1",
+         "(ℤm.+ 3) ℤm.* (ℤm.+ 3) ℤm.+ (ℤm.+ 3) ℤm.* ((ℤm.+ 3) ℤm.* (ℤm.+ 3)) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9",
+         "EP.ep-weil-norm-E2-9 one (ℤm.+ 3) (ℤm.+ 3) refl refl"))
+    add(("chk-ep-witness-E2",
+         "∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 3",
+         "EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2) (ℤm.+ 3) (EP.ep-norm-pow-E2 one)"))
+    add(("chk-ep-witness-E2-9",
+         "∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9",
+         "EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2-9) (ℤm.+ 9) (EP.ep-norm-pow-E2-9 one)"))
+    # 闭链
+    assert e_mul(e_mul(A6, A6), A6) == (3, 6) and e_mul(e_mul(A2, A2), (0, 1)) == (3, 3)
+    add(("chk-ep-E6-cube", "WR.alpha-E6 E.*ᵉ WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) (ℤm.+ 6)", "EP.ep-alpha-E6-cube"))
+    add(("chk-ep-E2-sq-unit", "WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)",
+         "EP.ep-alpha-E2-sq-unit"))
     return R
 
 
@@ -572,6 +628,11 @@ NEGATIVES = [
     ("NegOddWitness", "chk-sq-odd-square", lit(-27), lit(-18)),
     ("NegGaussianExp", "chk-sq-gauss-1", "ℤm.+ 9", "ℤm.+ 27"),
     ("NegTraceZeroSquare", "chk-sq-tzs", lit(-12), lit(-11)),
+    ("NegTRecE2Trace", "chk-ep-trec-E2-0", "B.t-rec (ℤm.+ 3) WR.t1-E2 zero", "B.t-rec (ℤm.+ 3) WR.t1-E6 zero"),
+    ("NegPow9Exp", "chk-ep-pow9-2", "ℤm.+ 81", "ℤm.+ 27"),
+    ("NegNormE29Exp", "chk-ep-norm-E2-9-2", "ℤm.+ 81", "ℤm.+ 9"),
+    ("NegWitnessE29Norm", "chk-ep-witness-E2-9", "ℤm.+ 9", "ℤm.+ 3"),
+    ("NegAlphaE6Cube", "chk-ep-E6-cube", "E.eis (ℤm.+ 3) (ℤm.+ 6)", "E.eis (ℤm.+ 6) (ℤm.+ 3)"),
 ]
 
 # 错值在数学上确实为假——每条一句可核的理由（镜像断言在 build_negs 里）。
@@ -597,6 +658,11 @@ NEG_WHY = {
     "NegOddWitness": "π³ = −3 − 6ω, 平方 = −27, 不是 −18",
     "NegGaussianExp": "−27 在 ℤ[i] 里不是平方: 2ab = 0 ⟹ a = 0 或 b = 0 ⟹ 要么 a² = −27、要么 b² = 27, 都不可能",
     "NegTraceZeroSquare": "(2 + 4ω)² = −12（迹 0、范数 12）, 不是 −11",
+    "NegTRecE2Trace": "t-rec 的下标 0 是 t₁: E2 的 t₁ = −3, 不是 E6 的 +3",
+    "NegPow9Exp": "9² = 81 = 3⁴, 不是 27",
+    "NegNormE29Exp": "N((3 + 3ω)²) = 9² = 81, 不是 9",
+    "NegWitnessE29Norm": "3 + 3ω 的范数是 9: 3² + 3·3² = 36 = 4·9, 不是 4·3",
+    "NegAlphaE6Cube": "(2 + ω)³ = 3 + 6ω, 不是 6 + 3ω",
 }
 
 
@@ -623,6 +689,12 @@ def check_neg_values():
     assert i_mul((0, 3), (0, 3)) == (-9, 0) and not any(i_mul((a, b), (a, b)) == (-27, 0)
                                                    for a in range(-5, 6) for b in range(-5, 6))
     assert e_mul((2, 4), (2, 4)) != (-11, 0)                     # NegTraceZeroSquare
+    # M7 的五份负对照（EigenPowerNorm）
+    assert t_rec(3, -3, 0) == -3 != 3 == t_rec(3, 3, 0)            # NegTRecE2Trace
+    assert 9 ** 2 == 81 != 27                                     # NegPow9Exp
+    assert e_norm(e_pow(2, (3, 3))) == 81 != 9                    # NegNormE29Exp
+    assert 3 * 3 + 3 * (3 * 3) == 36 != 12                        # NegWitnessE29Norm
+    assert e_mul(e_mul((2, 1), (2, 1)), (2, 1)) == (3, 6) != (6, 3)  # NegAlphaE6Cube
 
 
 def signature(text, name):
@@ -699,6 +771,9 @@ clos-square : (∀ k → ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.
 clos-square = S.no-square-in-Zomega
 clos-square-gauss : (∀ k → ∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ (pow3 (dub k)))) GI.z0))
 clos-square-gauss = S.square-in-Gaussian
+clos-eigen : (∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s →
+              t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n)))
+clos-eigen = EP.ep-weil-norm-E2-9
 """
 
 
@@ -708,8 +783,8 @@ def build_check(root):
     R = readings()
     L = [OPTIONS,
          "-- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。",
-         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）六个模块的检查件（%s）。" % DATE,
-         "-- 做三件事: ① 六个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
+         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）七个模块的检查件（%s）。" % DATE,
+         "-- 做三件事: ① 七个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
          "--          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。",
          "-- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。",
          "-- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。",

@@ -1,7 +1,7 @@
 {-# OPTIONS --rewriting --guardedness --cubical -WnoUnsupportedIndexedMatch #-}
 -- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。
--- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）六个模块的检查件（2026-12-20）。
--- 做三件事: ① 六个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
+-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）七个模块的检查件（2026-12-20）。
+-- 做三件事: ① 七个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
 --          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。
 -- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。
 -- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。
@@ -382,6 +382,79 @@ module Sig-BoundarySq where
   square-in-Gaussian′ = square-in-Gaussian
 
 --------------------------------------------------------------------------------
+-- §A Sovereign.Application.Problems.RH.EigenPowerNorm（类型逐字取自库内源文件）
+--------------------------------------------------------------------------------
+module Sig-EigenPow where
+  open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
+  import Data.Nat.Properties as ℕp
+  open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
+  import Data.Integer as ℤm
+  import Data.Integer.Properties as ℤp
+  open import Data.Product using (∃₂; _,_)
+  open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; module ≡-Reasoning)
+  open ≡-Reasoning
+  import Sovereign.Foundation.Eisenstein as E
+  import Sovereign.Algebra.RingTheory.NewtonIdentity as N2
+  import Sovereign.Algebra.RingTheory.DiscriminantMatch as D
+  import Sovereign.Application.Problems.BSD.BSD_L3 as B
+  import Sovereign.Application.Problems.RH.WeilRigidity as WR
+  import Sovereign.Application.Problems.RH.NoNormT0Even as N
+  open N.NoNormPrelude using (pow3; dub; dub-suc)
+  import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
+  open import Sovereign.Application.Problems.RH.EigenPowerNorm
+
+  ep-pow9′ : ∀ n → N2.powℤ n (ℤm.+ 9) ≡ ℤm.+ (pow3 (dub n))
+  ep-pow9′ = ep-pow9
+
+  ep-t-rec-trace′ : ∀ α n → B.t-rec (E.normᵉ α) (D.traceᵉ α) n ≡ D.traceᵉ (M4.powᵉ (suc n) α)
+  ep-t-rec-trace′ = ep-t-rec-trace
+
+  ep-t-rec-E2′ : ∀ n → B.t-rec (ℤm.+ 3) WR.t1-E2 n ≡ D.traceᵉ (M4.powᵉ (suc n) WR.alpha-E2)
+  ep-t-rec-E2′ = ep-t-rec-E2
+
+  ep-t-rec-E6′ : ∀ n → B.t-rec (ℤm.+ 3) WR.t1-E6 n ≡ D.traceᵉ (M4.powᵉ (suc n) WR.alpha-E6)
+  ep-t-rec-E6′ = ep-t-rec-E6
+
+  ep-t-rec-E2-9′ : ∀ n → B.t-rec (ℤm.+ 9) WR.t2-E2 n ≡ D.traceᵉ (M4.powᵉ (suc n) WR.alpha-E2-9)
+  ep-t-rec-E2-9′ = ep-t-rec-E2-9
+
+  ep-norm-pow3′ : ∀ α → E.normᵉ α ≡ ℤm.+ 3 → ∀ n → E.normᵉ (M4.powᵉ n α) ≡ ℤm.+ (pow3 n)
+  ep-norm-pow3′ = ep-norm-pow3
+
+  ep-norm-pow-E2′ : ∀ n → E.normᵉ (M4.powᵉ n WR.alpha-E2) ≡ ℤm.+ (pow3 n)
+  ep-norm-pow-E2′ = ep-norm-pow-E2
+
+  ep-norm-pow-E6′ : ∀ n → E.normᵉ (M4.powᵉ n WR.alpha-E6) ≡ ℤm.+ (pow3 n)
+  ep-norm-pow-E6′ = ep-norm-pow-E6
+
+  ep-norm-pow-E2-9′ : ∀ n → E.normᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ ℤm.+ (pow3 (dub n))
+  ep-norm-pow-E2-9′ = ep-norm-pow-E2-9
+
+  ep-weil-norm-gen′ : ∀ α q t s → E.normᵉ α ≡ q → D.traceᵉ α ≡ t → D.imᵉ α ≡ s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* q
+  ep-weil-norm-gen′ = ep-weil-norm-gen
+
+  ep-witness-from-norm′ : ∀ α q → E.normᵉ α ≡ q → ∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* q
+  ep-witness-from-norm′ = ep-witness-from-norm
+
+  ep-weil-norm-E2′ : ∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2) ≡ s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 n)
+  ep-weil-norm-E2′ = ep-weil-norm-E2
+
+  ep-weil-norm-E6′ : ∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E6) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E6) ≡ s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 n)
+  ep-weil-norm-E6′ = ep-weil-norm-E6
+
+  ep-weil-norm-E2-9′ : ∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n))
+  ep-weil-norm-E2-9′ = ep-weil-norm-E2-9
+
+  ep-alpha-E6-sq′ : WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ WR.alpha-E2-9
+  ep-alpha-E6-sq′ = ep-alpha-E6-sq
+
+  ep-alpha-E6-cube′ : (WR.alpha-E6 E.*ᵉ WR.alpha-E6) E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) E.0ℤ E.*ᵉ WR.alpha-E1
+  ep-alpha-E6-cube′ = ep-alpha-E6-cube
+
+  ep-alpha-E2-sq-unit′ : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis E.0ℤ (ℤm.+ 1) ≡ WR.alpha-E2-9
+  ep-alpha-E2-sq-unit′ = ep-alpha-E2-sq-unit
+
+--------------------------------------------------------------------------------
 -- §A 补: NewtonIdentity 的抽象部分在 ℤ 实例上的转写
 --------------------------------------------------------------------------------
   -- 抽象部分（参数化模块 Newton 里）的类型不能逐字重述: 里面的运算符是环包的字段。这里在 ℤ 实例上转写,
@@ -409,7 +482,7 @@ module Readings where
   open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
   open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
   import Data.Integer as ℤm
-  open import Data.Product using (_,_; _×_; ∃; proj₁; proj₂)
+  open import Data.Product using (_,_; _×_; ∃; ∃₂; proj₁; proj₂)
   open import Data.Empty using (⊥)
   open import Relation.Nullary using (¬_)
   open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; trans; sym)
@@ -429,6 +502,7 @@ module Readings where
   import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
   import Sovereign.Foundation.Gaussian as GI
   import Sovereign.Application.Problems.RH.BoundarySquare as S
+  import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -647,6 +721,54 @@ module Readings where
   chk-sq-char : E.eis (+ 2) (+ 1) E.*ᵉ E.eis (+ 2) (+ 1) E.+ᵉ E.eis (+ 3) E.0ℤ ≡ E.eis (+ 6) (+ 3)
   chk-sq-char = trans (S.char-poly (E.eis (+ 2) (+ 1))) refl
 
+  chk-ep-pow9-2 : N2.powℤ two (ℤm.+ 9) ≡ ℤm.+ 81
+  chk-ep-pow9-2 = EP.ep-pow9 two
+
+  chk-ep-trec-E2-0 : B.t-rec (ℤm.+ 3) WR.t1-E2 zero ≡ WR.t1-E2
+  chk-ep-trec-E2-0 = EP.ep-t-rec-E2 zero
+
+  chk-ep-trec-E2-1 : B.t-rec (ℤm.+ 3) WR.t1-E2 one ≡ WR.t2-E2
+  chk-ep-trec-E2-1 = trans (EP.ep-t-rec-E2 one) refl
+
+  chk-ep-trec-E6-1 : B.t-rec (ℤm.+ 3) WR.t1-E6 one ≡ WR.t2-E6
+  chk-ep-trec-E6-1 = trans (EP.ep-t-rec-E6 one) refl
+
+  chk-ep-trec-E2-3 : B.t-rec (ℤm.+ 3) WR.t1-E2 three ≡ -[1+ 8 ]
+  chk-ep-trec-E2-3 = trans (EP.ep-t-rec-E2 three) refl
+
+  chk-ep-trec-E6-3 : B.t-rec (ℤm.+ 3) WR.t1-E6 three ≡ -[1+ 8 ]
+  chk-ep-trec-E6-3 = trans (EP.ep-t-rec-E6 three) refl
+
+  chk-ep-trec-E2-9-1 : B.t-rec (ℤm.+ 9) WR.t2-E2 one ≡ -[1+ 8 ]
+  chk-ep-trec-E2-9-1 = trans (EP.ep-t-rec-E2-9 one) refl
+
+  chk-ep-norm-E2-3 : E.normᵉ (M4.powᵉ three WR.alpha-E2) ≡ ℤm.+ 27
+  chk-ep-norm-E2-3 = trans (EP.ep-norm-pow-E2 three) refl
+
+  chk-ep-norm-E6-4 : E.normᵉ (M4.powᵉ four WR.alpha-E6) ≡ ℤm.+ 81
+  chk-ep-norm-E6-4 = EP.ep-norm-pow-E6 four
+
+  chk-ep-norm-E2-9-2 : E.normᵉ (M4.powᵉ two WR.alpha-E2-9) ≡ ℤm.+ 81
+  chk-ep-norm-E2-9-2 = EP.ep-norm-pow-E2-9 two
+
+  chk-ep-weil-E2-2 : (ℤm.+ 3) ℤm.* (ℤm.+ 3) ℤm.+ (ℤm.+ 3) ℤm.* (-[1+ 2 ] ℤm.* -[1+ 2 ]) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9
+  chk-ep-weil-E2-2 = EP.ep-weil-norm-E2 two (ℤm.+ 3) -[1+ 2 ] refl refl
+
+  chk-ep-weil-E2-9-1 : (ℤm.+ 3) ℤm.* (ℤm.+ 3) ℤm.+ (ℤm.+ 3) ℤm.* ((ℤm.+ 3) ℤm.* (ℤm.+ 3)) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9
+  chk-ep-weil-E2-9-1 = EP.ep-weil-norm-E2-9 one (ℤm.+ 3) (ℤm.+ 3) refl refl
+
+  chk-ep-witness-E2 : ∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 3
+  chk-ep-witness-E2 = EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2) (ℤm.+ 3) (EP.ep-norm-pow-E2 one)
+
+  chk-ep-witness-E2-9 : ∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ 9
+  chk-ep-witness-E2-9 = EP.ep-witness-from-norm (M4.powᵉ one WR.alpha-E2-9) (ℤm.+ 9) (EP.ep-norm-pow-E2-9 one)
+
+  chk-ep-E6-cube : WR.alpha-E6 E.*ᵉ WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) (ℤm.+ 6)
+  chk-ep-E6-cube = EP.ep-alpha-E6-cube
+
+  chk-ep-E2-sq-unit : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)
+  chk-ep-E2-sq-unit = EP.ep-alpha-E2-sq-unit
+
 --------------------------------------------------------------------------------
 -- §C 闭包见证
 --------------------------------------------------------------------------------
@@ -654,7 +776,7 @@ module Closure where
   open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
   open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
   import Data.Integer as ℤm
-  open import Data.Product using (_,_; _×_; ∃; proj₁; proj₂)
+  open import Data.Product using (_,_; _×_; ∃; ∃₂; proj₁; proj₂)
   open import Data.Empty using (⊥)
   open import Relation.Nullary using (¬_)
   open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; trans; sym)
@@ -674,6 +796,7 @@ module Closure where
   import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
   import Sovereign.Foundation.Gaussian as GI
   import Sovereign.Application.Problems.RH.BoundarySquare as S
+  import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -701,3 +824,6 @@ module Closure where
   clos-square = S.no-square-in-Zomega
   clos-square-gauss : (∀ k → ∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ (pow3 (dub k)))) GI.z0))
   clos-square-gauss = S.square-in-Gaussian
+  clos-eigen : (∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s →
+                t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n)))
+  clos-eigen = EP.ep-weil-norm-E2-9

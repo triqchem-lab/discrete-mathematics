@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量六个新模块的传递闭包。
+"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量七个新模块的传递闭包。
 
 ## 为什么要量
 验收项「依赖闭包须包含被桥接的对象」不能靠读 import 行（import 行只说直接依赖, 不说传递闭包,
@@ -22,6 +22,8 @@
   R16    M6 的闭包不含域元素层: FrobeniusIter（M1）、GF27、GF9
          （R15 / R16 写在跑之前: M6 import 的六个模块里没有一个带域元素层——R8 / R10 实测 M4 / M5 不带,
            M3 只带 Eisenstein, NoNormT0Even 自包含, Gaussian 只带 stdlib。）
+  R17    EigenPowerNorm（M7）闭包里的 Sovereign 模块恰好是 M4 的闭包（加它自己）——推广不引入新的库内依赖
+         （写在跑之前: M7 import 的 M2 / M3 / M4 / BSD_L3 / WeilRigidity / NoNormT0Even 都已在 M4 的闭包里。）
   （「依赖」= 闭包去掉根模块自己。2026-12-20 第一次跑时这两条按「闭包」字面写, 把根本身数了进去, 报了 FAIL;
     改的是判据的措辞, 不是依赖集合。）
 
@@ -49,6 +51,7 @@ M3 = "Sovereign.Algebra.RingTheory.DiscriminantMatch"
 M4 = "Sovereign.Application.Problems.RH.WitnessViaFrobenius"
 M5 = "Sovereign.Application.Problems.RH.BoundaryFrobenius"
 M6 = "Sovereign.Application.Problems.RH.BoundarySquare"
+M7 = "Sovereign.Application.Problems.RH.EigenPowerNorm"
 GAUSS = "Sovereign.Foundation.Gaussian"
 N0G = "Sovereign.Application.Problems.RH.NoNormT0General"
 BSD = "Sovereign.Application.Problems.BSD.BSD_L3"
@@ -110,7 +113,7 @@ def closure(succ, root):
 
 def main():
     res = {}
-    for mod in (M1, M2, M3, M4, M5, M6):
+    for mod in (M1, M2, M3, M4, M5, M6, M7):
         succ, n, e, wall = graph(mod)
         res[mod] = closure(succ, mod)
         sov = sorted(v for v in res[mod] if v.startswith("Sovereign."))
@@ -141,6 +144,8 @@ def main():
          " / NoNormT0General",
          all(v in c[M6] for v in (M4, M5, M3, GAUSS, EIS, NONORM, N0G))),
         ("R16 M6 闭包不含 FrobeniusIter / GF27 / GF9", all(v not in c[M6] for v in (M1, GF27, GF9))),
+        ("R17 M7 闭包里的 Sovereign 模块 = M4 的闭包 + 自己（推广不引入新的库内依赖）",
+         c[M7] - {M7} == c[M4]),
     ]
     bad = [name for name, ok in checks if not ok]
     for name, ok in checks:

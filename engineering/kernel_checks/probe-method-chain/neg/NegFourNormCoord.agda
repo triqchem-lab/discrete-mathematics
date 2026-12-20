@@ -3,7 +3,7 @@ module NegFourNormCoord where
 open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
 import Data.Integer as ℤm
-open import Data.Product using (_,_; _×_; ∃; proj₁; proj₂)
+open import Data.Product using (_,_; _×_; ∃; ∃₂; proj₁; proj₂)
 open import Data.Empty using (⊥)
 open import Relation.Nullary using (¬_)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; trans; sym)
@@ -23,6 +23,7 @@ import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
 import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
 import Sovereign.Foundation.Gaussian as GI
 import Sovereign.Application.Problems.RH.BoundarySquare as S
+import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
 one two three four six seven : ℕ
 one = suc zero
 two = suc one

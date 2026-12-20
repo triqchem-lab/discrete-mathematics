@@ -2957,3 +2957,87 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
   等 T6 工程债清理之后再做；状态层桥只做不 import `Group81` 的干净版。
 - `Witness.agda` 里既有的三个同名不同型的名字（`distribʳ` / `sq3` / `wt`）是旧问题，不是修补提交引入的，单独立项。
 - Linux 侧复核仍未做：结构 lint（`Logic/` 下新模块的命名与路径没有经过它）、重名门禁真实现、`proof_dag` 登记。
+
+## 四十六、本征值幂的推广——E2 / E6 / E2-9 的 α 在一切 n 上满足迹递推与范数恒等式；见证与范数恒等式对任意 q 成立：`EigenPowerNorm` 进内核（2026-12-20 登记）
+
+**起因**：用户三项决策之二（P1a）。动手前只读盘点到的库内现状：
+`WeilRigidity` 里 E2 / E6 只有 n = 1、E2-9 / E6-9 只有 n = 2 的闭实例（`weil-norm-E2` 等，全是 refl）；
+M4（`WitnessViaFrobenius`）的幂定理 `trace-pow` / `norm-pow` 对任意 α ∈ Z[ω] 成立，落到具体曲线的只有 n = 1 的实例（`wvf-norm-E2` / `weil-norm-E2-from-alpha` 等），
+「一个具体的 α 在一切 n 上」只做了 E1（π = √−3：`pow-even` / `pow-odd` / `norm-alphaPow`）；M4 的 `weil-norm-from-alpha` / `witnessFromAlpha` 要求范数形如 + (pow3 n)。
+本节只新增一个模块 `src/Sovereign/Application/Problems/RH/EigenPowerNorm.agda`（下称 M7）；M4 与其余既有模块一律只引用、不修改。
+本模块不新增数学：每一条都是 M4 / M3 的既有定理在具体 α 上的实例，或把「q 是 3 的幂」这个限制摘掉。
+
+**先量与实测对账**（「先量后写」：估量是动手前写进方案、经用户批准的那一组）：
+
+| 项 | 动手前的估量 | 实测 | 对账 |
+|---|---|---|---|
+| 行数 | 165 ± 30 | 168 | 命中（区间中值附近） |
+| 顶层签名 | 14–15 | 17（其中 ★ 7 条） | 批准清单里的 14 条全在；多 3 条闭链 `ep-alpha-E6-sq` / `ep-alpha-E6-cube` / `ep-alpha-E2-sq-unit`（写 §4 时发现三个 α 之间的关系可以零成本进内核，各一行 refl）——**超出批准区间 2 条**，记在下面的纪律台账 |
+| 负对照 | 4 份 | 5 份 | 多 1 份（闭链一条） |
+| 冷编译 | （方案没有估） | 见下面「验收读数」 | — |
+| 闭包 | M4 的闭包 + 自己 | 211 个节点 / 381 条边，Sovereign 模块 9 个 = M4 的 8 个 + 自己（R17） | 命中 |
+
+**进内核的定理**（M7，168 行，`{-# OPTIONS --rewriting --guardedness #-}`；旗标由 Eisenstein / BSD_L3 传染，本模块 0 条规则；辅助引理一律带 `ep-` 前缀）：
+
+| 名字 | 陈述 | 用到的既有件 |
+|---|---|---|
+| ★ `ep-pow9` | ∀ n，9ⁿ = 3²ⁿ（ℤ 上） | `NoNormPrelude.pow3 / dub / dub-suc`；stdlib `ℤp.pos-*`、`ℕp.*-assoc` |
+| ★ `ep-t-rec-trace` | ∀ α n，t-rec (N α) (tr α) n = tr(αⁿ⁺¹)——M4 `trace-pow` 拆掉 `wvf-re` 包装 | M4 `trace-pow` / `wvf-re-inj` |
+| `ep-t-rec-E2` / `-E6` / `-E2-9` | E2 / E6（q = 3，首项 `t1-E2` / `t1-E6`）与 E2-9（q = 9，首项 `t2-E2`）的 t-rec 实例 | 上条 |
+| `ep-norm-pow3` | N α = 3 ⟹ ∀ n，N(αⁿ) = 3ⁿ | M4 `norm-pow` / `wvf-P-pow3` |
+| `ep-norm-pow-E2` / `-E6` | ∀ n，N(α₂ⁿ) = 3ⁿ，N(α₆ⁿ) = 3ⁿ | 上条；M4 `wvf-norm-E2` / `wvf-norm-E6` |
+| `ep-norm-pow-E2-9` | ∀ n，N((3 + 3ω)ⁿ) = 9ⁿ = 3²ⁿ | M4 `norm-pow` / `wvf-norm-E2-9`；★ `ep-pow9` |
+| ★ `ep-weil-norm-gen` | ∀ α q t s：N α = q、tr α = t、im α = s ⟹ t² + 3s² = 4q（q 任意） | M3 `four-norm` |
+| ★ `ep-witness-from-norm` | ∀ α q：N α = q ⟹ ∃ t s，t² + 3s² = 4q（见证 = tr α、im α；q 任意） | M3 `four-norm` |
+| ★ `ep-weil-norm-E2` / `-E6` | ∀ n t s：tr(αⁿ) = t、im(αⁿ) = s ⟹ t² + 3s² = 4·3ⁿ（α = α₂ / α₆） | 上两条 + `ep-norm-pow-E2` / `-E6` |
+| ★ `ep-weil-norm-E2-9` | ∀ n t s：同上，右边是 4·3²ⁿ（α = 3 + 3ω） | 同上 + `ep-norm-pow-E2-9` |
+| `ep-alpha-E6-sq` / `-E6-cube` / `ep-alpha-E2-sq-unit` | (2 + ω)² = 3 + 3ω；(2 + ω)³ = 3 + 6ω = 3·π；(−1 + ω)²·ω = 3 + 3ω（三条都是 refl） | `WeilRigidity.alpha-E*` |
+
+**证法**：没有新证明。`ep-t-rec-trace` 是 M4 `trace-pow` 过一遍 `wvf-re-inj`，三条实例代入 `WeilRigidity` 的 α。
+范数一条是 M4 `norm-pow`（N(αⁿ) = (N α)ⁿ）接 M4 `wvf-P-pow3`（3ⁿ = pow3 n）；α = 3 + 3ω 的范数是 9，右边多一步 `ep-pow9`。
+`ep-pow9` 对 n 归纳，归纳步是 9·3²ⁿ = 3·(3·3²ⁿ)。范数恒等式与见证都是 M3 `four-norm`（tr² + 3·im² = 4·N）把 t、s 换成 tr α、im α：
+M4 的同名定理要求 N α = + (pow3 n)，这里只要求 N α = q。闭链三条是坐标乘法的 refl。
+
+**验收读数**（`engineering/kernel_checks/`）：
+
+- M7：`exit=0`，自身警告 0；postulate 0 / REWRITE 规则 0 / 洞 0；冷编译 2.68 秒（user 1.87 秒，峰值常驻 507 MB；头注更正之前量的，更正只动注释）。
+  M7 闭包内 9 个 Sovereign 模块（M2 / M3 / `BSD_L3` / M4 / `Witness` / `WeilRigidity` / `RH.NoNormT0Even` / `Foundation.Eisenstein` + 自己）全部 postulate 0 / REWRITE 规则 0。
+- `CheckMethodChain.agda`（重生成，829 行）：七个模块 99 条顶层签名逐字重述（M7 17 条）+ Newton 抽象部分在 ℤ 上的 2 条转写；闭读数 86 条（M7 新增 16 条：9² = 81、
+  E2 / E6 / E2-9 的 t-rec 在下标 0 / 1 / 3 处的闭值、αⁿ 的范数、n = 2 的 E2 与 n = 1 的 E2-9 的范数恒等式与见证、两条闭链）；
+  闭包见证 10 条（新增 `clos-eigen` = `EP.ep-weil-norm-E2-9`）；`ALL_PASS`，`exit=0`，自身警告 0。
+- 负对照 26 份全部被拒（原 21 份 + M7 的 5 份：`NegTRecE2Trace` / `NegPow9Exp` / `NegNormE29Exp` / `NegWitnessE29Norm` / `NegAlphaE6Cube`）：
+  每份 rc = 42、恰好一个 error 块、名字是 `UnequalTerms`、NotInScope 0、落在篡改点那一行。五份的错陈述都确实为假（理由写在生成器 `NEG_WHY`，镜像断言在 `check_neg_values`）。
+- 闭包实测 17 / 17（`measure_closure.py`，判据 R17 写在跑之前）：M7 的闭包 211 个节点 / 381 条边，Sovereign 模块恰好是 M4 的闭包加自己；M7 不含域元素层（继承 R8）。
+- 全套回归（工作区）：`unittest` 282 个 OK（跳过 16）；RH 链门禁 42 个模块全部 exit=0；`CheckWitnessAudit` / `CheckMethodChain` 均 `ALL_PASS`。
+- 重名扫描：完全相同的签名 0 条。
+
+**提交树自洽性**（`git checkout-index` 导出暂存内容后单独编译，2026-12-20 实测；导出树里没有 witness 审计批的任何文件）：
+
+- M7 冷编译 rc=0：闭包全冷（导出树里没有本库接口）5.8 秒；只编 M7 自己 1.78 秒（user 1.51 秒，峰值常驻 503 MB）；自身警告 0。
+- 同一闭包里的 M4 / M6：rc=0。`CheckMethodChain` exit=0、自身警告 0、`ALL_PASS`；负对照 26 / 26 被拒（每份 rc = 42、error 块 1 个、NotInScope 0、
+  首个 `UnequalTerms` 在第 37 行 = 篡改点）；生成器核对 CLEAN（条目 86、负对照 26）；生成器回归 5 个 OK；闭包实测 17 / 17；
+  RH 链门禁全部 exit=0、零 postulate / hole；导出树里的全套 `unittest` 259 个 OK（跳过 16；比工作区少的 23 个属于审计批的三个未提交测试文件）。
+- `CheckWitnessAudit.agda` 属于 witness 审计批、未提交，不在导出树里——那一份检查件只有上面「工作区」一行里的读数。
+
+**更正（本批抓到的）**：
+
+- ① **头注写多了**：M7 头注初稿写「M4 的幂定理……落地到曲线的实例只做了 E1」。提交前逐条核对 M4 的签名，发现不对——M4 里有 E2 / E6 / E2-9 的 n = 1 实例
+  （`wvf-norm-E2` / `wvf-trace-E2` / `wvf-im-E2` 与 `weil-norm-E2-from-alpha` 等）；M4 里「一个具体的 α 在一切 n 上」只做了 E1 才是准确的。已改成准确的说法（只动注释，重编 rc=0）。
+  这正是 AGENTS.md「散文断言规则」要防的那类错：断言比代码说得多。
+- ② 生成器一条读数把 `t ℤm.* t` 敲成了 `t ℤm.* t ℤm.* t`（`chk-ep-witness-E2-9`）：编译检查件之前对着模块签名核读数时发现并改掉，没有进过内核。
+
+**没做 / 边界**：
+
+- αⁿ 的闭式没有做（E1 有 `M4.pow-even` / `pow-odd`；E2 / E6 / E2-9 没有对应的）。「tₙ / sₙ 满足 Hasse 界」也没有做。
+- 「曲线的 Frobenius 本征值」在库内没有对象；「这三条曲线的本征值就是 WeilRigidity 里的这些 α」是 `[直觉·未验证]`——M7 只对这些 α 陈述，不声称任何曲线的结论。
+- E6-9 没有单独条目：`WeilRigidity` 里 `alpha-E6-9` 与 `alpha-E2-9` 是同一个元素 eis (+ 3) (+ 3)，`ep-alpha-E6-sq` 给出它就是 α₆²。E1-9（实分裂，α = −3）没有做。
+- 域元素层（M1 / GF27 / GF9）与本征值层之间仍然没有桥——P1b 只做状态层 / GF(9) 层的桥，不接 M4。
+- `--safe` 不可达（传染，同 M4 / M5 / M6）。
+
+**台账登记待 Linux 机（本机没有 `proof_dag`）**：按上面「进内核的定理」逐行取（模块 / 符号 / 命题）。
+
+**纪律台账**（2026-12-20）：「先量后写」本批做到——行数、负对照份数、闭包三项与动手前的估量对上；签名数超出批准的 14–15 条 2 条
+（清单外加了 3 条闭链 refl）。这 3 条是写的过程中自己加的，没有先报；留还是删由用户定（删掉不影响其余 14 条，
+生成器里的两条读数 `chk-ep-E6-cube` / `chk-ep-E2-sq-unit`、闭包见证不受影响，负对照要少 1 份 `NegAlphaE6Cube`）。
+
+**债务台账**：§四十五 的三条（接 `Group81.frobPow` 的桥不做；`Witness.agda` 既有的三个同名不同型名字；Linux 侧复核）仍然有效，本批没有新增。
