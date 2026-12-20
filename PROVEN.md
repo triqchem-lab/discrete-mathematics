@@ -2838,6 +2838,7 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
    （PROVEN §四十三，尚未提交）对 `Witness.agda` 的新增，没有随 `7c872477` 进库。所以本节开头「没有动任何既有模块」与
    「`Witness` 只引用」对提交树不成立：单独 checkout `7c872477` 时 M4 报 `[NotInScope] wt-dub`（`WitnessViaFrobenius.agda:325`，rc=42）。
    本节全部验收读数是在含该改动的工作区里量的。
+   用户裁决（2026-12-20）：另起一个只带 `Witness.agda` 的修补提交，不改写历史、不改 M4——提交内容单独导出实测已自洽，见 §四十五「提交树自洽性」。
 
 **没做 / 边界 / [待后续]**：
 
@@ -2916,11 +2917,15 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
 
 - 只含本次提交（`Witness.agda` 是提交版）：M4 冷编译 rc=42，`[NotInScope] wt-dub`（`WitnessViaFrobenius.agda:325`）。原因见 §四十四 更正 ⑤——
   M4 依赖的闭式引理在未提交的 `Witness.agda` 里。本次提交按用户定的范围边界（witness 审计批不进）没有带上 `Witness.agda`，
-  所以提交之后 HEAD 单独 checkout 仍然编不过 M4 / M6 / `CheckMethodChain`，要等审计批提交之后才自洽。
+  所以 `9a2c9392` 单独 checkout 仍然编不过 M4 / M6 / `CheckMethodChain`；这一状态由其后的修补提交解除（见下一条）。
 - 本次提交 + 工作区版 `Witness.agda`（+64 −8）单独导出：M6 冷编译 rc=0（9 秒）；`CheckMethodChain` exit=0、自身警告 0；
   负对照 21 / 21 被拒；生成器核对 CLEAN；生成器回归 5 个 OK；闭包实测 16 / 16。
-- `Witness.agda` 怎么处理（并入本次提交 / 另起一个提交 / 改写 `7c872477` / 让 M4 自己证四条闭式）是用户的裁决，
-  本次提交时未定 [待裁决]。
+- **用户裁决（2026-12-20）**：另起一个修补提交，只带 `Witness.agda`（审计批对它的改动 +64 −8：四条闭式引理、`sat-even` / `sat-odd` / `swap23`、
+  去掉文件级 `--rewriting`、头注更正——同一文件的改动拆不开，一并进），不改写历史、不改 M4；审计批其余文件仍不进。
+  提交前确认：七个新名字在库内别的模块里都没有定义，重名扫描完全相同的签名 0 条；`Witness.agda` 只依赖 stdlib 与 `RH.NoNormT0Even`（后者无未提交改动）。
+  修补提交的提交内容单独导出（`git checkout-index`，冷编译）实测：M4 rc=0（6 秒，自身警告 0）、M6 rc=0、`CheckMethodChain` ALL_PASS、
+  负对照 21 / 21 被拒、生成器核对 CLEAN、生成器回归 5 个 OK、RH 链门禁 42 个模块全部 exit=0、闭包实测 16 / 16。
+  至此 HEAD 自洽（`7c872477` 单独 checkout 仍不自洽，由本修补提交补上）。
 
 **更正（本批抓到的）**：
 
@@ -2944,3 +2949,11 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
 **纪律台账**（2026-12-20 用户裁决）：「先量后写」本批做到——上面「先量」那张表是动手前写的；但行数估低了 26%
 （估 190 ± 40，实测 290，超上限），记入纪律台账。下一批（P1a / P1b）仍然先量再写、量完报告、批准后再写；
 估行数时把辅助引理与求解器调用的类型标注算进去。
+
+**债务台账（2026-12-20 用户裁决）**：
+
+- 接 `Logic/Group81.frobPow` 的桥不做：`Group81` 的闭包 52 个库内模块，带 T6 的 2 个 postulate 与 4 条 REWRITE 规则。
+  陈述本身的一次性探针已过内核（`st27-toGF (frobPow k s) ≡ frobIter (toℕ k) (st27-toGF s)`，rc=0，4.5 秒，峰值 930 MB），
+  等 T6 工程债清理之后再做；状态层桥只做不 import `Group81` 的干净版。
+- `Witness.agda` 里既有的三个同名不同型的名字（`distribʳ` / `sq3` / `wt`）是旧问题，不是修补提交引入的，单独立项。
+- Linux 侧复核仍未做：结构 lint（`Logic/` 下新模块的命名与路径没有经过它）、重名门禁真实现、`proof_dag` 登记。
