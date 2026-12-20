@@ -1,0 +1,712 @@
+#!/usr/bin/env python3
+"""gen_method_chain.py — CheckMethodChain.agda 与 neg/ 的生成器（方法论依赖链, 2026-12-20）。
+
+## 生成什么
+  --write-check   ../CheckMethodChain.agda（kernel_checks 顶层, run_checks.sh 会跑到）
+  --write-neg     neg/Neg*.agda（run_neg_controls.py 按事先定死的判据逐份判）
+  都不给时只核对: 盘上文件与本脚本重新生成的逐字相同（退出码 0 = 相同）。
+
+## 链是什么（五个模块, 都是 2026-12-20 新建的）
+  M1 Algebra/FieldTower/FrobeniusIter          域元素层 σⁿ（GF(27) 周期 3、GF(9) 周期 2）
+  M2 Algebra/RingTheory/NewtonIdentity          抽象交换环上的两根牛顿恒等式 + ℤ 实例
+  M3 Algebra/RingTheory/DiscriminantMatch       t² + 3s² = 4q ⟺ Δ = −3s² ⟺ Z[ω] 元素
+  M4 Application/Problems/RH/WitnessViaFrobenius 核心桥: t-rec = tr(πⁿ⁺¹)、见证 = |tr πⁿ| / |im πⁿ|
+  M5 Application/Problems/RH/BoundaryFrobenius  边界: t = 0、偶扩张处 Z[ω] 里没有这样的元素
+  M1 与 M4 互不 import（域元素层与本征值层之间库内没有桥, 规范也禁止）。
+
+## 检查件做什么（三件事, 与其它检查件相同: 重述签名、内核读数、负对照）
+  §A 每个模块的顶层签名逐字重述（类型文本取自库内源文件）, 右值是库内的证明。
+     M2 抽象部分（参数化模块 Newton 里）不能逐字重述, 改在 ℤ 实例上转写, 单独标明。
+  §B 闭读数: 数由本脚本的 Python 镜像算出——镜像逐字照库内定义抄（Eisenstein.agda 的乘法 /
+     共轭 / 范数, BSD_L3 的 t-rec, Witness 的 wt / ws, NoNormPrelude 的 pow3 / dub, GF27 / GF9 的
+     σ 与乘法）, 并全枚举核对它声称的恒等式。
+  §C 闭包见证: 核心桥的定理类型里出现的被桥接对象（BSD_L3.t-rec、Witness.wt / ws、WeilRigidity.alpha-E1、
+     NoNormT0Even 的 pow3 / dub / no-norm-t0-even）各占一条; 定量的闭包实测见 measure_closure.py。
+  每条负对照在检查件里有一个能编译的对应条目, 两者只差一个子项（生成器保证）。
+
+## 纪律
+  数值不手打: 检查件里的每个数字要么由本脚本算出, 要么逐字取自库内源文件——取来后必与 Python 算出的值对账,
+  对不上就中止（check_mirror）。负对照的「错值」也由本脚本算出, 并断言 ≠ 真值。
+
+## 这是索引 / 回归件, 不是验证工具
+  类型重述只说明库里有这个类型的项（那本来就是内核的结论）, 读数只说明闭项归约出的数与镜像一致。
+  判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。
+
+用法:
+  python3 -I gen_method_chain.py                 # 只核对
+  python3 -I gen_method_chain.py --write-check --write-neg
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KC = os.path.dirname(HERE)
+ROOT = os.path.abspath(os.path.join(KC, "..", ".."))
+CHECK = os.path.join(KC, "CheckMethodChain.agda")
+NEG = os.path.join(HERE, "neg")
+OPTIONS = "{-# OPTIONS --rewriting --guardedness --cubical -WnoUnsupportedIndexedMatch #-}"
+MARKER = "-- 篡改点（内核的报错必须落在这一段里）"
+DATE = "2026-12-20"
+
+
+def src(root, mod):
+    return os.path.join(root, "src", *mod.split(".")) + ".agda"
+
+
+# 五个模块与其要重述的顶层签名（★ 定理与它们直接依赖的定义）
+MODULES = [
+    ("Sovereign.Algebra.FieldTower.FrobeniusIter", "FrobIter", [
+        "pow27", "pow27-add", "frobIter", "frobIter-char", "frobIter-add", "frobIter-mul", "frobIter-comp",
+        "frobIter-period", "frobIter-period-add", "frobIter-order-1", "frobIter-order-2",
+        "frobIter9", "gf9-pow-add", "frobIter9-char", "frobIter9-add", "frobIter9-mul", "frobIter9-comp",
+        "frobIter9-period", "frobIter9-period-add", "frobIter9-order-1"]),
+    ("Sovereign.Algebra.RingTheory.NewtonIdentity", "NewtonId", [
+        "powℤ", "traceSumℤ", "traceRecℤ", "newton-rec", "traceRecℤ-sound"]),
+    ("Sovereign.Algebra.RingTheory.DiscriminantMatch", "DiscMatch", [
+        "t-s-same-parity", "discrm", "disc-match→", "disc-match←", "four-norm", "disc-not-match-q9",
+        "discrm-to-Zomega", "pair-to-Zomega", "disc-to-Zomega"]),
+    ("Sovereign.Application.Problems.RH.WitnessViaFrobenius", "WitnessViaFrob", [
+        "powᵉ", "powᵉ-add", "conj-pow", "norm-pow", "frobα", "pow-even", "pow-odd", "norm-alphaPow",
+        "witnessFromAlpha", "t-rec≡traceRecℤ", "t-rec-as-trace", "trace-sum-eq", "wvf-t-rec-re", "trace-pow",
+        "t-rec-frobα", "witness-is-Frobenius-power", "witnessFromAlpha-matches-t-rec",
+        "witness-sat-via-Frobenius", "weil-norm-from-alpha"]),
+    ("Sovereign.Application.Problems.RH.BoundaryFrobenius", "BoundaryFrob", [
+        "toN", "bridge", "toN-mul", "no-t0even-ℤ", "disc-not-match-t0", "disc-not-match-q9-via-NoNorm",
+        "trace-zero-key", "no-trace-zero-Zomega", "no-t0-n0-ℕ", "no-t0-n0-ℤ", "no-trace-zero-n0"]),
+]
+
+# 只引用、不修改的既有件：它们的定义形状一变，镜像就失配，生成器中止。
+GUARDS = {
+    "Sovereign.Application.Problems.BSD.BSD_L3": [
+        "step q t1 tn1 tn = (t1 * tn1) - (q * tn)",
+        "t-rec q t1 zero       = t1",
+        "t-rec q t1 (suc zero) = (t1 * t1) - (+ 2 * q)",
+        "t-rec q t1 (suc (suc n)) = step q t1 (t-rec q t1 (suc n)) (t-rec q t1 n)"],
+    "Sovereign.Application.Problems.RH.Witness": [
+        "wt zero = 2", "wt (suc zero) = 0", "wt (suc (suc n)) = 3 * wt n",
+        "ws zero = 0", "ws (suc zero) = 2", "ws (suc (suc n)) = 3 * ws n",
+        "Sat n = wt n * wt n + 3 * (ws n * ws n) ≡ 4 * pow3 n"],
+    "Sovereign.Application.Problems.RH.NoNormT0Even": [
+        "pow3 zero    = suc zero", "pow3 (suc e) = 3 * pow3 e",
+        "dub n = n + n", "dub-suc m = cong suc (+-suc m m)",
+        "¬tri-suc : ∀ x y → tri x ≡ suc (tri y) → ⊥",
+        "(+ a)       *ℤ (+ b)       = + (a * b)",
+        "(+ zero)    *ℤ (-[1+ b ])  = + zero",
+        "(+ suc a)   *ℤ (-[1+ b ])  = -[1+ (a + suc a * b) ]",
+        "(-[1+ a ])  *ℤ (+ zero)    = + zero",
+        "(-[1+ a ])  *ℤ (+ suc b)   = -[1+ (a + suc a * b) ]",
+        "(-[1+ a ])  *ℤ (-[1+ b ])  = + (suc a * suc b)",
+        "ℤpow3 e = + (pow3 e)",
+        "¬ (Σ ℤ (λ s → (+ 3) *ℤ (s *ℤ s) ≡ (+ 4) *ℤ ℤpow3 (suc (suc (dub m)))))",
+        "no-sq-4pow3-odd : ∀ (m : Nat) (s : Nat) → s * s ≢ 4 * pow3 (suc (dub m))"],
+    "Sovereign.Foundation.Eisenstein": [
+        "eis a b +ᵉ eis c d = eis (a + c) (b + d)",
+        "eis a b *ᵉ eis c d = eis (a * c - b * d) (a * d + b * c - b * d)",
+        "conjᵉ (eis a b) = eis (a - b) ((+ 0) - b)",
+        "normᵉ (eis a b) = a * a - a * b + b * b",
+        "norm-form : ∀ x → x *ᵉ conjᵉ x ≡ eis (normᵉ x) 0ℤ"],
+    "Sovereign.Application.Problems.RH.WeilRigidity": [
+        "q3 : ℤ; q3 = + 3",
+        "t1-E1 : ℤ; t1-E1 = + 4 - + 4", "t1-E2 : ℤ; t1-E2 = + 4 - + 7", "t1-E6 : ℤ; t1-E6 = + 4 - + 1",
+        "t2-E2 : ℤ; t2-E2 = t1-E2 * t1-E2 - (+ 2 * q3)",
+        "alpha-E1 = eis (+ 1) (+ 2)", "alpha-E2 = eis (-[1+ 0 ]) (+ 1)",
+        "alpha-E6 = eis (+ 2) (+ 1)", "alpha-E2-9 = eis (+ 3) (+ 3)",
+        "norm-product-E1 : alpha-E1 *ᵉ conjᵉ alpha-E1 ≡ 3ᵉ",
+        "norm-product-E2-9 : alpha-E2-9 *ᵉ conjᵉ alpha-E2-9 ≡ eis (+ 9) (+ 0)"],
+    "Sovereign.Algebra.FieldTower.GF27": [
+        "alpha = T₀ , T₁ , T₀",
+        "frobenius (a , b , c) = ((a ⊕ negate b) ⊕ c) , (b ⊕ c) , c",
+        "frobenius-is-cube : ∀ x → frobenius x ≡ x *gf27 (x *gf27 x)",
+        "frobenius³-id : ∀ x → frobenius (frobenius (frobenius x)) ≡ x"],
+    "Sovereign.Algebra.FieldTower.GF9": [
+        "galoisConjugate (a , b) = a , negate b",
+        "alpha = T₀ , T₁",
+        "gf9-pow x zero = gf9-one", "gf9-pow x (suc n) = x *gf9 gf9-pow x n",
+        "frobenius-is-cube : ∀ x → galoisConjugate x ≡ x *gf9 (x *gf9 x)"],
+}
+# 新模块自己的递归子句（镜像照它们抄）
+GUARDS["Sovereign.Algebra.FieldTower.FrobeniusIter"] = [
+    "pow27 x zero = G27.gf27-one", "pow27 x (suc n) = x G27.*gf27 pow27 x n",
+    "frobIter zero x = x", "frobIter (suc n) x = G27.frobenius (frobIter n x)",
+    "frobIter9 zero x = x", "frobIter9 (suc n) x = G9.galoisConjugate (frobIter9 n x)"]
+GUARDS["Sovereign.Algebra.RingTheory.NewtonIdentity"] = [
+    "pow zero x = 1#", "pow (suc n) x = x * pow n x",
+    "traceRec α β zero          = α + β",
+    "traceRec α β (suc zero)    = (α + β) * (α + β) + (- ((1# + 1#) * (α * β)))",
+    "traceRec α β (suc (suc n)) = (α + β) * traceRec α β (suc n) + (- ((α * β) * traceRec α β n))"]
+GUARDS["Sovereign.Algebra.RingTheory.DiscriminantMatch"] = [
+    "discrm t q = t ℤm.* t ℤm.- (ℤm.+ 4) ℤm.* q",
+    "traceᵉ (eis a b) = (ℤm.+ 2) ℤm.* a ℤm.- b", "imᵉ (eis a b) = b"]
+GUARDS["Sovereign.Application.Problems.RH.WitnessViaFrobenius"] = [
+    "frobα = alpha-E1", "traceRecᵉ α n = Nᵉ.traceRec α (conjᵉ α) n",
+    "witnessFromAlpha n α h =",
+    "traceᵉ α , imᵉ α , trans (sym (four-norm α)) (cong (λ z → (ℤm.+ 4) ℤm.* z) h)"]
+GUARDS["Sovereign.Application.Problems.RH.BoundaryFrobenius"] = [
+    "toN (+ n)        = N.+ n", "toN (-[1+ n ])   = N.-[1+ n ]"]
+
+
+def check_mirror(root):
+    """库内定义的形状变了就中止（SystemExit）。"""
+    for mod, needles in GUARDS.items():
+        p = src(root, mod)
+        if not os.path.exists(p):
+            raise SystemExit("镜像失配: 找不到 %s" % p)
+        text = open(p, encoding="utf-8").read()
+        for n in needles:
+            if n not in text:
+                raise SystemExit("镜像失配: %s 里找不到这一行 / 片段:\n    %s" % (p, n))
+
+
+# ---------------------------------------------------------------- Python 镜像（逐字照定义抄）
+def pow3(e):                      # NoNormPrelude.pow3
+    return 1 if e == 0 else 3 * pow3(e - 1)
+
+
+def dub(n):                       # NoNormPrelude.dub
+    return n + n
+
+
+def wt(n):                        # Witness.wt
+    return 2 if n == 0 else 0 if n == 1 else 3 * wt(n - 2)
+
+
+def ws(n):                        # Witness.ws
+    return 0 if n == 0 else 2 if n == 1 else 3 * ws(n - 2)
+
+
+def t_rec(q, t1, n):              # BSD_L3.t-rec
+    r = [t1, t1 * t1 - 2 * q]
+    for k in range(2, n + 1):
+        r.append(t1 * r[k - 1] - q * r[k - 2])
+    return r[n]
+
+
+def e_mul(x, y):                  # Eisenstein.agda _*ᵉ_（a + bω)(c + dω) = (ac − bd) + (ad + bc − bd)ω
+    (a, b), (c, d) = x, y
+    return (a * c - b * d, a * d + b * c - b * d)
+
+
+def e_conj(x):                    # conjᵉ (eis a b) = eis (a − b) (0 − b)
+    a, b = x
+    return (a - b, -b)
+
+
+def e_norm(x):                    # normᵉ (eis a b) = a² − ab + b²
+    a, b = x
+    return a * a - a * b + b * b
+
+
+def e_trace(x):                   # DiscriminantMatch.traceᵉ (eis a b) = 2a − b
+    a, b = x
+    return 2 * a - b
+
+
+def e_pow(n, x):
+    r = (1, 0)
+    for _ in range(n):
+        r = e_mul(x, r)
+    return r
+
+
+def n_mul(x, y):                  # NoNormT0Even 的 _*ℤ_（这里用 Python 的 int 表示它的 ℤ）
+    return x * y
+
+
+def discrm(t, q):                 # DiscriminantMatch.discrm
+    return t * t - 4 * q
+
+
+def mul27(x, y):                  # GF27.agda _*gf27_（系数 mod 3）
+    (a, b, c), (d, e, f) = x, y
+    return (((a * d - (b * f + c * e)) % 3),
+            ((a * e + b * d) + (b * f + (c * e - c * f))) % 3,
+            ((a * f + b * e) + (c * d + c * f)) % 3)
+
+
+def frob27(x):                    # GF27.frobenius
+    a, b, c = x
+    return ((a - b + c) % 3, (b + c) % 3, c)
+
+
+def mul9(x, y):                   # GF9.agda _*gf9_
+    (a, b), (c, d) = x, y
+    return ((a * c - b * d) % 3, (a * d + b * c) % 3)
+
+
+def frob9(x):                     # GF9.galoisConjugate
+    a, b = x
+    return (a, (-b) % 3)
+
+
+def powf(mul, one, x, n):
+    r = one
+    for _ in range(n):
+        r = mul(x, r)
+    return r
+
+
+def it(f, x, n):
+    for _ in range(n):
+        x = f(x)
+    return x
+
+
+E27 = [(a, b, c) for a in range(3) for b in range(3) for c in range(3)]
+E9 = [(a, b) for a in range(3) for b in range(3)]
+PI = (1, 2)                        # WeilRigidity.alpha-E1 = eis (+ 1) (+ 2)
+ALPHA27 = (0, 1, 0)                # GF27.alpha
+ALPHA9 = (0, 1)                    # GF9.alpha
+
+
+def check_identities():
+    """镜像声称的恒等式, 全枚举核对。任何一条不成立就不生成。"""
+    # M4: t-rec 3 0 n = tr(πⁿ⁺¹); wt / ws = |tr πⁿ| / |im πⁿ|; N(πⁿ) = 3ⁿ
+    assert e_norm(PI) == 3 and e_trace(PI) == 0
+    for n in range(0, 8):
+        p = e_pow(n + 1, PI)
+        assert t_rec(3, 0, n) == e_trace(p), n
+        assert wt(n + 1) == abs(e_trace(p)) and ws(n + 1) == abs(p[1]), n
+        assert e_norm(e_pow(n, PI)) == pow3(n), n
+        assert wt(n) * wt(n) + 3 * ws(n) * ws(n) == 4 * pow3(n), n          # Sat
+    # M2: 幂和满足牛顿递推（α = 3, β = 5, 以及一批负值）
+    for a, b in ((3, 5), (3, -5), (-2, 7), (0, 4)):
+        for n in range(0, 6):
+            s = lambda k: a ** k + b ** k
+            assert s(n + 2) == (a + b) * s(n + 1) - (a * b) * s(n), (a, b, n)
+        # traceRec 的三个子句
+        r0, r1 = a + b, (a + b) * (a + b) - 2 * (a * b)
+        assert r0 == a + b and r1 == a * a + b * b
+    # M3: 4·N = tr² + 3·im²; 判别式匹配的两个方向; 同奇偶
+    for a in range(-6, 7):
+        for b in range(-6, 7):
+            x = (a, b)
+            assert 4 * e_norm(x) == e_trace(x) ** 2 + 3 * b * b, x
+            for t, s, q in ((3, 1, 3), (5, 1, 7), (0, 2, 3), (2, 0, 1)):
+                if t * t + 3 * s * s == 4 * q:
+                    assert discrm(t, q) == -(3 * s * s), (t, s, q)
+    assert 3 * 3 + 3 * 1 * 1 == 4 * 3 and 5 * 5 + 3 * 1 * 1 == 4 * 7
+    assert discrm(0, 9) == -36 and discrm(0, 81) == -324
+    # M1: σ(x) = x³、σ 保加乘、σ³ = id（GF27 全 27 元）; σⁿ = x^(3ⁿ)
+    for x in E27:
+        assert frob27(x) == mul27(x, mul27(x, x)), x
+        assert it(frob27, x, 3) == x
+        for n in range(6):
+            assert it(frob27, x, n) == powf(mul27, (1, 0, 0), x, 3 ** n), (n, x)
+        for y in E27:
+            assert frob27(tuple((p + q) % 3 for p, q in zip(x, y))) == tuple((p + q) % 3 for p, q in zip(frob27(x), frob27(y)))
+            assert frob27(mul27(x, y)) == mul27(frob27(x), frob27(y))
+    for x in E9:
+        assert frob9(x) == mul9(x, mul9(x, x)), x
+        assert it(frob9, x, 2) == x
+        for n in range(6):
+            assert it(frob9, x, n) == powf(mul9, (1, 0), x, 3 ** n), (n, x)
+    assert it(frob27, ALPHA27, 2) != ALPHA27 and frob27(ALPHA27) != ALPHA27 and frob9(ALPHA9) != ALPHA9
+    # M5: 3s² = 4·3^(2m+2) 无解; 「范数 3ⁿ、迹 0」只在奇数 n 存在; 3s² = 4 无解
+    for m in range(0, 5):
+        assert all(3 * s * s != 4 * pow3(dub(m) + 2) for s in range(0, 300))
+    assert all(3 * s * s != 4 for s in range(0, 10))
+    exist = [n for n in range(0, 8)
+             if any(e_norm((a, b)) == pow3(n) and e_trace((a, b)) == 0 for a in range(-60, 61) for b in range(-60, 61))]
+    assert exist == [1, 3, 5, 7], exist                   # 只有奇数 n 有解（n = 7 的解是 27 + 54ω）
+    assert e_norm(PI) == 3 and e_trace(PI) == 0
+
+
+# ---------------------------------------------------------------- Agda 字面量
+def nat(n):
+    """stdlib ℕ 的字面量（suc / zero）。"""
+    return "zero" if n == 0 else "(suc " + nat(n - 1) + ")"      # n ≥ 1 一律加括号（实参位置）
+
+
+def lit(z):
+    """stdlib ℤ 的字面量（Data.Integer）。"""
+    return "+ %d" % z if z >= 0 else "-[1+ %d ]" % (-z - 1)
+
+
+def nlit(z):
+    """NoNormT0Even 自带 ℤ 的字面量。"""
+    return "N.+ %d" % z if z >= 0 else "N.-[1+ %d ]" % (-z - 1)
+
+
+TR = {0: "T₀", 1: "T₁", 2: "T₂"}
+
+
+def t27(x):
+    return "(" + " , ".join(TR[v] for v in x) + ")"
+
+
+def t9(x):
+    return "(" + " , ".join(TR[v] for v in x) + ")"
+
+
+READINGS_HEADER = """module Readings where
+open import Data.Nat using (ℕ; zero; suc; _+_; _*_; _^_)
+open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ)
+import Data.Integer as ℤm
+open import Data.Product using (_,_; _×_; ∃; proj₁; proj₂)
+open import Data.Empty using (⊥)
+open import Relation.Nullary using (¬_)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; trans; sym)
+open import Sovereign.Base.Trit using (T₀; T₁; T₂)
+import Sovereign.Foundation.Eisenstein as E
+import Sovereign.Algebra.FieldTower.GF27 as G27
+import Sovereign.Algebra.FieldTower.GF9 as G9
+import Sovereign.Algebra.FieldTower.FrobeniusIter as F
+import Sovereign.Algebra.RingTheory.NewtonIdentity as N2
+import Sovereign.Algebra.RingTheory.DiscriminantMatch as D
+import Sovereign.Application.Problems.BSD.BSD_L3 as B
+import Sovereign.Application.Problems.RH.Witness as W
+import Sovereign.Application.Problems.RH.WeilRigidity as WR
+import Sovereign.Application.Problems.RH.NoNormT0Even as N
+open N.NoNormPrelude using (pow3; dub)
+import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
+import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+one two three four six seven : ℕ
+one = suc zero
+two = suc one
+three = suc two
+four = suc three
+six = suc (suc four)
+seven = suc (suc (suc four))
+"""
+
+NEG_HEADER = OPTIONS + "\n" + READINGS_HEADER.replace("module Readings where", "module @NAME@ where", 1)
+
+
+def readings():
+    """§B 的条目: (名字, 类型文本, 证明文本)。数字全部出自镜像。"""
+    R = []
+    add = R.append
+    # ---- M1
+    k = 2
+    assert it(frob27, ALPHA27, k) == powf(mul27, (1, 0, 0), ALPHA27, 3 ** k)
+    add(("chk-iter2-alpha", "F.frobIter two G27.alpha ≡ " + t27(it(frob27, ALPHA27, k)), "refl"))
+    add(("chk-char2-alpha", "F.frobIter two G27.alpha ≡ F.pow27 G27.alpha (three ^ two)",
+         "F.frobIter-char two G27.alpha"))
+    add(("chk-iter4-alpha", "F.frobIter four G27.alpha ≡ " + t27(it(frob27, ALPHA27, 4)), "refl"))
+    add(("chk-period-4", "F.frobIter (four + 3) G27.alpha ≡ F.frobIter four G27.alpha",
+         "F.frobIter-period-add four G27.alpha"))
+    add(("chk-period-0", "F.frobIter (zero + 3) G27.alpha ≡ F.frobIter zero G27.alpha",
+         "F.frobIter-period-add zero G27.alpha"))
+    assert it(frob27, ALPHA27, 7) == it(frob27, ALPHA27, 4)
+    add(("chk-period-4-closed", "F.frobIter seven G27.alpha ≡ " + t27(it(frob27, ALPHA27, 7)),
+         "F.frobIter-period-add four G27.alpha"))
+    add(("chk-cube-alpha", "G27.frobenius G27.alpha ≡ " + t27(frob27(ALPHA27)), "refl"))
+    add(("chk-period9-0", "F.frobIter9 (zero + 2) G9.alpha ≡ F.frobIter9 zero G9.alpha",
+         "F.frobIter9-period-add zero G9.alpha"))
+    x9 = (1, 2)
+    add(("chk-iter9-1", "F.frobIter9 (suc zero) " + t9(x9) + " ≡ " + t9(it(frob9, x9, 1)), "refl"))
+    add(("chk-order-2", "F.frobIter two G27.alpha ≡ G27.alpha → ⊥", "F.frobIter-order-2"))
+    add(("chk-order9-1", "F.frobIter9 (suc zero) G9.alpha ≡ G9.alpha → ⊥", "F.frobIter9-order-1"))
+    # ---- M2
+    for n in range(0, 5):
+        add(("chk-ts-3-5-%d" % n, "N2.traceSumℤ (+ 3) (+ 5) %s ≡ %s" % (nat(n), lit(3 ** n + 5 ** n)), "refl"))
+    add(("chk-newton-3-5",
+         "N2.traceSumℤ (+ 3) (+ 5) 4 ≡ ((+ 3) ℤm.+ (+ 5)) ℤm.* N2.traceSumℤ (+ 3) (+ 5) (suc two)"
+         " ℤm.- ((+ 3) ℤm.* (+ 5)) ℤm.* N2.traceSumℤ (+ 3) (+ 5) two",
+         "N2.newton-rec (+ 3) (+ 5) two"))
+    assert 3 ** 4 + 5 ** 4 == 8 * (3 ** 3 + 5 ** 3) - 15 * (3 ** 2 + 5 ** 2)
+    add(("chk-tracerec-3-5", "N2.traceRecℤ (+ 3) (+ 5) three ≡ N2.traceSumℤ (+ 3) (+ 5) four",
+         "N2.traceRecℤ-sound (+ 3) (+ 5) three"))
+    add(("chk-tracerec-3-5-closed", "N2.traceRecℤ (+ 3) (+ 5) three ≡ " + lit(3 ** 4 + 5 ** 4), "refl"))
+    # ---- M3
+    assert 3 * 3 + 3 * 1 * 1 == 4 * 3 and (3 + 1) % 2 == 0 and (3 + 1) // 2 == 2
+    add(("chk-par-3-1", "proj₁ (D.t-s-same-parity three one three refl) ≡ two", "refl"))
+    assert 5 * 5 + 3 * 1 * 1 == 4 * 7 and (5 + 1) // 2 == 3
+    add(("chk-par-5-1", "proj₁ (D.t-s-same-parity (suc four) one (suc six) refl) ≡ three", "refl"))
+    x = (2, 1)
+    assert 4 * e_norm(x) == 12
+    add(("chk-four-norm-2-1", "(ℤm.+ 4) ℤm.* E.normᵉ (E.eis (ℤm.+ 2) (ℤm.+ 1)) ≡ " + lit(4 * e_norm(x)), "refl"))
+    add(("chk-dtoz-3-1",
+         "(E.normᵉ (E.eis (ℤm.+ 2) (ℤm.+ 1)) ≡ ℤm.+ 3) × (D.traceᵉ (E.eis (ℤm.+ 2) (ℤm.+ 1)) ≡ ℤm.+ 3)"
+         " × (D.imᵉ (E.eis (ℤm.+ 2) (ℤm.+ 1)) ≡ ℤm.+ 1)",
+         "D.disc-to-Zomega (ℤm.+ 3) (ℤm.+ 1) (ℤm.+ 3) (ℤm.+ 2) refl refl"))
+    assert e_norm(x) == 3 and e_trace(x) == 3 and x[1] == 1
+    add(("chk-disc-q9-read", "D.discrm (ℤm.+ 0) (ℤm.+ 9) ≡ " + lit(discrm(0, 9)), "refl"))
+    add(("chk-disc-81-read", "D.discrm (ℤm.+ 0) (ℤm.+ 81) ≡ " + lit(discrm(0, 81)), "refl"))
+    # ---- M4
+    assert t_rec(3, 0, 1) == -6 and t_rec(3, 0, 3) == 18 and e_trace(e_pow(4, PI)) == 18
+    add(("chk-trec-1", "B.t-rec (+ 3) 0ℤ one ≡ " + lit(t_rec(3, 0, 1)), "refl"))
+    add(("chk-trec-3", "B.t-rec (+ 3) 0ℤ three ≡ " + lit(t_rec(3, 0, 3)), "refl"))
+    add(("chk-trec-frob-1", "B.t-rec (+ 3) 0ℤ one ≡ D.traceᵉ (M4.powᵉ two M4.frobα)", "M4.t-rec-frobα one"))
+    add(("chk-trace-pow4", "D.traceᵉ (M4.powᵉ four M4.frobα) ≡ " + lit(e_trace(e_pow(4, PI))), "refl"))
+    assert wt(4) == 18 and ws(3) == 6 and wt(3) == 0
+    add(("chk-wt4", "W.wt four ≡ 18", "trans (proj₁ (M4.witness-is-Frobenius-power four)) refl"))
+    add(("chk-ws3", "W.ws three ≡ 6", "trans (proj₂ (M4.witness-is-Frobenius-power three)) refl"))
+    add(("chk-wt3-trec", "W.wt three ≡ 0", "trans (M4.witnessFromAlpha-matches-t-rec two) refl"))
+    add(("chk-pair-2",
+         "W.wt two ≡ ℤm.∣ D.traceᵉ (M4.powᵉ two M4.frobα) ∣ × W.ws two ≡ ℤm.∣ D.imᵉ (M4.powᵉ two M4.frobα) ∣",
+         "M4.witness-is-Frobenius-power two"))
+    assert wt(3) * wt(3) + 3 * ws(3) * ws(3) == 108 and 4 * 27 == 108
+    add(("chk-sat3-closed", "0 * 0 + 3 * (6 * 6) ≡ 4 * 27", "M4.witness-sat-via-Frobenius three"))
+    t2 = (-3) * (-3) - 2 * 3
+    assert t2 == 3 and t2 * t2 + 3 * 1 * 1 == 12 and 4 * 3 == 12
+    add(("chk-E2-closed", "ℤm.+ 12 ≡ ℤm.+ 4 ℤm.* WR.q3", "M4.weil-norm-E2-from-alpha"))
+    add(("chk-norm-pow5", "E.normᵉ (M4.powᵉ (suc four) M4.frobα) ≡ " + lit(pow3(5)), "M4.norm-alphaPow (suc four)"))
+    assert e_trace(PI) == 0
+    add(("chk-trace-E1", "D.traceᵉ WR.alpha-E1 ≡ 0ℤ", "M4.wvf-trace-E1"))
+    # ---- M5
+    shapes = [2, -1, 0]
+    i = 0
+    for a in shapes:
+        for b in shapes:
+            i += 1
+            add(("chk-mul-%d" % i, "M5.toN ((%s) ℤm.* (%s)) ≡ %s" % (lit(a), lit(b), nlit(n_mul(a, b))),
+                 "trans (M5.toN-mul (%s) (%s)) refl" % (lit(a), lit(b))))
+    assert discrm(0, 81) == -324 and 3 * 49 != 324
+    add(("chk-disc-81", "D.discrm 0ℤ (ℤm.+ 81) ≢ ℤm.- ((ℤm.+ 3) ℤm.* ((ℤm.+ 7) ℤm.* (ℤm.+ 7)))",
+         "M5.disc-not-match-t0 one (ℤm.+ 7)"))
+    add(("chk-disc-729", "D.discrm 0ℤ (ℤm.+ 729) ≢ ℤm.- ((ℤm.+ 3) ℤm.* ((-[1+ 10 ]) ℤm.* (-[1+ 10 ])))",
+         "M5.disc-not-match-t0 two (-[1+ 10 ])"))
+    add(("chk-q9-a", "∀ s → D.discrm 0ℤ (ℤm.+ 9) ≢ ℤm.- ((ℤm.+ 3) ℤm.* (s ℤm.* s))", "D.disc-not-match-q9"))
+    add(("chk-q9-b", "∀ s → D.discrm 0ℤ (ℤm.+ 9) ≢ ℤm.- ((ℤm.+ 3) ℤm.* (s ℤm.* s))", "M5.disc-not-match-q9-via-NoNorm"))
+    add(("chk-zw-0", "¬ ∃ (λ π → (E.normᵉ π ≡ ℤm.+ 9) × (D.traceᵉ π ≡ 0ℤ))", "M5.no-trace-zero-Zomega zero"))
+    add(("chk-zw-n0", "¬ ∃ (λ π → (E.normᵉ π ≡ ℤm.+ 1) × (D.traceᵉ π ≡ 0ℤ))", "M5.no-trace-zero-n0"))
+    assert e_norm(PI) == 3 and e_trace(PI) == 0
+    add(("chk-sharp", "(ℤm.+ 3) ℤm.* ((ℤm.+ 2) ℤm.* (ℤm.+ 2)) ≡ (ℤm.+ 4) ℤm.* (ℤm.+ 3)", "refl"))
+    add(("chk-sharp-zw",
+         "(E.normᵉ (E.eis (ℤm.+ 1) (ℤm.+ 2)) ≡ ℤm.+ 3) × (D.traceᵉ (E.eis (ℤm.+ 1) (ℤm.+ 2)) ≡ 0ℤ)", "refl , refl"))
+    assert n_mul(-3, -2) == 6
+    add(("chk-bridge-negneg", "M5.toN ((-[1+ 2 ]) ℤm.* (-[1+ 1 ])) ≡ " + nlit(n_mul(-3, -2)),
+         "trans (M5.toN-mul (-[1+ 2 ]) (-[1+ 1 ])) refl"))
+    return R
+
+
+# 负对照: (文件名, 对应条目, 被替换的子项, 错值)。错值与「≠ 真值」由 build_negs 断言。
+NEGATIVES = [
+    ("NegFrobIterChar", "chk-char2-alpha", "(three ^ two)", "six"),
+    ("NegFrobIterPeriod", "chk-period-0", "(zero + 3)", "(zero + 2)"),
+    ("NegFrobIter9Period", "chk-period9-0", "(zero + 2)", "(zero + 1)"),
+    ("NegFrobIterOrder", "chk-order-2", "F.frobIter two G27.alpha ≡ G27.alpha → ⊥", "⊥"),
+    ("NegNewtonRecCoef", "chk-newton-3-5", "((+ 3) ℤm.+ (+ 5))", "(+ 7)"),
+    ("NegTraceRecSound", "chk-tracerec-3-5", "N2.traceSumℤ (+ 3) (+ 5) four", "N2.traceSumℤ (+ 3) (+ 5) three"),
+    ("NegParHalf", "chk-par-3-1", "≡ two", "≡ three"),
+    ("NegFourNormCoord", "chk-four-norm-2-1", lit(12), lit(2 * 2 + 3 * 1 * 1)),
+    ("NegDiscToZomegaIm", "chk-dtoz-3-1", "≡ ℤm.+ 1)", "≡ ℤm.+ 2)"),
+    ("NegTRecIndex", "chk-trec-frob-1", "M4.powᵉ two", "M4.powᵉ one"),
+    ("NegWitnessPair", "chk-pair-2", "W.ws two ≡ ℤm.∣ D.imᵉ (M4.powᵉ two M4.frobα) ∣", "W.ws two ≡ 2"),
+    ("NegTraceE1", "chk-trace-E1", "≡ 0ℤ", "≡ (+ 2)"),
+    ("NegTraceZeroN1", "chk-zw-0", "ℤm.+ 9", "ℤm.+ 3"),
+    ("NegDiscExp", "chk-disc-81", "ℤm.+ 81", "ℤm.+ 243"),
+    ("NegToNMul", "chk-bridge-negneg", nlit(6), nlit(-6)),
+]
+
+# 错值在数学上确实为假——每条一句可核的理由（镜像断言在 build_negs 里）。
+NEG_WHY = {
+    "NegFrobIterChar": "σ²(alpha) = alpha^9 ≠ alpha^6",
+    "NegFrobIterPeriod": "σ²(alpha) ≠ alpha（周期是 3 不是 2）",
+    "NegFrobIter9Period": "σ(alpha) ≠ alpha（周期是 2 不是 1）",
+    "NegFrobIterOrder": "σ²(alpha) = alpha 可由 refl 证的话, frobIter-order-2 就推出 ⊥",
+    "NegNewtonRecCoef": "递推系数是 α + β = 8, 不是 7",
+    "NegTraceRecSound": "traceRecℤ 的下标 n 对应幂和的下标 n + 1, 不是 n",
+    "NegParHalf": "(3 + 1) / 2 = 2, 不是 3",
+    "NegFourNormCoord": "4·N(2 + ω) = 4·3 = 12; 2² + 3·1² = 7 是漏掉交叉项的错值",
+    "NegDiscToZomegaIm": "eis 2 1 的虚部是 1, 不是 2",
+    "NegTRecIndex": "t-rec 的下标 0 是 t₁: 下标 1 是 tr(π²) = −6, 不是 tr(π¹) = 0",
+    "NegWitnessPair": "ws 2 = 0, 不是 2",
+    "NegTraceE1": "tr(1 + 2ω) = 2·1 − 2 = 0, 不是 2",
+    "NegTraceZeroN1": "n = 1 不在边界内: 1 + 2ω 的范数是 3、迹是 0",
+    "NegDiscExp": "m = 1 时 q = 3⁴ = 81, 不是 243",
+    "NegToNMul": "(−3)·(−2) = 6, 不是 −6",
+}
+
+
+def check_neg_values():
+    assert it(frob27, ALPHA27, 2) != powf(mul27, (1, 0, 0), ALPHA27, 6)
+    assert it(frob27, ALPHA27, 2) != ALPHA27 and frob27(ALPHA27) != ALPHA27
+    assert 3 + 5 != 7
+    assert 3 ** 4 + 5 ** 4 != 3 ** 3 + 5 ** 3
+    assert (3 + 1) // 2 == 2
+    assert 4 * e_norm((2, 1)) == 12 and 2 * 2 + 3 * 1 * 1 != 12
+    assert (2, 1)[1] != 2
+    assert t_rec(3, 0, 1) != e_trace(e_pow(1, PI))
+    assert ws(2) != 2
+    assert e_trace(PI) != 2
+    assert not (e_norm(PI) == 9)
+    assert pow3(dub(1) + 2) == 81 and 81 != 243            # NegDiscExp: q = 3^(2m+2) 在 m = 1 处是 81
+    assert n_mul(-3, -2) != -6
+
+
+def signature(text, name):
+    """取库内顶层签名 `name : …` 的类型文本（多行续行并成一行）。"""
+    lines = text.split("\n")
+    for i, ln in enumerate(lines):
+        if re.match(r"^%s\s*:" % re.escape(name), ln):
+            out = [ln]
+            j = i + 1
+            while j < len(lines) and lines[j][:1] in (" ", "\t"):
+                out.append(lines[j].strip())
+                j += 1
+            return re.sub(r"\s+", " ", " ".join(out)).strip()
+    raise SystemExit("库里找不到顶层签名 %s" % name)
+
+
+def import_block(text):
+    """库内文件里全部顶层 import / open 语句。续行 = 紧跟其后的缩进行（库内顶层声明都顶格,
+    所以 import / open 之后的缩进行只能是它的续行: using (…) / renaming (…) / 以 ; 或 ( 起头的名单）。"""
+    out = []
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        ln = lines[i]
+        if ln.startswith("import ") or ln.startswith("open "):
+            buf = [ln]
+            while (i + 1 < len(lines) and lines[i + 1][:1] in (" ", "\t")
+                   and (lines[i + 1].lstrip().startswith(("using", "renaming", ";", "("))
+                        or " ".join(buf).count("(") > " ".join(buf).count(")"))):
+                i += 1
+                buf.append(lines[i])
+            out.append(re.sub(r"\s+", " ", " ".join(buf)).strip())
+        i += 1
+    return out
+
+
+ABSTRACT_AT_Z = """-- 抽象部分（参数化模块 Newton 里）的类型不能逐字重述: 里面的运算符是环包的字段。这里在 ℤ 实例上转写,
+-- 运算符写成环包的投影, 右值是 Newton.newton-step / Newton.traceRec-sound 在 ℤ 上的实例。
+-- 转写不等于重述——它与源文件的一致性由人核对（gen_method_chain.py 的说明）。
+module NewtonAtZ where
+open import Algebra.Bundles using (CommutativeRing)
+open import Data.Nat using (ℕ; zero; suc) renaming (_+_ to _+ℕ_)
+open import Data.Integer using (ℤ)
+open import Data.Integer.Properties using () renaming (+-*-commutativeRing to ℤ-comring)
+import Sovereign.Algebra.RingTheory.NewtonIdentity
+module C = CommutativeRing ℤ-comring
+module NZ = Sovereign.Algebra.RingTheory.NewtonIdentity.Newton ℤ-comring
+newton-step-ℤ : ∀ (α β : C.Carrier) (n : ℕ) →
+  NZ.traceSum α β (n +ℕ 2) C.≈ C._+_ (C._*_ (C._+_ α β) (NZ.traceSum α β (suc n)))
+                              (C.-_ (C._*_ (C._*_ α β) (NZ.traceSum α β n)))
+newton-step-ℤ = NZ.newton-step
+traceRec-sound-ℤ : ∀ (α β : C.Carrier) (n : ℕ) → NZ.traceRec α β n C.≈ NZ.traceSum α β (suc n)
+traceRec-sound-ℤ = NZ.traceRec-sound
+"""
+
+CLOSURE = """module Closure where
+""" + READINGS_HEADER.replace("module Readings where\n", "", 1) + """
+-- 闭包见证（类型层）: 核心桥 M4 的定理类型里, 被桥接的对象逐个出现。定量的闭包实测见 measure_closure.py。
+clos-t-rec : (∀ n → B.t-rec (ℤm.+ 3) 0ℤ n ≡ D.traceᵉ (M4.powᵉ (suc n) M4.frobα))
+clos-t-rec = M4.t-rec-frobα
+clos-newton : (∀ α β n → B.t-rec (α ℤm.* β) (α ℤm.+ β) n ≡ N2.powℤ (suc n) α ℤm.+ N2.powℤ (suc n) β)
+clos-newton = M4.t-rec-as-trace
+clos-witness : (∀ n → W.wt n ≡ ℤm.∣ D.traceᵉ (M4.powᵉ n M4.frobα) ∣ × W.ws n ≡ ℤm.∣ D.imᵉ (M4.powᵉ n M4.frobα) ∣)
+clos-witness = M4.witness-is-Frobenius-power
+clos-sat : (∀ n → W.Sat n)
+clos-sat = M4.witness-sat-via-Frobenius
+clos-alpha : (E.normᵉ WR.alpha-E1 ≡ ℤm.+ 3)
+clos-alpha = M4.norm-frobα
+clos-no-norm : (∀ m s → (ℤm.+ 3) ℤm.* (s ℤm.* s) ≢ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (suc (suc (dub m)))))
+clos-no-norm = M5.no-t0even-ℤ
+clos-boundary : (∀ m → ¬ ∃ (λ π → (E.normᵉ π ≡ ℤm.+ (pow3 (suc (suc (dub m))))) × (D.traceᵉ π ≡ 0ℤ)))
+clos-boundary = M5.no-trace-zero-Zomega
+"""
+
+
+def build_check(root):
+    check_mirror(root)
+    check_identities()
+    R = readings()
+    L = [OPTIONS,
+         "-- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。",
+         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）五个模块的检查件（%s）。" % DATE,
+         "-- 做三件事: ① 五个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
+         "--          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。",
+         "-- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。",
+         "-- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。",
+         "",
+         "module CheckMethodChain where"]
+    for mod, tag, names in MODULES:
+        text = open(src(root, mod), encoding="utf-8").read()
+        L += ["", "--------------------------------------------------------------------------------",
+              "-- §A %s（类型逐字取自库内源文件）" % mod,
+              "--------------------------------------------------------------------------------",
+              "module Sig-%s where" % tag]
+        for st in import_block(text):
+            L.append("  " + st)
+        L.append("  open import %s" % mod)
+        for n in names:
+            sig = signature(text, n)
+            head, ty = sig.split(":", 1)
+            L += ["", "  %s′ :%s" % (n, ty.rstrip()), "  %s′ = %s" % (n, n)]
+    L += ["", "--------------------------------------------------------------------------------",
+          "-- §A 补: NewtonIdentity 的抽象部分在 ℤ 实例上的转写",
+          "--------------------------------------------------------------------------------"]
+    L += ["  " + ln if ln else "" for ln in ABSTRACT_AT_Z.rstrip("\n").split("\n")]
+    L += ["", "--------------------------------------------------------------------------------",
+          "-- §B 闭读数（数由生成器的 Python 镜像算出; 镜像照库内定义抄并全枚举核对）",
+          "--------------------------------------------------------------------------------",
+          "module Readings where"]
+    L += ["  " + ln if ln else "" for ln in READINGS_HEADER.replace("module Readings where\n", "", 1).rstrip("\n").split("\n")]
+    for name, ty, proof in R:
+        L += ["", "  %s : %s" % (name, ty), "  %s = %s" % (name, proof)]
+    L += ["", "--------------------------------------------------------------------------------",
+          "-- §C 闭包见证",
+          "--------------------------------------------------------------------------------",
+          "module Closure where"]
+    L += ["  " + ln if ln else "" for ln in CLOSURE.rstrip("\n").split("\n")[1:]]
+    L += [""]
+    return "\n".join(L)
+
+
+def build_negs(root):
+    """返回 {文件名: 文本}。每份 = 头 + 标记 + 一个被改过的条目。"""
+    check_mirror(root)
+    check_neg_values()
+    R = {name: (ty, proof) for name, ty, proof in readings()}
+    out = {}
+    for fname, entry, good, bad in NEGATIVES:
+        ty, proof = R[entry]
+        if ty.count(good) != 1:
+            raise SystemExit("负对照 %s: 对应条目 %s 的类型里「%s」出现 %d 次（应为 1）" % (fname, entry, good, ty.count(good)))
+        badty = ty.replace(good, bad)
+        if fname == "NegFrobIterOrder":
+            badty, proof = "⊥", "F.frobIter-order-2 refl"
+        if badty == ty:
+            raise SystemExit("负对照 %s: 改动后与原条目相同" % fname)
+        out[fname] = (NEG_HEADER.replace("@NAME@", fname) + "\n" + MARKER + "\n"
+                      + "%s : %s\n%s = %s\n\n-- 与检查件里的 %s 只差一个子项。为什么为假: %s（生成器已断言）。\n"
+                      % (entry, badty, entry, proof, entry, NEG_WHY[fname]))
+    return out
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+    if old != text:
+        open(path, "w", encoding="utf-8").write(text)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--write-check", action="store_true")
+    ap.add_argument("--write-neg", action="store_true")
+    a = ap.parse_args()
+    check = build_check(ROOT)
+    negs = build_negs(ROOT)
+    names = sorted(n for n in os.listdir(NEG) if n.startswith("Neg") and n.endswith(".agda")) if os.path.isdir(NEG) else []
+    if set(names) != set(n + ".agda" for n in negs):
+        print("NEG_SET_MISMATCH 盘上 %d 份, 生成器 %d 份" % (len(names), len(negs)))
+    ok = True
+    if a.write_check:
+        write(CHECK, check)
+    elif open(CHECK, encoding="utf-8").read() != check:
+        print("CHECK_MISMATCH")
+        ok = False
+    if a.write_neg:
+        for n, t in negs.items():
+            write(os.path.join(NEG, n + ".agda"), t)
+    else:
+        for n, t in negs.items():
+            p = os.path.join(NEG, n + ".agda")
+            if not os.path.exists(p) or open(p, encoding="utf-8").read() != t:
+                print("NEG_MISMATCH", n)
+                ok = False
+    if not ok:
+        return 1
+    print("GEN_METHOD_CHAIN_CLEAN  条目 %d 条, 负对照 %d 份" % (len(readings()), len(negs)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

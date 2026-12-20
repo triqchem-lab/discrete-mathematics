@@ -2732,3 +2732,125 @@ flatten 4 条（轨道 18 / 21 / 26 / 42）界都是 9，三个基矩阵都是�
 **下一步（用户 2026-12-17 批准，未做）**：内核校准——先轨道 151（d = 4，L = 12，636 个内部节点 / 1,577 片叶子 / 47 个型 / 最深 9），再轨道 286
 （d = 4，L = 13，14,880 / 26,595 / 64 / 最深 12，线性折算约 113 秒）；要先出计划（d 通用的条目数据生成器、按 N、L、d 参数化的构造器、期望读数、负控制清单），
 参数化构造器必须先在 d = 3 上回归。10 条重条目的处理等校准实测再定——「每节点成本线性」这个前提要么被实测确认、要么被证伪。
+
+## 四十四、方法论依赖链——Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界：五个新模块进内核，核心桥在 import 图上实测连通（2026-12-20 登记）
+
+**起因**：用户指令「建立数学证明任务链、依赖图，把方法论依赖链落成 Agda 定理——不是改注释、不是补文档，是建模块、写定理、跑负控制」。
+这条链原先只以叙事形式存在于 `RH/WeilRigidity.agda` 与 `BSD/BSD_L3.agda` 的头注里；本节登记把每一步做成内核定理的五个新模块。
+**没有动任何既有模块**（`WeilRigidity.agda` / `NoNormT0Even.agda` / `BSD_L3.agda` / `Witness.agda` / `Eisenstein.agda` / `GF27.agda` / `GF9.agda` 只引用）。
+
+**盘点对指令假设的修正（7 条，动手之前核的）**：
+
+| # | 指令里的假设 | 盘点结果 |
+|---|---|---|
+| 1 | 域元素的 σⁿ 与本征值层对接 | 不做：规范 `docs/数学大厦底层更新-离散连续界面规范-v7.0.md` §2.3 禁止把 ω 等同 GF(9) 的 α；`WeilRigidity` 头注 2026-11-24 勘误已撤回「同构」。M1 作独立分支，两层互不 import（下文 R8 / R12 实测） |
+| 2 | `t-rec` 的形状 | 参数序 (q, t₁, n)，下标 0 是 t₁：`t-rec q t₁ n = tₙ₊₁` |
+| 3 | 牛顿恒等式直接接 `t-rec` | M2 在 L2，不能 import L4 的 `BSD_L3`；「`t-rec` = 幂和」放在 M4 |
+| 4 | `--safe` | 只有 M2 可达；其余四个被 `--rewriting` 旗标传染（GF27 / GF9 / Eisenstein / BSD_L3 / WeilRigidity） |
+| 5 | 命名 | 库内已有 `frobPow`、`alphaPow`、`disc`，改用 `frobIter`、`powᵉ`、`discrm` |
+| 6 | 通用 GaloisField 接口 | 库内没有；M1 按 GF(27) 与 GF(9) 各写一份 |
+| 7 | `no-norm-t0-even` 覆盖全部偶扩张 | 指数从 2m + 2 起，不覆盖 n = 0；M5 单独证 n = 0 一档 |
+
+依赖（建成后）：M2 与 M3 → M4（核心桥）；M3 → M5（边界）；M1 独立分支。
+
+**进内核的定理**（行数 / 签名数 / 时间都是写完后量的实测值——「先量后写」这次没做到，见本节纪律台账）：
+
+| | 模块（`src/Sovereign/` 下） | 行 | 顶层签名 | 冷编译 | exit / 自身警告 | postulate / REWRITE / 洞 |
+|---|---|---|---|---|---|---|
+| M1 | `Algebra/FieldTower/FrobeniusIter.agda` | 261 | 22 | 1.4 秒 | 0 / 0 | 0 / 0 / 0 |
+| M2 | `Algebra/RingTheory/NewtonIdentity.agda`（`--safe`） | 215 | 5（另 13 条在参数化模块 `Newton` 内） | 1.9 秒 | 0 / 0 | 0 / 0 / 0 |
+| M3 | `Algebra/RingTheory/DiscriminantMatch.agda` | 337 | 31 | 3.7 秒 | 0 / 0 | 0 / 0 / 0 |
+| M4 | `Application/Problems/RH/WitnessViaFrobenius.agda` | 468 | 62 | 1.8 秒 | 0 / 0 | 0 / 0 / 0 |
+| M5 | `Application/Problems/RH/BoundaryFrobenius.agda` | 203 | 11 | 约 2 秒 | 0 / 0 | 0 / 0 / 0 |
+
+冷编译 = 只把该模块自己的接口挪开再编，依赖用新鲜接口（M5 清掉两条未用 import 之后没有重测，墙钟 2 秒）。
+
+- **M1 `Sovereign.Algebra.FieldTower.FrobeniusIter`**（域元素层 σⁿ，σ = x ↦ x³）：
+  `frobIter-char : ∀ n x → frobIter n x ≡ pow27 x (3 ^ n)`（:75）；`frobIter-add` / `frobIter-mul`（:111 / :122，σⁿ 保加乘）；
+  `frobIter-period : ∀ n x → frobIter (suc (suc (suc n))) x ≡ frobIter n x`（:146；`n + 3` 写法是 `frobIter-period-add` :150）；
+  确阶两半 `frobIter-order-1` / `frobIter-order-2 : frobIter 2 G27.alpha ≢ G27.alpha`（:156 / :159）；
+  GF(9) 一套同形：`frobIter9-char`（:189）、`frobIter9-period`（:251）、`frobIter9-order-1`（:260）。
+  单步件全部引用库内既有定理（`GF27.frobenius-is-cube` / `frobenius³-id` / `frobenius-add` / `frobenius-mul`、`GF9.frobenius-is-cube` / `galoisConjugate²` / `galoisConjugate-add` / `galoisConjugate-mul`）。
+- **M2 `Sovereign.Algebra.RingTheory.NewtonIdentity`**（抽象交换环；证明是手写的环律链，没用求解器；依赖里没有任何 Sovereign 模块，见 R13）：
+  `module Newton (R : CommutativeRing 0ℓ 0ℓ)` 内 `newton-step : ∀ α β n → traceSum α β (n +ℕ 2) ≈ (α + β) * traceSum α β (suc n) + (- ((α * β) * traceSum α β n))`（:124）、
+  `traceRec-sound : ∀ α β n → traceRec α β n ≈ traceSum α β (suc n)`（:163）；ℤ 实例 `newton-rec`（:207）、`traceRecℤ-sound`（:211）。
+- **M3 `Sovereign.Algebra.RingTheory.DiscriminantMatch`**（代数层，∀ t s q，不接具体曲线）：
+  `t-s-same-parity : ∀ (t s q : ℕ) → t * t + 3 * (s * s) ≡ 4 * q → Even (t + s)`（:141）；
+  `disc-match→` / `disc-match←`（:177 / :190，t² + 3s² = 4q ⟺ Δ = t² − 4q = −3s²）；
+  `four-norm : ∀ x → (ℤm.+ 4) ℤm.* normᵉ x ≡ traceᵉ x ℤm.* traceᵉ x ℤm.+ (ℤm.+ 3) ℤm.* (imᵉ x ℤm.* imᵉ x)`（:258）；
+  `discrm-to-Zomega`（:305）、`disc-to-Zomega`（:321：解 → Z[ω] 元素 `eis h s`，h = (t + s)/2）；
+  `disc-not-match-q9`（:240，q = 9 的边界实例）。
+- **M4 `Sovereign.Application.Problems.RH.WitnessViaFrobenius`**（核心桥；π = √−3 = 1 + 2ω，直接取 `WeilRigidity.alpha-E1`）：
+  `pow-even` / `pow-odd`（:142 / :162，π 的偶 / 奇次幂的闭形）；`norm-alphaPow : ∀ n → normᵉ (powᵉ n frobα) ≡ ℤm.+ (pow3 n)`（:185）；
+  `witnessFromAlpha : ∀ n α → normᵉ α ≡ ℤm.+ (pow3 n) → ∃₂ λ t s → t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 n)`（:194）；
+  `t-rec-as-trace : ∀ α β n → t-rec (α ℤm.* β) (α ℤm.+ β) n ≡ powℤ (suc n) α ℤm.+ powℤ (suc n) β`（:211，`BSD_L3.t-rec` = 本征值幂和）；
+  `trace-pow`（:274）、`t-rec-frobα : ∀ n → t-rec (ℤm.+ 3) (ℤm.+ 0) n ≡ traceᵉ (powᵉ (suc n) frobα)`（:283）；
+  `witness-is-Frobenius-power : ∀ n → wt n ≡ ℤm.∣ traceᵉ (powᵉ n frobα) ∣ × ws n ≡ ℤm.∣ imᵉ (powᵉ n frobα) ∣`（:358）；
+  `witnessFromAlpha-matches-t-rec : ∀ n → wt (suc n) ≡ ℤm.∣ t-rec (ℤm.+ 3) (ℤm.+ 0) n ∣`（:369）；
+  `witness-sat-via-Frobenius : ∀ n → Sat n`（:374，`Witness.Sat` 的第二条证明路线，经 Z[ω] 的范数）；
+  `weil-norm-from-alpha`（:441）与四条闭实例（`WeilRigidity.weil-norm-E1 / E2 / E6 / E2-9` 的同一陈述）。
+- **M5 `Sovereign.Application.Problems.RH.BoundaryFrobenius`**（边界；`NoNormT0Even` 只引用不改）：
+  `toN-mul : ∀ x y → toN (x ℤm.* y) ≡ toN x N.*ℤ toN y`（:65，`Data.Integer.ℤ` 与 `NoNormT0Even` 自带 ℤ 之间的桥——库内原先没有，这里是新证的：六个符号组合，用到 `pos-*` / `neg-distribˡ-*` / `neg-distribʳ-*` / `neg-involutive`）；
+  `no-t0even-ℤ : ∀ m s → (ℤm.+ 3) ℤm.* (s ℤm.* s) ≢ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (suc (suc (dub m))))`（:104，`no-norm-t0-even` 换到标准库 ℤ）；
+  `disc-not-match-t0`（:125，Δ = −4·3^(2m+2) 匹配不上任何 −3s²；m = 0 一档 `disc-not-match-q9-via-NoNorm` :140 与 M3 的 `disc-not-match-q9` 同型、两条独立证明）；
+  `no-trace-zero-Zomega : ∀ m → ¬ ∃ λ π → (E.normᵉ π ≡ ℤm.+ (pow3 (suc (suc (dub m))))) × (D.traceᵉ π ≡ ℤm.0ℤ)`（:166）；
+  n = 0 一档 `no-t0-n0-ℤ`（:176）、`no-trace-zero-n0`（:199）。
+
+**核心桥在 import 图上连通（实测，不是读 import 行）**：`engineering/kernel_checks/probe-method-chain/measure_closure.py` 在 `agda --dependency-graph` 给出的模块依赖图上量传递闭包，
+判据 R1–R14 事先写在脚本头注里，14 / 14 成立（本机 Agda 2.9.0-nightly，每个模块约 2 秒）：
+
+| 模块 | 图上节点 / 边 | 闭包里的 Sovereign 模块（含自己） |
+|---|---|---|
+| M4 WitnessViaFrobenius | 210 / 380 | DiscriminantMatch、NewtonIdentity、BSD_L3、RH.NoNormT0Even、RH.WeilRigidity、RH.Witness、WitnessViaFrobenius、Foundation.Eisenstein |
+| M5 BoundaryFrobenius | 206 / 370 | DiscriminantMatch、BoundaryFrobenius、RH.NoNormT0Even、Foundation.Eisenstein |
+| M1 FrobeniusIter | 189 / 339 | FrobeniusIter、GF27、GF9、Base.Trit |
+| M3 DiscriminantMatch | 204 / 366 | DiscriminantMatch、Foundation.Eisenstein |
+| M2 NewtonIdentity | 182 / 326 | NewtonIdentity（依赖里没有 Sovereign 模块） |
+
+R8 / R12：M4 的闭包不含 FrobeniusIter / GF27 / GF9，M1 的闭包不含 WitnessViaFrobenius / Eisenstein / WeilRigidity / BSD_L3。
+图是模块级的：「闭包里有 `RH.Witness`」只说明 M4 import 了它；用到了哪个定理由检查件 `CheckMethodChain.agda` 的 7 条闭包见证（类型层）给出。
+
+**负控制 15 份**（`probe-method-chain/neg/`，机器生成；跑器判据：rc = 42、恰好一个 error 块、NotInScope = 0、报错落在篡改点那一段、error 名属于「项 / 类型不等」）——15 / 15 被拒，
+每份恰好一个 `[UnequalTerms]`、落在被篡改的那一行；每份与检查件里一个能编译的条目只差一个登记过的子项：
+M1 `NegFrobIterChar`（指数 9→6）、`NegFrobIterPeriod`（周期 3→2）、`NegFrobIter9Period`（周期 2→1）、`NegFrobIterOrder`（给确阶件喂 refl）；
+M2 `NegNewtonRecCoef`（系数 8→7）、`NegTraceRecSound`（下标 n + 1→n）；
+M3 `NegParHalf`（(3+1)/2：2→3）、`NegFourNormCoord`（12→7）、`NegDiscToZomegaIm`（虚部 1→2）；
+M4 `NegTRecIndex`（π²→π¹）、`NegWitnessPair`（ws 2：0→2）、`NegTraceE1`（tr α₁：0→2）；
+M5 `NegTraceZeroN1`（范数 9→3）、`NegDiscExp`（q：81→243）、`NegToNMul`（桥：6→−6）。
+
+**验收件**：`engineering/kernel_checks/CheckMethodChain.agda`（机器生成，569 行：五个模块的 64 条顶层签名逐字重述 + M2 抽象部分在 ℤ 实例上的转写 2 条 + 55 条闭读数 + 7 条闭包见证）；
+`probe-method-chain/`（生成器 `gen_method_chain.py`——数值由 Python 镜像算出并全枚举核对它声称的恒等式，库内定义形状一变就中止；跑器 `run_neg_controls.py`；闭包实测 `measure_closure.py`）；
+`engineering/tests/test_gen_method_chain.py`（5 个用例）。说明见该目录 `README.md`。
+
+**总读数（2026-12-20，macOS，Agda 2.9.0-nightly）**：RH 链门禁 `check_rh_chain.sh` 整链 exit = 0、零 postulate / hole；
+`CheckWitnessAudit` 与 `CheckMethodChain` 均 ALL_PASS；`make -B test` 清单 46 个模块 40 个 exit = 0，6 个失败是既有的 `_PN15` 找不到文件（都不 import 新模块）；
+Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名扫描 `dupscan.py`：完全相同的签名 0 条，同名不同型 0 条。
+
+**更正（本节自己的三处，都在提交之前改掉）**：
+① 闭包实测第一次跑时 R13 / R14 报 FAIL——判据把根模块自己数进了「闭包」；改的是措辞（改数「依赖」），依赖集合没有变。
+② dupscan 把顶格的 `open ℕS.+-*-Solver using (_:=_; …)` 当成签名，在 M3 与 M5 之间报出 2 条「完全相同的签名」；把这条 open 拆成两行（续行缩进）即消。
+③ 六个与库内别的模块同名不同型的名字在提交前加了模块前缀：M3 `peel` → `dm-peel`；M4 `P` → `wvf-P`、`norm-alpha` → `wvf-norm-alpha`、`parity` → `wvf-parity`、`re` → `wvf-re`、`trace-E1` → `wvf-trace-E1`
+（同族的 `Parity` / `trace-alpha` / `norm-E*` / `trace-E*` / `im-E*` / `re-sub` / `re-inj` / `eis-inj-re` / `t-rec-re` / `abs-P` / `abs-2-P` / `P-pow3` 一并加前缀）。改名后五项验收全部重跑，读数不变。
+
+**没做 / 边界 / [待后续]**：
+
+- M4 与 M1 之间不做桥（规范禁止；R8 / R12）。
+- M4 的幂定理只对 q = 3、π = √−3 这一条；E2 / E6 / E2-9 只有闭实例（`wvf-norm-E*` / `wvf-trace-E*` / `weil-norm-E*-from-alpha`）。「解 ↔ Z[ω] 元素」的各引理已有，没有并成一条系理。
+- M5 停在「Z[ω] 里不存在」：「这类曲线的 π 落在 ℚ(i)」没有形式化（库内没有 ℚ(i) 的形式对象）；「−9ᵏ 在 Z[ω] 里不是平方」只在 Python 镜像里核过事实，没有定理。
+- M5 没有直接用 `NoNormT0Even` 的 ℕ 层主定理 `no-sq-4pow3-odd`（走的是 ℤ 层 `no-norm-t0-even`）。
+- M1 的确阶只在 `alpha` 上陈述；GF(81) / GF(243) / GF(729) 的 σⁿ 没有做。
+- 「∀ 曲线 tₙ 满足范数恒等式」是 Weil 定理本身，库内没有，M3 / M4 不声称。
+- M2 只做两根；没有用求解器（标准库 2.4.1 的 `NaturalCoefficients.Default` 走半环，带减号的形式证不了）。
+
+**债务台账（2026-12-20 用户裁决）**：
+
+- 既有问题 4 项，单独立项，不混进本批：`Algebra/` 下有 2 个直属文件（与 AGENTS.md「无直属文件」不符）；`Logic/Group81.agda` 的闭包含 T6 的 2 个 postulate；
+  `Algebra/GF9FrobeniusC4.frob9-is-cube` 与 `GF9.frobenius-cube` 重复；`GF27.agda` 约 397 行一条过期注释。
+- Linux 侧复核未做：结构 lint（`check_structure_lint.sh`）、重名门禁的权威实现（`gates.mjs`，math-proof preset）本机都没有；本地只跑了兜底的 `dupscan.py`。
+- 下一批锁定三项（用户裁决的优先级）：P0 M5 平方件「−9ᵏ 不是 Z[ω] 的平方」；P1 M4 的 E2 / E6 / E2-9 推广；P1 M1 与 `Logic/Group81.frobPow`、`Algebra/GF9FrobeniusC4.alphaPow` 的桥。
+  后两项的可行性没有核过 [未验证·路线推测]——核法：先读两处定义的类型与状态层编码，再在 GF(27) / GF(9) 的元素上对 `frobIter` 逐项比对。
+- 不排期：M1 通用确阶（每个不在 GF(3) 里的 x 轨道长恰为 3）、GF(81) / GF(243) 的 σⁿ、∀ 曲线 Weil 定理。
+
+**纪律台账**：「先量后写」没有做到——五个模块的行数、签名数、时间都是写完后量的（过程纪律问题，不是结果质量问题；成果不撤）。下一批先量再写。
+
+**台账登记待 Linux 机（本机没有 `proof_dag`），符号 + 命题先行入册防重复**：登记时按上面「进内核的定理」逐行取（模块 / 符号 / 命题）；`docs/ledger/` 的 YAML 自 2026-10-26 起没有随 PROVEN 各节更新，本节沿用这一做法，没有另写 YAML。
