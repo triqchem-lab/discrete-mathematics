@@ -3041,3 +3041,110 @@ M4 的同名定理要求 N α = + (pow3 n)，这里只要求 N α = q。闭链�
 生成器里的两条读数 `chk-ep-E6-cube` / `chk-ep-E2-sq-unit`、闭包见证不受影响，负对照要少 1 份 `NegAlphaE6Cube`）。
 
 **债务台账**：§四十五 的三条（接 `Group81.frobPow` 的桥不做；`Witness.agda` 既有的三个同名不同型名字；Linux 侧复核）仍然有效，本批没有新增。
+
+## 四十七、M1 的两座桥——GF(9)：σⁿ 落到 C₄ 上，偶数次恒等、奇数次取逆；状态层：`frob27-iter` 经 `st27-toGF` 就是 `frobIter`，周期 3：`FrobIterC4` / `FrobIterBridge27` 进内核（2026-12-20 登记）
+
+**起因**：用户三项决策之三（P1b）。M1（`FrobeniusIter`）此前是孤岛：域元素层的迭代 σⁿ 与库里既有的两件「单步」件互不 import——
+`Algebra/GF9FrobeniusC4`（C₄ 的幂表 `alphaPow`、取逆 `inv4`、σ 在 C₄ 上逐元素等于取逆 `frob9-c4-action`、`x·σ(x) = 1` `frob9-c4-inverse`）
+与 `Logic/Transition27`（状态层的单步 `frob27`，以及 `frob27³`）。本节新增两个模块，既有模块一律只引用、不修改：
+- M8 `src/Sovereign/Algebra/FieldTower/FrobIterC4.agda`（GF(9) 桥，与 M1 同目录）；
+- M9 `src/Sovereign/Logic/FrobIterBridge27.agda`（状态层的干净桥；**不 import `Group81`**）。
+
+**不做**（用户裁决）：接 `Logic/Group81.frobPow` 的桥——债务见 §四十五。
+
+**先量与实测对账**（估量是动手前用 /tmp 探针实测后报给用户的，写进仓库之前报）：
+
+| 项 | 动手前的估量 | 实测 | 对账 |
+|---|---|---|---|
+| 行数 | 约 120（两个模块各约 60，其中头注 30 / 35） | 174（92 + 82；头注 33 / 36，其余 58 / 45） | **超 45%**——头注估对了，代码部分估低了近一倍：探针草稿就在手边，报估量时却没有先量它的行数（草稿去掉头注是 47 + 35 行）。记入下面的纪律台账 |
+| 顶层签名 | 6 + 4 = 10 | 10（其中 ★ 4 条：`c4-even` / `c4-odd` / `frob27-iter-toGF` / `frob27-iter-period`） | 命中 |
+| 负对照 | 3 + 2 = 5 | 5 | 命中 |
+| 冷编译 | 探针 2.0 秒 / 509 MB；2.7 秒 / 741 MB（复用 `TransInv27` 之后） | 见下面「验收读数」 | — |
+| 闭包 | GF(9) 桥 = M1 ∪ `GF9FrobeniusC4`；状态层桥不含 `Group81` / T6 | 6 个 / 23 个 Sovereign 模块，全部 0 postulate / 0 条 REWRITE 规则；不含 `Group81`（R18 / R19） | 命中。状态层桥比我最初草稿的 11 个模块多：改成复用 `TransInv27.st27-toGF-inj` 带进来的（见「更正」①） |
+
+**进内核的定理**（M8 92 行 / M9 82 行；都是 `--rewriting` 旗标由依赖传染、自身 0 条规则；名字一律带前缀，★ 也带）：
+
+| 模块 | 名字 | 陈述 | 用到的既有件 |
+|---|---|---|---|
+| M8 | `c4-alphaPow-pow` | ∀ k ∈ Fin 4，`alphaPow k` 就是 α 的自然数幂 `gf9-pow α k` | `GF9.gf9-pow` / `*gf9-assoc` / `*gf9-identityʳ` |
+| M8 | ★ `c4-even` | ∀ m k，σ^(2m) 在 C₄ 上是恒等：`frobIter9 (m + m) (alphaPow k) ≡ alphaPow k` | M1 `frobIter9-period` |
+| M8 | ★ `c4-odd` | ∀ m k，σ^(2m+1) 在 C₄ 上是取逆：`frobIter9 (suc (m + m)) (alphaPow k) ≡ alphaPow (inv4 k)` | ★ `c4-even` + `GF9FrobeniusC4.frob9-c4-action` |
+| M8 | `c4-sigma` | n = 1 时与 `frob9-c4-action` 逐字一致（桥的两头说的是同一件事） | `frob9-c4-action` |
+| M8 | `c4-odd-inverse` / `c4-even-square` | x ∈ C₄：x·σ^(2m+1)(x) = 1；x·σ^(2m)(x) = x·x | ★ `c4-odd` / `c4-even` + `frob9-c4-inverse` |
+| M9 | `frob27-iter` | 状态层的 n 次 Frobenius（迭代 `Transition27.frob27`） | `Transition27.frob27` |
+| M9 | ★ `frob27-iter-toGF` | ∀ n s，`st27-toGF (frob27-iter n s) ≡ frobIter n (st27-toGF s)` | `Transition27.frob27-toGF`；M1 `frobIter` |
+| M9 | `frob27-iter-add` | `frob27-iter (m + n) s ≡ frob27-iter m (frob27-iter n s)`（状态层自己归纳，不经桥） | |
+| M9 | ★ `frob27-iter-period` | `frob27-iter (n + 3) s ≡ frob27-iter n s`——经桥继承 M1 的周期 3 | ★ `frob27-iter-toGF` + M1 `frobIter-period-add` + `TransInv27.st27-toGF-inj` |
+
+**证法**：M8 的 `c4-even` 对 m 归纳，每一步用 M1 的周期 2；`c4-odd` 是 `c4-even` 外面套一层 σ 再接既有的 `frob9-c4-action`。
+M9 的桥对 n 归纳：`frob27-iter (suc n) s = frob27 (frob27-iter n s)`，用既有的 `frob27-toGF` 把 `frob27` 换成域元素层的 `frobenius`。
+周期推论把两边的 `st27-toGF` 用桥换掉，剩下 M1 的 `frobIter-period-add`，再用既有的单射 `st27-toGF-inj` 去掉 `st27-toGF`。
+两座桥都不新增数学：每一条都是既有单步件的结论按 n 迭代，或把 M1 的定理搬到另一层。
+探针记录（不入库）：`frob27-iter-period` 不走桥也有一行证明——`trans (frob27-iter-add n 3 s) (cong (frob27-iter n) (frob27³ s))`，
+2026-12-20 在一次性探针里过内核 rc=0。模块里保留走桥的证明，那一行没有进库。
+
+**验收读数**（`engineering/kernel_checks/`）：
+
+- M8 / M9：都是 `exit=0`，自身警告 0；postulate 0 / REWRITE 规则 0 / 洞 0。
+- `CheckMethodChain.agda`（重生成，941 行）：九个模块 109 条顶层签名逐字重述（M8 6 条、M9 4 条）+ Newton 抽象部分在 ℤ 上的 2 条转写；
+  闭读数 99 条（新增 13 条：C₄ 的幂表、σ² 与 σ³ 在 α 上的闭值、`frobIter9 1` 与 `frob9-c4-action` 的一致、代数形式两条；
+  状态层迭代在 `gfTo-st27 G27.alpha` 上的桥、闭值、周期、复合、一步）；闭包见证 12 条（新增 `clos-c4` = `C4B.c4-odd`、`clos-state` = `FB.frob27-iter-toGF`）；
+  `ALL_PASS`，`exit=0`，自身警告 0。
+- 负对照 31 份全部被拒（原 26 份 + 5 份：`NegC4Even` / `NegC4Odd` / `NegC4OddInverse` / `NegS27Bridge` / `NegS27Period`）：
+  每份 rc = 42、恰好一个 error 块、名字是 `UnequalTerms`、NotInScope 0、落在篡改点那一行（读数模块头多了 6 行 import，篡改点从第 37 行移到第 43 行）。
+  五份的错陈述都确实为假（理由写在生成器 `NEG_WHY`，镜像断言在 `check_neg_values`）。
+- 闭包实测 20 / 20（`measure_closure.py`，判据 R18–R20 写在跑之前）：M8 的闭包 191 个节点 / 342 条边、6 个 Sovereign 模块；
+  M9 的闭包 265 个节点 / 494 条边、23 个 Sovereign 模块；两者的 Sovereign 模块全部 0 postulate / 0 条 REWRITE 规则（R18 / R19，读源文件核）；
+  M9 的闭包不含 `Logic.Group81`；两座桥都不接本征值层，且是单向的——M1 / M4 / M7 的闭包不含 M8 / M9（R20）。
+- 重名扫描：M8 / M9 共 10 条签名，与库内 1188 个 `.agda` 文件完全相同的 0 条。
+- 生成器：镜像新增 C₄ 幂表 / `inv4` / 状态层 Frobenius，全枚举核对（C₄ 的四个元素 × n ≤ 7 的奇偶作用；全部 27 个状态 × n ≤ 5 的桥与周期）；
+  生成器回归 `unittest` 5 个 OK。
+- 全套回归（工作区）：`unittest` 282 个 OK（跳过 16；第一次跑有 1 个失败，见「更正」⑦，恢复可执行位后重跑）；RH 链门禁 42 个模块全部 exit=0；
+  `CheckWitnessAudit` / `CheckMethodChain` 均 `ALL_PASS`。
+
+**提交树自洽性**（`git checkout-index` 导出暂存内容后单独编译，2026-12-20 实测；导出树里没有 witness 审计批的任何文件）：
+
+- 冷编译 rc=0、自身警告 0。M8：闭包全冷 3.3 秒 / 632 MB（6 个库内模块全部现编），只编自己 1.65 秒 / 493 MB。
+  M9：闭包全冷 48.1 秒 / 1.58 GB（19 个库内模块现编，另 4 个已随 M8 编过；重头是 `TransInv27` 带进来的模块，见「更正」①），只编自己 2.65 秒 / 686 MB。
+- 被桥接的 M1 / `Transition27` / `State27` 与本征值层的 M7：rc=0。`CheckMethodChain` exit=0、自身警告 0、`ALL_PASS`；负对照 31 / 31 被拒；
+  生成器核对 CLEAN（条目 99、负对照 31）；生成器回归 5 个 OK；闭包实测 20 / 20；RH 链门禁全部 exit=0、零 postulate / hole；
+  导出树里的全套 `unittest` 259 个 OK（跳过 16；比工作区少的 23 个属于审计批的三个未提交测试文件）。
+- `CheckWitnessAudit.agda` 属于 witness 审计批、未提交，不在导出树里——那一份检查件只有上面「工作区」一行里的读数。
+
+**更正（本批抓到的）**：
+
+- ① **草稿里重复实现了库内已有的引理**：探针草稿自己写了一条 `st27-toGF` 单射（三行）。写进仓库之前按「写新件前三步前置」全库检索，
+  发现 `Logic/TransInv27.agda` 已有 `st27-toGF-inj`——删掉草稿那条，改成复用。代价是状态层桥的闭包从 11 个模块变成 23 个
+  （仍 0 postulate / 0 条规则，不含 `Group81`），闭包全冷编译 48 秒、峰值 1.6 GB——多出来的是 `TransInv27` 经 `Logic.Rel27Count` 带进的
+  `LinearAlgebra.TensorRank*` / `Matrix2` / `StrassenGF3` / `Synthesis.NumberTheory.HammingMetric` 等 12 个模块。
+  按「库内已有的件先复用、不另写一份」的规矩选了复用；如果更想要小闭包，改回模块内三行自证即可（那一版探针过过内核，闭包 11 个模块；
+  它的闭包全冷编译时间没有量），留用户定。
+- ② **草稿头注里一句错话没有写进去**：准备写「状态层没有加法与乘法」，核对后发现不对——加法在 `TransInv27`（`add27`），
+  `frob27` 对加法的线性在 `FrobInv27`（`frob27-add`）。改写成「这些件本模块都没有搬成按自然数迭代的版本」。
+- ③ 生成器读数里把状态 `S27.gfTo-st27 G27.alpha` 当实参用、没加括号，检查件编译报 `UnequalTypes`（被拆成两个实参）；给字面量整体加括号后 `ALL_PASS`。
+  坑清单里早有这一条（实参位置上的函数应用加括号）。
+- ④ GF(9) 桥的探针第一版有两处编不过：`Fin` 的 `zero` / `suc` 没有 import（`ConstructorPatternInWrongDatatype`）；`c4-odd-inverse` 少接一步
+  `sym (frob9-c4-action k)`（`UnequalTerms`）。都在探针阶段改掉，没有进仓库。
+- ⑤ 生成器在 `--write-neg` 那一次会先报一个随即被写掉的 `NEG_SET_MISMATCH`（集合比对写在了写文件之前）——把比对挪到写之后。
+- ⑥ 生成器头注里「五个模块」的说法从 M6 起就没更新过——改成「九个模块」。
+- ⑦ **补丁脚本丢了可执行位**：打补丁的脚本用「写临时文件再改名」的方式保存，`measure_closure.py` 从 755 变成 644。
+  生成器回归测试 `test_5`（跑器与闭包脚本必须可执行）在全套 `unittest` 里把它拦下；`chmod 755` 恢复后 5 个 OK，与 HEAD 相比没有权限位变化。
+
+**没做 / 边界**：
+
+- 接 `Group81.frobPow` 的桥不做（用户裁决，债务见 §四十五）；`frob27-iter` 与 `frobPow` 的一致性没有定理。
+- 状态层的加法与 `frob27` 对它的线性（`TransInv27.add27`、`FrobInv27.frob27-add`）没有「按自然数迭代」的版本；M1 的保加法 / 保乘法
+  （`frobIter-add` / `frobIter-mul`）因此没有状态层的对应件。
+- M8 只对 C₄ 的四个元素陈述；GF(9) 一般元素上 σⁿ 的性质都在 M1，M8 不重复。
+- M1 自己的头注仍写「与 `Logic.Group81.frobPow`、`Algebra.GF9FrobeniusC4.alphaPow` 之间本模块不提供桥」——仍然准确（桥在 M8 / M9，M1 不 import 它们）；
+  为了不重编 M1 的全部依赖者，没有去改 M1 的头注指向新桥。
+- M1 与 M4 之间仍然没有桥（规范 v7.0 §2.3 禁止；R8 / R12 / R20 实测）。
+- `Logic/FrobIterBridge27.agda` 的命名与路径没有过结构 lint（本机没有 math-proof preset）。
+- `--safe` 不可达（传染）。
+
+**台账登记待 Linux 机（本机没有 `proof_dag`）**：按上面「进内核的定理」逐行取（模块 / 符号 / 命题）。
+
+**纪律台账**（2026-12-20）：「先量后写」本批做到了流程（探针 → 报估量 → 入库），但行数估低 45%：报估量时没有量手边草稿的行数，
+头注与代码各估各的、代码那一半凭印象。以后报行数估量前先量草稿（`wc -l`），估量里写明草稿行数加预计的头注行数。
+
+**债务台账**：§四十五 的三条仍然有效，本批没有新增。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量七个新模块的传递闭包。
+"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量九个新模块的传递闭包。
 
 ## 为什么要量
 验收项「依赖闭包须包含被桥接的对象」不能靠读 import 行（import 行只说直接依赖, 不说传递闭包,
@@ -24,6 +24,13 @@
            M3 只带 Eisenstein, NoNormT0Even 自包含, Gaussian 只带 stdlib。）
   R17    EigenPowerNorm（M7）闭包里的 Sovereign 模块恰好是 M4 的闭包（加它自己）——推广不引入新的库内依赖
          （写在跑之前: M7 import 的 M2 / M3 / M4 / BSD_L3 / WeilRigidity / NoNormT0Even 都已在 M4 的闭包里。）
+  R18    FrobIterC4（M8, GF(9) 桥）的闭包含 FrobeniusIter（M1）、GF9、Algebra.GF9FrobeniusC4;
+         闭包里的 Sovereign 模块全部 0 postulate / 0 条 REWRITE 规则
+  R19    FrobIterBridge27（M9, 状态层干净桥）的闭包含 FrobeniusIter（M1）、GF27、Logic.State27、Logic.Transition27、
+         Logic.TransInv27（st27-toGF-inj）; 不含 Logic.Group81; 闭包里的 Sovereign 模块全部 0 postulate / 0 条 REWRITE 规则
+         （R18 / R19 写在跑之前: 静态 import 走查给 M8 = 6 个、M9 = 23 个 Sovereign 模块, 都是 0 / 0。）
+  R20    两座桥都不接本征值层, 且是单向的: M8 / M9 的闭包不含 WitnessViaFrobenius / EigenPowerNorm / WeilRigidity / BSD_L3;
+         M1 / M4 / M7 的闭包不含 M8 / M9
   （「依赖」= 闭包去掉根模块自己。2026-12-20 第一次跑时这两条按「闭包」字面写, 把根本身数了进去, 报了 FAIL;
     改的是判据的措辞, 不是依赖集合。）
 
@@ -52,6 +59,8 @@ M4 = "Sovereign.Application.Problems.RH.WitnessViaFrobenius"
 M5 = "Sovereign.Application.Problems.RH.BoundaryFrobenius"
 M6 = "Sovereign.Application.Problems.RH.BoundarySquare"
 M7 = "Sovereign.Application.Problems.RH.EigenPowerNorm"
+M8 = "Sovereign.Algebra.FieldTower.FrobIterC4"
+M9 = "Sovereign.Logic.FrobIterBridge27"
 GAUSS = "Sovereign.Foundation.Gaussian"
 N0G = "Sovereign.Application.Problems.RH.NoNormT0General"
 BSD = "Sovereign.Application.Problems.BSD.BSD_L3"
@@ -61,6 +70,11 @@ WEIL = "Sovereign.Application.Problems.RH.WeilRigidity"
 NONORM = "Sovereign.Application.Problems.RH.NoNormT0Even"
 GF27 = "Sovereign.Algebra.FieldTower.GF27"
 GF9 = "Sovereign.Algebra.FieldTower.GF9"
+C4MOD = "Sovereign.Algebra.GF9FrobeniusC4"
+S27 = "Sovereign.Logic.State27"
+T27 = "Sovereign.Logic.Transition27"
+TI27 = "Sovereign.Logic.TransInv27"
+G81 = "Sovereign.Logic.Group81"
 
 NODE = re.compile(r'^\s*(m\d+)\[label="([^"]+)"\];')
 EDGE = re.compile(r"^\s*(m\d+)\s*->\s*(m\d+)")
@@ -111,9 +125,22 @@ def closure(succ, root):
     return seen
 
 
+
+def unclean(mods):
+    """闭包里带 postulate 或 REWRITE 规则的 Sovereign 模块（读源文件; 注释行不算）。"""
+    bad = []
+    for m in sorted(mods):
+        p = os.path.join(ROOT, "src", *m.split(".")) + ".agda"
+        code = "\n".join(l for l in open(p, encoding="utf-8").read().split("\n")
+                         if not l.lstrip().startswith("--"))
+        if re.search(r"(?m)^\s*postulate\b", code) or re.search(r"(?m)^\s*\{-#\s*REWRITE\b", code):
+            bad.append(m)
+    return bad
+
+
 def main():
     res = {}
-    for mod in (M1, M2, M3, M4, M5, M6, M7):
+    for mod in (M1, M2, M3, M4, M5, M6, M7, M8, M9):
         succ, n, e, wall = graph(mod)
         res[mod] = closure(succ, mod)
         sov = sorted(v for v in res[mod] if v.startswith("Sovereign."))
@@ -146,6 +173,16 @@ def main():
         ("R16 M6 闭包不含 FrobeniusIter / GF27 / GF9", all(v not in c[M6] for v in (M1, GF27, GF9))),
         ("R17 M7 闭包里的 Sovereign 模块 = M4 的闭包 + 自己（推广不引入新的库内依赖）",
          c[M7] - {M7} == c[M4]),
+        ("R18 M8（GF(9) 桥）闭包含 FrobeniusIter / GF9 / GF9FrobeniusC4; 闭包里的 Sovereign 模块全部 0 postulate / 0 条 REWRITE 规则",
+         all(v in c[M8] for v in (M1, GF9, C4MOD))
+         and not unclean(v for v in c[M8] if v.startswith("Sovereign."))),
+        ("R19 M9（状态层干净桥）闭包含 FrobeniusIter / GF27 / State27 / Transition27 / TransInv27, 不含 Group81;"
+         " 闭包里的 Sovereign 模块全部 0 postulate / 0 条 REWRITE 规则",
+         all(v in c[M9] for v in (M1, GF27, S27, T27, TI27)) and G81 not in c[M9]
+         and not unclean(v for v in c[M9] if v.startswith("Sovereign."))),
+        ("R20 两座桥不接本征值层且是单向的: M8 / M9 闭包不含 M4 / M7 / WeilRigidity / BSD_L3; M1 / M4 / M7 闭包不含 M8 / M9",
+         all(v not in c[x] for x in (M8, M9) for v in (M4, M7, WEIL, BSD))
+         and all(v not in c[x] for x in (M1, M4, M7) for v in (M8, M9))),
     ]
     bad = [name for name, ok in checks if not ok]
     for name, ok in checks:

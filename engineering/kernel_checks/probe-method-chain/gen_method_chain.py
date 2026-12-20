@@ -6,7 +6,7 @@
   --write-neg     neg/Neg*.agda（run_neg_controls.py 按事先定死的判据逐份判）
   都不给时只核对: 盘上文件与本脚本重新生成的逐字相同（退出码 0 = 相同）。
 
-## 链是什么（五个模块, 都是 2026-12-20 新建的）
+## 链是什么（九个模块, 都是 2026-12-20 新建的）
   M1 Algebra/FieldTower/FrobeniusIter          域元素层 σⁿ（GF(27) 周期 3、GF(9) 周期 2）
   M2 Algebra/RingTheory/NewtonIdentity          抽象交换环上的两根牛顿恒等式 + ℤ 实例
   M3 Algebra/RingTheory/DiscriminantMatch       t² + 3s² = 4q ⟺ Δ = −3s² ⟺ Z[ω] 元素
@@ -16,6 +16,10 @@
                                                 （2026-12-20 第二批, P0; 复用 M4 / M5 / M3 与 Foundation/Gaussian）
   M7 Application/Problems/RH/EigenPowerNorm      本征值幂的推广: E2 / E6 / E2-9 在一切 n 上的迹递推与范数恒等式
                                                 （2026-12-20 第二批, P1a; 不改 M4）
+  M8 Algebra/FieldTower/FrobIterC4          GF(9) 桥: frobIter9 落到 C₄ = ⟨α⟩ 上, 偶数次恒等、奇数次取逆
+                                                （2026-12-20 第三批, P1b; 接 M1 与 Algebra/GF9FrobeniusC4）
+  M9 Logic/FrobIterBridge27                  状态层干净桥: frob27-iter 经 st27-toGF 就是 frobIter, 周期 3
+                                                （2026-12-20 第三批, P1b; 不 import Group81）
   M1 与 M4 互不 import（域元素层与本征值层之间库内没有桥, 规范也禁止）。
 
 ## 检查件做什么（三件事, 与其它检查件相同: 重述签名、内核读数、负对照）
@@ -62,7 +66,7 @@ def src(root, mod):
     return os.path.join(root, "src", *mod.split(".")) + ".agda"
 
 
-# 五个模块与其要重述的顶层签名（★ 定理与它们直接依赖的定义）
+# 九个模块与其要重述的顶层签名（★ 定理与它们直接依赖的定义）
 MODULES = [
     ("Sovereign.Algebra.FieldTower.FrobeniusIter", "FrobIter", [
         "pow27", "pow27-add", "frobIter", "frobIter-char", "frobIter-add", "frobIter-mul", "frobIter-comp",
@@ -92,6 +96,10 @@ MODULES = [
         "ep-norm-pow-E2", "ep-norm-pow-E6", "ep-norm-pow-E2-9", "ep-weil-norm-gen", "ep-witness-from-norm",
         "ep-weil-norm-E2", "ep-weil-norm-E6", "ep-weil-norm-E2-9", "ep-alpha-E6-sq", "ep-alpha-E6-cube",
         "ep-alpha-E2-sq-unit"]),
+    ("Sovereign.Algebra.FieldTower.FrobIterC4", "FrobIterC4", [
+        "c4-alphaPow-pow", "c4-even", "c4-odd", "c4-sigma", "c4-odd-inverse", "c4-even-square"]),
+    ("Sovereign.Logic.FrobIterBridge27", "FrobIterB27", [
+        "frob27-iter", "frob27-iter-toGF", "frob27-iter-add", "frob27-iter-period"]),
 ]
 
 # 只引用、不修改的既有件：它们的定义形状一变，镜像就失配，生成器中止。
@@ -180,6 +188,39 @@ GUARDS["Sovereign.Application.Problems.RH.EigenPowerNorm"] = [
     "ep-norm-pow3 α h n =",
     "ep-weil-norm-gen α q t s hn ht hs =",
     "ep-alpha-E2-sq-unit = refl"]
+
+# 第三批（2026-12-20）: P1b 的两座桥与它们接的既有件
+GUARDS["Sovereign.Algebra.GF9FrobeniusC4"] = [
+    'alphaPow zero                = gf9-one',
+    'alphaPow (suc (suc (suc zero))) = (alpha *gf9 alpha) *gf9 alpha',
+    'inv4 zero                       = zero',
+    'inv4 (suc zero)                 = suc (suc (suc zero))',
+    'frob9-c4-action : ∀ k → galoisConjugate (alphaPow k) ≡ alphaPow (inv4 k)',
+    'frob9-c4-inverse : ∀ k → alphaPow k *gf9 galoisConjugate (alphaPow k) ≡ gf9-one']
+GUARDS["Sovereign.Logic.State27"] = [
+    'st27-toGF (a , b , c) = (fin3ToTrit a , fin3ToTrit b , fin3ToTrit c)',
+    'gfTo-st27 (a , b , c) = (tritToFin3 a , tritToFin3 b , tritToFin3 c)',
+    'gfTo-st27-toGF : ∀ s → gfTo-st27 (st27-toGF s) ≡ s']
+GUARDS["Sovereign.Logic.Transition27"] = [
+    'frob27 s = gfTo-st27 (frobenius (st27-toGF s))',
+    'frob27-toGF : ∀ s → st27-toGF (frob27 s) ≡ frobenius (st27-toGF s)',
+    'frob27³ : ∀ s → frob27 (frob27 (frob27 s)) ≡ s']
+GUARDS["Sovereign.Logic.TransInv27"] = [
+    'st27-toGF-inj : ∀ s t → st27-toGF s ≡ st27-toGF t → s ≡ t']
+GUARDS["Sovereign.Algebra.FieldTower.FrobIterC4"] = [
+    'c4-alphaPow-pow (suc (suc (suc zero))) =',
+    'c4-even (suc m) k =',
+    'c4-odd m k = trans (cong G9.galoisConjugate (c4-even m k)) (C4.frob9-c4-action k)',
+    'c4-sigma k = C4.frob9-c4-action k',
+    'c4-odd-inverse m k =',
+    'c4-even-square m k = cong (λ z → C4.alphaPow k G9.*gf9 z) (c4-even m k)']
+GUARDS["Sovereign.Logic.FrobIterBridge27"] = [
+    'frob27-iter zero s = s',
+    'frob27-iter (suc n) s = T.frob27 (frob27-iter n s)',
+    'frob27-iter-toGF (suc n) s =',
+    'frob27-iter-add (suc m) n s = cong T.frob27 (frob27-iter-add m n s)',
+    'frob27-iter-period n s =',
+    'TI.st27-toGF-inj (frob27-iter (n + 3) s) (frob27-iter n s)']
 
 
 def check_mirror(root):
@@ -305,11 +346,37 @@ def it(f, x, n):
     return x
 
 
+
+def f3_to_tr(k):                    # Base.fin3ToTrit（Trit 的下标 0 / 1 / 2 = T₀ / T₁ / T₂）
+    return k
+
+
+def tr_to_f3(k):                    # Base.tritToFin3
+    return k
+
+
+def st27_toGF(x):                   # Logic.State27.st27-toGF（三元组逐坐标换编码; 镜像里两种编码同为 0/1/2）
+    return tuple(f3_to_tr(v) for v in x)
+
+
+def gfTo_st27(x):                   # Logic.State27.gfTo-st27
+    return tuple(tr_to_f3(v) for v in x)
+
+
+def frob27_state(x):                # Logic.Transition27.frob27 = gfTo-st27 ∘ frobenius ∘ st27-toGF
+    return gfTo_st27(frob27(st27_toGF(x)))
+
+
+def inv4(k):                        # Algebra.GF9FrobeniusC4.inv4（k ↦ −k mod 4）
+    return (-k) % 4
+
+
 E27 = [(a, b, c) for a in range(3) for b in range(3) for c in range(3)]
 E9 = [(a, b) for a in range(3) for b in range(3)]
 PI = (1, 2)                        # WeilRigidity.alpha-E1 = eis (+ 1) (+ 2)
 ALPHA27 = (0, 1, 0)                # GF27.alpha
 ALPHA9 = (0, 1)                    # GF9.alpha
+C4TAB = [powf(mul9, (1, 0), ALPHA9, k) for k in range(4)]   # Algebra.GF9FrobeniusC4.alphaPow（C₄ 的幂表）
 
 
 def check_identities():
@@ -365,10 +432,31 @@ def check_identities():
     assert e_norm(PI) == 3 and e_trace(PI) == 0
 
 
+    # M8: alphaPow k = αᵏ（k = 0 … 3）; σⁿ 在 C₄ 上: n 偶 = 恒等, n 奇 = 取逆; x·σ^(奇)(x) = 1, x·σ^(偶)(x) = x²
+    assert C4TAB == [(1, 0), ALPHA9, mul9(ALPHA9, ALPHA9), mul9(mul9(ALPHA9, ALPHA9), ALPHA9)]
+    for k in range(4):
+        for n in range(8):
+            assert it(frob9, C4TAB[k], n) == C4TAB[k if n % 2 == 0 else inv4(k)], (k, n)
+        assert mul9(C4TAB[k], it(frob9, C4TAB[k], 3)) == (1, 0)
+        assert mul9(C4TAB[k], it(frob9, C4TAB[k], 4)) == mul9(C4TAB[k], C4TAB[k])
+    # M9: 状态层迭代 = 域元素层迭代（经 st27-toGF, 全部 27 个状态）; 周期 3
+    for x in E27:
+        for n in range(6):
+            assert it(frob27_state, x, n) == it(frob27, x, n), (n, x)
+            assert it(frob27_state, x, n + 3) == it(frob27_state, x, n), (n, x)
+    assert it(frob27_state, ALPHA27, 2) != ALPHA27 and frob27_state(ALPHA27) != ALPHA27
+
+
 # ---------------------------------------------------------------- Agda 字面量
 def nat(n):
     """stdlib ℕ 的字面量（suc / zero）。"""
     return "zero" if n == 0 else "(suc " + nat(n - 1) + ")"      # n ≥ 1 一律加括号（实参位置）
+
+
+
+def fin(n):
+    """Fin 的字面量（检查件里 Fin 的构造子叫 fzero / fsuc; 每层加括号）。"""
+    return "fzero" if n == 0 else "(fsuc " + fin(n - 1) + ")"
 
 
 def lit(z):
@@ -417,6 +505,12 @@ import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
 import Sovereign.Foundation.Gaussian as GI
 import Sovereign.Application.Problems.RH.BoundarySquare as S
 import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
+open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
+import Sovereign.Algebra.GF9FrobeniusC4 as C4
+import Sovereign.Logic.State27 as S27
+import Sovereign.Logic.Transition27 as T27
+import Sovereign.Algebra.FieldTower.FrobIterC4 as C4B
+import Sovereign.Logic.FrobIterBridge27 as FB
 one two three four six seven : ℕ
 one = suc zero
 two = suc one
@@ -602,6 +696,39 @@ def readings():
     add(("chk-ep-E6-cube", "WR.alpha-E6 E.*ᵉ WR.alpha-E6 E.*ᵉ WR.alpha-E6 ≡ E.eis (ℤm.+ 3) (ℤm.+ 6)", "EP.ep-alpha-E6-cube"))
     add(("chk-ep-E2-sq-unit", "WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)",
          "EP.ep-alpha-E2-sq-unit"))
+    # ---- M8（FrobIterC4）: C₄ 的幂表、σⁿ 在 α 上的作用
+    k1, k2, k3 = fin(1), fin(2), fin(3)                          # Fin 4 的字面量
+    assert C4TAB[2] == mul9(ALPHA9, ALPHA9)
+    add(("chk-c4-pow-2", "C4.alphaPow %s ≡ G9.gf9-pow G9.alpha two" % k2, "C4B.c4-alphaPow-pow %s" % k2))
+    assert it(frob9, ALPHA9, 2) == ALPHA9
+    add(("chk-c4-even-2", "F.frobIter9 two (C4.alphaPow %s) ≡ C4.alphaPow %s" % (k1, k1), "C4B.c4-even one %s" % k1))
+    assert it(frob9, ALPHA9, 3) == C4TAB[3] == (0, 2)
+    add(("chk-c4-odd-3", "F.frobIter9 three (C4.alphaPow %s) ≡ C4.alphaPow %s" % (k1, k3), "C4B.c4-odd one %s" % k1))
+    add(("chk-c4-odd-3-closed", "F.frobIter9 three (C4.alphaPow %s) ≡ %s" % (k1, t9(it(frob9, ALPHA9, 3))),
+         "trans (C4B.c4-odd one %s) refl" % k1))
+    add(("chk-c4-sigma", "F.frobIter9 one (C4.alphaPow %s) ≡ C4.alphaPow %s" % (k1, k3), "C4B.c4-sigma %s" % k1))
+    assert mul9(ALPHA9, it(frob9, ALPHA9, 3)) == (1, 0)
+    add(("chk-c4-odd-inverse", "C4.alphaPow %s G9.*gf9 F.frobIter9 three (C4.alphaPow %s) ≡ G9.gf9-one" % (k1, k1),
+         "C4B.c4-odd-inverse one %s" % k1))
+    assert mul9(ALPHA9, it(frob9, ALPHA9, 2)) == mul9(ALPHA9, ALPHA9)
+    add(("chk-c4-even-square",
+         "C4.alphaPow %s G9.*gf9 F.frobIter9 two (C4.alphaPow %s) ≡ C4.alphaPow %s G9.*gf9 C4.alphaPow %s" % (k1, k1, k1, k1),
+         "C4B.c4-even-square one %s" % k1))
+    # ---- M9（FrobIterBridge27）: 状态层上的一个非不动点 α（带括号: 实参位置上的函数应用）
+    sA = "(S27.gfTo-st27 G27.alpha)"
+    assert it(frob27, ALPHA27, 2) != it(frob27, ALPHA27, 1) != ALPHA27
+    add(("chk-s27-bridge-2", "S27.st27-toGF (FB.frob27-iter two %s) ≡ F.frobIter two G27.alpha" % sA,
+         "FB.frob27-iter-toGF two %s" % sA))
+    assert it(frob27_state, ALPHA27, 2) == it(frob27, ALPHA27, 2)
+    add(("chk-s27-bridge-2-closed", "S27.st27-toGF (FB.frob27-iter two %s) ≡ %s" % (sA, t27(it(frob27, ALPHA27, 2))),
+         "trans (FB.frob27-iter-toGF two %s) refl" % sA))
+    assert it(frob27_state, ALPHA27, 3) == ALPHA27
+    add(("chk-s27-period-0", "FB.frob27-iter three %s ≡ %s" % (sA, sA), "FB.frob27-iter-period zero %s" % sA))
+    add(("chk-s27-period-4", "FB.frob27-iter (four + 3) %s ≡ FB.frob27-iter four %s" % (sA, sA),
+         "FB.frob27-iter-period four %s" % sA))
+    add(("chk-s27-add", "FB.frob27-iter (two + three) %s ≡ FB.frob27-iter two (FB.frob27-iter three %s)" % (sA, sA),
+         "FB.frob27-iter-add two three %s" % sA))
+    add(("chk-s27-iter-1", "FB.frob27-iter one %s ≡ T27.frob27 %s" % (sA, sA), "refl"))
     return R
 
 
@@ -633,6 +760,11 @@ NEGATIVES = [
     ("NegNormE29Exp", "chk-ep-norm-E2-9-2", "ℤm.+ 81", "ℤm.+ 9"),
     ("NegWitnessE29Norm", "chk-ep-witness-E2-9", "ℤm.+ 9", "ℤm.+ 3"),
     ("NegAlphaE6Cube", "chk-ep-E6-cube", "E.eis (ℤm.+ 3) (ℤm.+ 6)", "E.eis (ℤm.+ 6) (ℤm.+ 3)"),
+    ("NegC4Even", "chk-c4-even-2", "≡ C4.alphaPow (fsuc fzero)", "≡ C4.alphaPow fzero"),
+    ("NegC4Odd", "chk-c4-odd-3", "≡ C4.alphaPow (fsuc (fsuc (fsuc fzero)))", "≡ C4.alphaPow (fsuc fzero)"),
+    ("NegC4OddInverse", "chk-c4-odd-inverse", "G9.gf9-one", "G9.gf9-zero"),
+    ("NegS27Bridge", "chk-s27-bridge-2", "F.frobIter two", "F.frobIter one"),
+    ("NegS27Period", "chk-s27-period-0", "FB.frob27-iter three", "FB.frob27-iter two"),
 ]
 
 # 错值在数学上确实为假——每条一句可核的理由（镜像断言在 build_negs 里）。
@@ -663,6 +795,11 @@ NEG_WHY = {
     "NegNormE29Exp": "N((3 + 3ω)²) = 9² = 81, 不是 9",
     "NegWitnessE29Norm": "3 + 3ω 的范数是 9: 3² + 3·3² = 36 = 4·9, 不是 4·3",
     "NegAlphaE6Cube": "(2 + ω)³ = 3 + 6ω, 不是 6 + 3ω",
+    "NegC4Even": "σ² = id: σ²(α) = α, 不是 1（alphaPow 0）",
+    "NegC4Odd": "σ³ = σ: σ³(α) = α³ = −α, 不是 α",
+    "NegC4OddInverse": "α ≠ 0 且 α³ ≠ 0, 乘积不是 0",
+    "NegS27Bridge": "两次迭代是 σ²(α), 不是 σ(α)（σ(α) ≠ α, σ³ = id）",
+    "NegS27Period": "周期是 3 不是 2: σ²(α) ≠ α",
 }
 
 
@@ -695,6 +832,11 @@ def check_neg_values():
     assert e_norm(e_pow(2, (3, 3))) == 81 != 9                    # NegNormE29Exp
     assert 3 * 3 + 3 * (3 * 3) == 36 != 12                        # NegWitnessE29Norm
     assert e_mul(e_mul((2, 1), (2, 1)), (2, 1)) == (3, 6) != (6, 3)  # NegAlphaE6Cube
+    assert it(frob9, ALPHA9, 2) == ALPHA9 != C4TAB[0] == (1, 0)    # NegC4Even
+    assert it(frob9, ALPHA9, 3) == C4TAB[3] != ALPHA9               # NegC4Odd
+    assert mul9(ALPHA9, it(frob9, ALPHA9, 3)) == (1, 0) != (0, 0)   # NegC4OddInverse
+    assert it(frob27, ALPHA27, 2) != it(frob27, ALPHA27, 1)         # NegS27Bridge
+    assert it(frob27_state, ALPHA27, 2) != ALPHA27                  # NegS27Period
 
 
 def signature(text, name):
@@ -774,6 +916,11 @@ clos-square-gauss = S.square-in-Gaussian
 clos-eigen : (∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s →
               t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n)))
 clos-eigen = EP.ep-weil-norm-E2-9
+-- 两座桥（接 M1）: 类型里同时出现 M1 的迭代与被桥接的对象
+clos-c4 : (∀ m k → F.frobIter9 (suc (m + m)) (C4.alphaPow k) ≡ C4.alphaPow (C4.inv4 k))
+clos-c4 = C4B.c4-odd
+clos-state : (∀ n s → S27.st27-toGF (FB.frob27-iter n s) ≡ F.frobIter n (S27.st27-toGF s))
+clos-state = FB.frob27-iter-toGF
 """
 
 
@@ -783,8 +930,8 @@ def build_check(root):
     R = readings()
     L = [OPTIONS,
          "-- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。",
-         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）七个模块的检查件（%s）。" % DATE,
-         "-- 做三件事: ① 七个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
+         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界 → 本征值幂的推广; 另有两座接 M1 的桥）九个模块的检查件（%s）。" % DATE,
+         "-- 做三件事: ① 九个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
          "--          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。",
          "-- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。",
          "-- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。",
@@ -858,9 +1005,6 @@ def main():
     a = ap.parse_args()
     check = build_check(ROOT)
     negs = build_negs(ROOT)
-    names = sorted(n for n in os.listdir(NEG) if n.startswith("Neg") and n.endswith(".agda")) if os.path.isdir(NEG) else []
-    if set(names) != set(n + ".agda" for n in negs):
-        print("NEG_SET_MISMATCH 盘上 %d 份, 生成器 %d 份" % (len(names), len(negs)))
     ok = True
     if a.write_check:
         write(CHECK, check)
@@ -876,6 +1020,10 @@ def main():
             if not os.path.exists(p) or open(p, encoding="utf-8").read() != t:
                 print("NEG_MISMATCH", n)
                 ok = False
+    # 盘上负对照的集合在写完之后才比（放在写之前的话, --write-neg 那一次会先报一个随即被写掉的不一致）
+    names = sorted(n for n in os.listdir(NEG) if n.startswith("Neg") and n.endswith(".agda")) if os.path.isdir(NEG) else []
+    if set(names) != set(n + ".agda" for n in negs):
+        print("NEG_SET_MISMATCH 盘上 %d 份, 生成器 %d 份" % (len(names), len(negs)))
     if not ok:
         return 1
     print("GEN_METHOD_CHAIN_CLEAN  条目 %d 条, 负对照 %d 份" % (len(readings()), len(negs)))

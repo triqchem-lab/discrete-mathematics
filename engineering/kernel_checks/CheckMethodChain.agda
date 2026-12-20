@@ -1,7 +1,7 @@
 {-# OPTIONS --rewriting --guardedness --cubical -WnoUnsupportedIndexedMatch #-}
 -- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。
--- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）七个模块的检查件（2026-12-20）。
--- 做三件事: ① 七个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
+-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界 → 本征值幂的推广; 另有两座接 M1 的桥）九个模块的检查件（2026-12-20）。
+-- 做三件事: ① 九个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
 --          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。
 -- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。
 -- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。
@@ -455,6 +455,62 @@ module Sig-EigenPow where
   ep-alpha-E2-sq-unit′ = ep-alpha-E2-sq-unit
 
 --------------------------------------------------------------------------------
+-- §A Sovereign.Algebra.FieldTower.FrobIterC4（类型逐字取自库内源文件）
+--------------------------------------------------------------------------------
+module Sig-FrobIterC4 where
+  open import Data.Nat using (ℕ; zero; suc; _+_)
+  open import Data.Nat.Properties using (+-suc)
+  open import Data.Fin using (Fin; zero; suc; toℕ)
+  open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong)
+  import Sovereign.Algebra.FieldTower.GF9 as G9
+  import Sovereign.Algebra.FieldTower.FrobeniusIter as F
+  import Sovereign.Algebra.GF9FrobeniusC4 as C4
+  open import Sovereign.Algebra.FieldTower.FrobIterC4
+
+  c4-alphaPow-pow′ : ∀ k → C4.alphaPow k ≡ G9.gf9-pow G9.alpha (toℕ k)
+  c4-alphaPow-pow′ = c4-alphaPow-pow
+
+  c4-even′ : ∀ m k → F.frobIter9 (m + m) (C4.alphaPow k) ≡ C4.alphaPow k
+  c4-even′ = c4-even
+
+  c4-odd′ : ∀ m k → F.frobIter9 (suc (m + m)) (C4.alphaPow k) ≡ C4.alphaPow (C4.inv4 k)
+  c4-odd′ = c4-odd
+
+  c4-sigma′ : ∀ k → F.frobIter9 (suc zero) (C4.alphaPow k) ≡ C4.alphaPow (C4.inv4 k)
+  c4-sigma′ = c4-sigma
+
+  c4-odd-inverse′ : ∀ m k → C4.alphaPow k G9.*gf9 F.frobIter9 (suc (m + m)) (C4.alphaPow k) ≡ G9.gf9-one
+  c4-odd-inverse′ = c4-odd-inverse
+
+  c4-even-square′ : ∀ m k → C4.alphaPow k G9.*gf9 F.frobIter9 (m + m) (C4.alphaPow k) ≡ C4.alphaPow k G9.*gf9 C4.alphaPow k
+  c4-even-square′ = c4-even-square
+
+--------------------------------------------------------------------------------
+-- §A Sovereign.Logic.FrobIterBridge27（类型逐字取自库内源文件）
+--------------------------------------------------------------------------------
+module Sig-FrobIterB27 where
+  open import Data.Nat using (ℕ; zero; suc; _+_)
+  open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong)
+  import Sovereign.Algebra.FieldTower.GF27 as G27
+  import Sovereign.Algebra.FieldTower.FrobeniusIter as F
+  import Sovereign.Logic.State27 as S
+  import Sovereign.Logic.Transition27 as T
+  import Sovereign.Logic.TransInv27 as TI
+  open import Sovereign.Logic.FrobIterBridge27
+
+  frob27-iter′ : ℕ → S.State27 → S.State27
+  frob27-iter′ = frob27-iter
+
+  frob27-iter-toGF′ : ∀ n s → S.st27-toGF (frob27-iter n s) ≡ F.frobIter n (S.st27-toGF s)
+  frob27-iter-toGF′ = frob27-iter-toGF
+
+  frob27-iter-add′ : ∀ m n s → frob27-iter (m + n) s ≡ frob27-iter m (frob27-iter n s)
+  frob27-iter-add′ = frob27-iter-add
+
+  frob27-iter-period′ : ∀ n s → frob27-iter (n + 3) s ≡ frob27-iter n s
+  frob27-iter-period′ = frob27-iter-period
+
+--------------------------------------------------------------------------------
 -- §A 补: NewtonIdentity 的抽象部分在 ℤ 实例上的转写
 --------------------------------------------------------------------------------
   -- 抽象部分（参数化模块 Newton 里）的类型不能逐字重述: 里面的运算符是环包的字段。这里在 ℤ 实例上转写,
@@ -503,6 +559,12 @@ module Readings where
   import Sovereign.Foundation.Gaussian as GI
   import Sovereign.Application.Problems.RH.BoundarySquare as S
   import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
+  open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
+  import Sovereign.Algebra.GF9FrobeniusC4 as C4
+  import Sovereign.Logic.State27 as S27
+  import Sovereign.Logic.Transition27 as T27
+  import Sovereign.Algebra.FieldTower.FrobIterC4 as C4B
+  import Sovereign.Logic.FrobIterBridge27 as FB
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -769,6 +831,45 @@ module Readings where
   chk-ep-E2-sq-unit : WR.alpha-E2 E.*ᵉ WR.alpha-E2 E.*ᵉ E.eis 0ℤ (ℤm.+ 1) ≡ E.eis (ℤm.+ 3) (ℤm.+ 3)
   chk-ep-E2-sq-unit = EP.ep-alpha-E2-sq-unit
 
+  chk-c4-pow-2 : C4.alphaPow (fsuc (fsuc fzero)) ≡ G9.gf9-pow G9.alpha two
+  chk-c4-pow-2 = C4B.c4-alphaPow-pow (fsuc (fsuc fzero))
+
+  chk-c4-even-2 : F.frobIter9 two (C4.alphaPow (fsuc fzero)) ≡ C4.alphaPow (fsuc fzero)
+  chk-c4-even-2 = C4B.c4-even one (fsuc fzero)
+
+  chk-c4-odd-3 : F.frobIter9 three (C4.alphaPow (fsuc fzero)) ≡ C4.alphaPow (fsuc (fsuc (fsuc fzero)))
+  chk-c4-odd-3 = C4B.c4-odd one (fsuc fzero)
+
+  chk-c4-odd-3-closed : F.frobIter9 three (C4.alphaPow (fsuc fzero)) ≡ (T₀ , T₂)
+  chk-c4-odd-3-closed = trans (C4B.c4-odd one (fsuc fzero)) refl
+
+  chk-c4-sigma : F.frobIter9 one (C4.alphaPow (fsuc fzero)) ≡ C4.alphaPow (fsuc (fsuc (fsuc fzero)))
+  chk-c4-sigma = C4B.c4-sigma (fsuc fzero)
+
+  chk-c4-odd-inverse : C4.alphaPow (fsuc fzero) G9.*gf9 F.frobIter9 three (C4.alphaPow (fsuc fzero)) ≡ G9.gf9-one
+  chk-c4-odd-inverse = C4B.c4-odd-inverse one (fsuc fzero)
+
+  chk-c4-even-square : C4.alphaPow (fsuc fzero) G9.*gf9 F.frobIter9 two (C4.alphaPow (fsuc fzero)) ≡ C4.alphaPow (fsuc fzero) G9.*gf9 C4.alphaPow (fsuc fzero)
+  chk-c4-even-square = C4B.c4-even-square one (fsuc fzero)
+
+  chk-s27-bridge-2 : S27.st27-toGF (FB.frob27-iter two (S27.gfTo-st27 G27.alpha)) ≡ F.frobIter two G27.alpha
+  chk-s27-bridge-2 = FB.frob27-iter-toGF two (S27.gfTo-st27 G27.alpha)
+
+  chk-s27-bridge-2-closed : S27.st27-toGF (FB.frob27-iter two (S27.gfTo-st27 G27.alpha)) ≡ (T₁ , T₁ , T₀)
+  chk-s27-bridge-2-closed = trans (FB.frob27-iter-toGF two (S27.gfTo-st27 G27.alpha)) refl
+
+  chk-s27-period-0 : FB.frob27-iter three (S27.gfTo-st27 G27.alpha) ≡ (S27.gfTo-st27 G27.alpha)
+  chk-s27-period-0 = FB.frob27-iter-period zero (S27.gfTo-st27 G27.alpha)
+
+  chk-s27-period-4 : FB.frob27-iter (four + 3) (S27.gfTo-st27 G27.alpha) ≡ FB.frob27-iter four (S27.gfTo-st27 G27.alpha)
+  chk-s27-period-4 = FB.frob27-iter-period four (S27.gfTo-st27 G27.alpha)
+
+  chk-s27-add : FB.frob27-iter (two + three) (S27.gfTo-st27 G27.alpha) ≡ FB.frob27-iter two (FB.frob27-iter three (S27.gfTo-st27 G27.alpha))
+  chk-s27-add = FB.frob27-iter-add two three (S27.gfTo-st27 G27.alpha)
+
+  chk-s27-iter-1 : FB.frob27-iter one (S27.gfTo-st27 G27.alpha) ≡ T27.frob27 (S27.gfTo-st27 G27.alpha)
+  chk-s27-iter-1 = refl
+
 --------------------------------------------------------------------------------
 -- §C 闭包见证
 --------------------------------------------------------------------------------
@@ -797,6 +898,12 @@ module Closure where
   import Sovereign.Foundation.Gaussian as GI
   import Sovereign.Application.Problems.RH.BoundarySquare as S
   import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
+  open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
+  import Sovereign.Algebra.GF9FrobeniusC4 as C4
+  import Sovereign.Logic.State27 as S27
+  import Sovereign.Logic.Transition27 as T27
+  import Sovereign.Algebra.FieldTower.FrobIterC4 as C4B
+  import Sovereign.Logic.FrobIterBridge27 as FB
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -827,3 +934,8 @@ module Closure where
   clos-eigen : (∀ n t s → D.traceᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ t → D.imᵉ (M4.powᵉ n WR.alpha-E2-9) ≡ s →
                 t ℤm.* t ℤm.+ (ℤm.+ 3) ℤm.* (s ℤm.* s) ≡ (ℤm.+ 4) ℤm.* ℤm.+ (pow3 (dub n)))
   clos-eigen = EP.ep-weil-norm-E2-9
+  -- 两座桥（接 M1）: 类型里同时出现 M1 的迭代与被桥接的对象
+  clos-c4 : (∀ m k → F.frobIter9 (suc (m + m)) (C4.alphaPow k) ≡ C4.alphaPow (C4.inv4 k))
+  clos-c4 = C4B.c4-odd
+  clos-state : (∀ n s → S27.st27-toGF (FB.frob27-iter n s) ≡ F.frobIter n (S27.st27-toGF s))
+  clos-state = FB.frob27-iter-toGF

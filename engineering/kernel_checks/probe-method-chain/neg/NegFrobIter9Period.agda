@@ -24,6 +24,12 @@ import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
 import Sovereign.Foundation.Gaussian as GI
 import Sovereign.Application.Problems.RH.BoundarySquare as S
 import Sovereign.Application.Problems.RH.EigenPowerNorm as EP
+open import Data.Fin using (Fin) renaming (zero to fzero; suc to fsuc)
+import Sovereign.Algebra.GF9FrobeniusC4 as C4
+import Sovereign.Logic.State27 as S27
+import Sovereign.Logic.Transition27 as T27
+import Sovereign.Algebra.FieldTower.FrobIterC4 as C4B
+import Sovereign.Logic.FrobIterBridge27 as FB
 one two three four six seven : ℕ
 one = suc zero
 two = suc one
