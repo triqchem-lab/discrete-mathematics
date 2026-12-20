@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量五个新模块的传递闭包。
+"""measure_closure.py — 闭包实测: 在 `agda --dependency-graph` 给出的模块依赖图上, 量六个新模块的传递闭包。
 
 ## 为什么要量
 验收项「依赖闭包须包含被桥接的对象」不能靠读 import 行（import 行只说直接依赖, 不说传递闭包,
@@ -16,6 +16,12 @@
   R12    M1 的闭包不含 WitnessViaFrobenius、Foundation.Eisenstein、RH.WeilRigidity、RH.BSD_L3
   R13    NewtonIdentity（M2）的依赖里没有任何 Sovereign 模块 —— 牛顿恒等式是真在抽象交换环上做的, 不借任何库内具体环
   R14    DiscriminantMatch（M3）依赖里的 Sovereign 模块只有 Foundation.Eisenstein
+  R15    BoundarySquare（M6）的闭包含 WitnessViaFrobenius（M4）、BoundaryFrobenius（M5）、DiscriminantMatch（M3）、
+           Foundation.Gaussian（Z[i]）、Foundation.Eisenstein（Z[ω]）、RH.NoNormT0Even（pow3 / dub）、
+           RH.NoNormT0General（pow3-pos 非零形, M6 的 bsq-pow3-suc 从它推出）
+  R16    M6 的闭包不含域元素层: FrobeniusIter（M1）、GF27、GF9
+         （R15 / R16 写在跑之前: M6 import 的六个模块里没有一个带域元素层——R8 / R10 实测 M4 / M5 不带,
+           M3 只带 Eisenstein, NoNormT0Even 自包含, Gaussian 只带 stdlib。）
   （「依赖」= 闭包去掉根模块自己。2026-12-20 第一次跑时这两条按「闭包」字面写, 把根本身数了进去, 报了 FAIL;
     改的是判据的措辞, 不是依赖集合。）
 
@@ -42,6 +48,9 @@ M2 = "Sovereign.Algebra.RingTheory.NewtonIdentity"
 M3 = "Sovereign.Algebra.RingTheory.DiscriminantMatch"
 M4 = "Sovereign.Application.Problems.RH.WitnessViaFrobenius"
 M5 = "Sovereign.Application.Problems.RH.BoundaryFrobenius"
+M6 = "Sovereign.Application.Problems.RH.BoundarySquare"
+GAUSS = "Sovereign.Foundation.Gaussian"
+N0G = "Sovereign.Application.Problems.RH.NoNormT0General"
 BSD = "Sovereign.Application.Problems.BSD.BSD_L3"
 EIS = "Sovereign.Foundation.Eisenstein"
 WIT = "Sovereign.Application.Problems.RH.Witness"
@@ -101,7 +110,7 @@ def closure(succ, root):
 
 def main():
     res = {}
-    for mod in (M1, M2, M3, M4, M5):
+    for mod in (M1, M2, M3, M4, M5, M6):
         succ, n, e, wall = graph(mod)
         res[mod] = closure(succ, mod)
         sov = sorted(v for v in res[mod] if v.startswith("Sovereign."))
@@ -128,6 +137,10 @@ def main():
          not any(v.startswith("Sovereign.") for v in c[M2] - {M2})),
         ("R14 M3 的依赖里的 Sovereign 模块只有 Eisenstein",
          sorted(v for v in c[M3] - {M3} if v.startswith("Sovereign.")) == [EIS]),
+        ("R15 M6 闭包含 WitnessViaFrobenius / BoundaryFrobenius / DiscriminantMatch / Gaussian / Eisenstein / NoNormT0Even"
+         " / NoNormT0General",
+         all(v in c[M6] for v in (M4, M5, M3, GAUSS, EIS, NONORM, N0G))),
+        ("R16 M6 闭包不含 FrobeniusIter / GF27 / GF9", all(v not in c[M6] for v in (M1, GF27, GF9))),
     ]
     bad = [name for name, ok in checks if not ok]
     for name, ok in checks:

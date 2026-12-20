@@ -73,7 +73,7 @@ class GenMethodChainTest(unittest.TestCase):
     def _tmp_root(self):
         tmp = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp, True)
-        self.assertEqual(copy_into(tmp, self.g), 12)        # 7 个被引用的既有模块 + 5 个新模块
+        self.assertEqual(copy_into(tmp, self.g), 14)        # 8 个被引用的既有模块 + 6 个新模块
         return tmp
 
     def test_3_mirror_guard_aborts_when_definition_changes(self):
@@ -93,7 +93,7 @@ class GenMethodChainTest(unittest.TestCase):
         check = CHECK.read_text(encoding="utf-8")
         items = dict(re.findall(r"^\s*(chk-\S+)\s*:\s*(.+)$", check, re.M))
         negs = g.build_negs(str(ROOT))
-        self.assertEqual(len(negs), 15)
+        self.assertEqual(len(negs), 21)
         self.assertEqual(sorted(pathlib.Path(f).name[:-5] for f in glob.glob(str(PROBE / "neg" / "Neg*.agda"))),
                          sorted(negs))
         for name, text in negs.items():

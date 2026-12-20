@@ -1,7 +1,7 @@
 {-# OPTIONS --rewriting --guardedness --cubical -WnoUnsupportedIndexedMatch #-}
 -- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。
--- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）五个模块的检查件（2026-12-20）。
--- 做三件事: ① 五个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
+-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）六个模块的检查件（2026-12-20）。
+-- 做三件事: ① 六个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;
 --          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。
 -- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。
 -- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。
@@ -301,6 +301,87 @@ module Sig-BoundaryFrob where
   no-trace-zero-n0′ = no-trace-zero-n0
 
 --------------------------------------------------------------------------------
+-- §A Sovereign.Application.Problems.RH.BoundarySquare（类型逐字取自库内源文件）
+--------------------------------------------------------------------------------
+module Sig-BoundarySq where
+  open import Data.Nat using (ℕ; zero; suc; _+_; _*_)
+  import Data.Nat.Properties as ℕp
+  open import Data.Integer using (ℤ; +_; -[1+_]; 0ℤ; -_; ≢-nonZero)
+  import Data.Integer as ℤm
+  import Data.Integer.Properties as ℤp
+  open import Data.Empty using (⊥; ⊥-elim)
+  open import Data.Product using (_×_; _,_; ∃; proj₁; proj₂)
+  open import Data.Sum using (_⊎_; inj₁; inj₂)
+  open import Relation.Nullary using (¬_)
+  open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
+  open ≡-Reasoning
+  import Data.Integer.Solver as ℤS
+  open ℤS.+-*-Solver renaming (_:=_ to _:=ℓ_; _:+_ to _:+ℓ_; _:*_ to _:*ℓ_; _:-_ to _:-ℓ_; :-_ to :-ℓ_; con to conᶻ; solve to solveℓ)
+  import Sovereign.Foundation.Eisenstein as E
+  import Sovereign.Foundation.Gaussian as GI
+  import Sovereign.Algebra.RingTheory.DiscriminantMatch as D
+  import Sovereign.Application.Problems.RH.NoNormT0Even as N
+  import Sovereign.Application.Problems.RH.NoNormT0General as G
+  open N.NoNormPrelude using (pow3; dub; dub-suc)
+  import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
+  import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+  open import Sovereign.Application.Problems.RH.BoundarySquare
+
+  bsq-pow3-add′ : ∀ a b → pow3 (a + b) ≡ pow3 a * pow3 b
+  bsq-pow3-add′ = bsq-pow3-add
+
+  bsq-pow3-sq′ : ∀ k → pow3 (dub k) ≡ pow3 k * pow3 k
+  bsq-pow3-sq′ = bsq-pow3-sq
+
+  bsq-pow3-suc-aux′ : ∀ e v → pow3 e ≡ v → (∃ λ m → v ≡ suc m)
+  bsq-pow3-suc-aux′ = bsq-pow3-suc-aux
+
+  bsq-pow3-suc′ : ∀ e → ∃ λ m → pow3 e ≡ suc m
+  bsq-pow3-suc′ = bsq-pow3-suc
+
+  bsq-sum-zero′ : ∀ x y → x ℤm.+ y ≡ ℤm.0ℤ → x ≡ ℤm.- y
+  bsq-sum-zero′ = bsq-sum-zero
+
+  bsq-shift′ : ∀ x y z → x ℤm.- y ≡ z → x ≡ z ℤm.+ y
+  bsq-shift′ = bsq-shift
+
+  bsq-pos≢neg′ : ∀ x n → ℤm.+ x ≡ -[1+ n ] → ⊥
+  bsq-pos≢neg′ = bsq-pos≢neg
+
+  bsq-sq-neg′ : ∀ a n → a ℤm.* a ≡ -[1+ n ] → ⊥
+  bsq-sq-neg′ = bsq-sq-neg
+
+  bsq-zero-product′ : ∀ x y → x ℤm.* y ≡ ℤm.0ℤ → (x ≡ ℤm.0ℤ) ⊎ (y ≡ ℤm.0ℤ)
+  bsq-zero-product′ = bsq-zero-product
+
+  bsq-eis-inj′ : ∀ {a b c d} → E.eis a b ≡ E.eis c d → (a ≡ c) × (b ≡ d)
+  bsq-eis-inj′ = bsq-eis-inj
+
+  char-poly′ : ∀ x → x E.*ᵉ x E.+ᵉ E.eis (E.normᵉ x) E.0ℤ ≡ M4.wvf-re (D.traceᵉ x) E.*ᵉ x
+  char-poly′ = char-poly
+
+  trace-zero-square′ : ∀ x → D.traceᵉ x ≡ ℤm.0ℤ → x E.*ᵉ x ≡ E.eis (ℤm.- (E.normᵉ x)) E.0ℤ
+  trace-zero-square′ = trace-zero-square
+
+  bsq-im-identity′ : ∀ a b → a ℤm.* b ℤm.+ b ℤm.* a ℤm.- b ℤm.* b ≡ b ℤm.* ((ℤm.+ 2) ℤm.* a ℤm.- b)
+  bsq-im-identity′ = bsq-im-identity
+
+  bsq-norm-add′ : ∀ a b → E.normᵉ (E.eis a b) ℤm.+ (a ℤm.* a ℤm.- b ℤm.* b) ≡ a ℤm.* ((ℤm.+ 2) ℤm.* a ℤm.- b)
+  bsq-norm-add′ = bsq-norm-add
+
+  bsq-square-root-split′ : ∀ (a b P : ℤ) → (a ℤm.* a ℤm.- b ℤm.* b ≡ ℤm.- P) → (a ℤm.* b ℤm.+ b ℤm.* a ℤm.- b ℤm.* b ≡ ℤm.0ℤ) → (b ≡ ℤm.0ℤ × a ℤm.* a ≡ ℤm.- P) ⊎ (((ℤm.+ 2) ℤm.* a ℤm.- b ≡ ℤm.0ℤ) × E.normᵉ (E.eis a b) ≡ P)
+  bsq-square-root-split′ = bsq-square-root-split
+
+  no-square-in-Zomega′ : ∀ k → ¬ ∃ λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ (pow3 (dub k)))) E.0ℤ
+  no-square-in-Zomega′ = no-square-in-Zomega
+
+  square-in-Zomega-odd′ : ∀ k → ∃ λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ (pow3 (dub k)))) E.0ℤ
+  square-in-Zomega-odd′ = square-in-Zomega-odd
+
+  square-in-Gaussian′ : ∀ k → ∃ λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ (pow3 (dub k)))) GI.z0
+  square-in-Gaussian′ = square-in-Gaussian
+
+--------------------------------------------------------------------------------
 -- §A 补: NewtonIdentity 的抽象部分在 ℤ 实例上的转写
 --------------------------------------------------------------------------------
   -- 抽象部分（参数化模块 Newton 里）的类型不能逐字重述: 里面的运算符是环包的字段。这里在 ℤ 实例上转写,
@@ -346,6 +427,8 @@ module Readings where
   open N.NoNormPrelude using (pow3; dub)
   import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
   import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+  import Sovereign.Foundation.Gaussian as GI
+  import Sovereign.Application.Problems.RH.BoundarySquare as S
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -519,6 +602,51 @@ module Readings where
   chk-bridge-negneg : M5.toN ((-[1+ 2 ]) ℤm.* (-[1+ 1 ])) ≡ N.+ 6
   chk-bridge-negneg = trans (M5.toN-mul (-[1+ 2 ]) (-[1+ 1 ])) refl
 
+  chk-sq-pow3 : pow3 (dub three) ≡ 729
+  chk-sq-pow3 = trans (S.bsq-pow3-sq three) refl
+
+  chk-sq-zw-1 : ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ 9)) E.0ℤ)
+  chk-sq-zw-1 = S.no-square-in-Zomega (suc zero)
+
+  chk-sq-zw-2 : ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ 81)) E.0ℤ)
+  chk-sq-zw-2 = S.no-square-in-Zomega (suc (suc zero))
+
+  chk-sq-zw-3 : ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ 729)) E.0ℤ)
+  chk-sq-zw-3 = S.no-square-in-Zomega (suc (suc (suc zero)))
+
+  chk-sq-zw-4 : ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ 6561)) E.0ℤ)
+  chk-sq-zw-4 = S.no-square-in-Zomega (suc (suc (suc (suc zero))))
+
+  chk-sq-odd-0 : ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ 1)) E.0ℤ)
+  chk-sq-odd-0 = S.square-in-Zomega-odd zero
+
+  chk-sq-odd-1 : ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ 9)) E.0ℤ)
+  chk-sq-odd-1 = S.square-in-Zomega-odd (suc zero)
+
+  chk-sq-odd-2 : ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ 81)) E.0ℤ)
+  chk-sq-odd-2 = S.square-in-Zomega-odd (suc (suc zero))
+
+  chk-sq-odd-3 : ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ 729)) E.0ℤ)
+  chk-sq-odd-3 = S.square-in-Zomega-odd (suc (suc (suc zero)))
+
+  chk-sq-odd-witness : M4.powᵉ three M4.frobα ≡ E.eis -[1+ 2 ] -[1+ 5 ]
+  chk-sq-odd-witness = refl
+
+  chk-sq-odd-square : M4.powᵉ three M4.frobα E.*ᵉ M4.powᵉ three M4.frobα ≡ E.eis -[1+ 26 ] E.0ℤ
+  chk-sq-odd-square = refl
+
+  chk-sq-gauss-1 : ∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ 9)) GI.z0)
+  chk-sq-gauss-1 = S.square-in-Gaussian one
+
+  chk-sq-gauss-closed : GI.gi GI.z0 (ℤm.+ 3) GI.*ᵢ GI.gi GI.z0 (ℤm.+ 3) ≡ GI.gi -[1+ 8 ] GI.z0
+  chk-sq-gauss-closed = refl
+
+  chk-sq-tzs : E.eis (+ 2) (+ 4) E.*ᵉ E.eis (+ 2) (+ 4) ≡ E.eis -[1+ 11 ] E.0ℤ
+  chk-sq-tzs = S.trace-zero-square (E.eis (+ 2) (+ 4)) refl
+
+  chk-sq-char : E.eis (+ 2) (+ 1) E.*ᵉ E.eis (+ 2) (+ 1) E.+ᵉ E.eis (+ 3) E.0ℤ ≡ E.eis (+ 6) (+ 3)
+  chk-sq-char = trans (S.char-poly (E.eis (+ 2) (+ 1))) refl
+
 --------------------------------------------------------------------------------
 -- §C 闭包见证
 --------------------------------------------------------------------------------
@@ -544,6 +672,8 @@ module Closure where
   open N.NoNormPrelude using (pow3; dub)
   import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
   import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+  import Sovereign.Foundation.Gaussian as GI
+  import Sovereign.Application.Problems.RH.BoundarySquare as S
   one two three four six seven : ℕ
   one = suc zero
   two = suc one
@@ -567,3 +697,7 @@ module Closure where
   clos-no-norm = M5.no-t0even-ℤ
   clos-boundary : (∀ m → ¬ ∃ (λ π → (E.normᵉ π ≡ ℤm.+ (pow3 (suc (suc (dub m))))) × (D.traceᵉ π ≡ 0ℤ)))
   clos-boundary = M5.no-trace-zero-Zomega
+  clos-square : (∀ k → ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ (pow3 (dub k)))) E.0ℤ))
+  clos-square = S.no-square-in-Zomega
+  clos-square-gauss : (∀ k → ∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ (pow3 (dub k)))) GI.z0))
+  clos-square-gauss = S.square-in-Gaussian

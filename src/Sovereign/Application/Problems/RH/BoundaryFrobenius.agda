@@ -7,8 +7,11 @@
 --   DiscriminantMatch → WitnessViaFrobenius）。t = 0 时范数方程退化成 3s² = 4·3ⁿ；
 --   n = 2m + 2 时 3-adic 赋值一奇一偶，无整数解——所以 Z[ω] 里没有范数 3^(2m+2)、迹 0 的元素
 --   （no-trace-zero-Zomega），判别式 Δ = −4·3^(2m+2) 也匹配不上任何 −3s²（disc-not-match-t0）。
---   这是 Weil 刚性形式在 Z[ω] 里的适用域边界：那类曲线的本征值落在 ℚ(i)（NoNormT0Even 头注的
---   「投影域失配」）——这一句是解释性文字，本模块的定理只到「Z[ω] 里不存在」为止。
+--   这是 Weil 刚性形式在 Z[ω] 里的适用域边界。NoNormT0Even 头注把这类现象叫「投影域失配」。
+--   [直觉·未验证] 那类曲线的本征值落在 ℚ(i)：本库没有「曲线的 Frobenius 本征值」这个对象，
+--   这句没法陈述成定理；能陈述、已证的是它的整数环影子——见 BoundarySquare：
+--   迹 0 的 x 满足 x² = −N x（★ trace-zero-square），−9ᵏ 在 ℤ[i] 里是平方、在 Z[ω] 里不是平方。
+--   本模块的定理只到「Z[ω] 里不存在」为止。
 --
 -- 既有件只引用、不修改：NoNormT0Even.no-norm-t0-even（自包含的 ℤ 层主定理）、
 --   NoNormPrelude.¬tri-suc、DiscriminantMatch.four-norm / pos*pos / neg*neg / disc-match←。
@@ -23,8 +26,9 @@
 --         no-t0-n0-ℕ / no-t0-n0-ℤ / no-trace-zero-n0（n = 0 一档）
 --
 -- 诚实边界：
---   · §3 停在「Z[ω] 里不存在」。「这类曲线的 π 落在 ℚ(i)」需要把 ℚ(i) 做成形式对象，
---     库内没有现成件 [待后续]；本模块不声称。
+--   · §3 停在「Z[ω] 里不存在」。ℚ(i) 在本库里没有做成域；整数环 ℤ[i] 是库内既有件
+--     Foundation/Gaussian。（2026-12-20 更正：这两行原先写「库内没有现成件 [待后续]」，
+--     是没查就下的否定断言，错。）平方件 −9ᵏ 见 BoundarySquare；本模块不声称任何关于 ℚ(i) 的话。
 --   · 奇数 n 不在边界内：n = 1 时 (t, s) = (0, 2) 有解，π = 1 + 2ω（WeilRigidity.alpha-E1，
 --     见 WitnessViaFrobenius.frobα）。本模块没有任何「奇数 n 无解」的定理。
 

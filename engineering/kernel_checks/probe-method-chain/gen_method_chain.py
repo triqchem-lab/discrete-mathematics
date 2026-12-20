@@ -12,6 +12,8 @@
   M3 Algebra/RingTheory/DiscriminantMatch       t² + 3s² = 4q ⟺ Δ = −3s² ⟺ Z[ω] 元素
   M4 Application/Problems/RH/WitnessViaFrobenius 核心桥: t-rec = tr(πⁿ⁺¹)、见证 = |tr πⁿ| / |im πⁿ|
   M5 Application/Problems/RH/BoundaryFrobenius  边界: t = 0、偶扩张处 Z[ω] 里没有这样的元素
+  M6 Application/Problems/RH/BoundarySquare     边界的几何含义: −9ᵏ 在 Z[ω] 里不是平方、在 ℤ[i] 里是平方
+                                                （2026-12-20 第二批, P0; 复用 M4 / M5 / M3 与 Foundation/Gaussian）
   M1 与 M4 互不 import（域元素层与本征值层之间库内没有桥, 规范也禁止）。
 
 ## 检查件做什么（三件事, 与其它检查件相同: 重述签名、内核读数、负对照）
@@ -39,6 +41,7 @@
 from __future__ import annotations
 
 import argparse
+import math
 import os
 import re
 import sys
@@ -77,6 +80,11 @@ MODULES = [
     ("Sovereign.Application.Problems.RH.BoundaryFrobenius", "BoundaryFrob", [
         "toN", "bridge", "toN-mul", "no-t0even-ℤ", "disc-not-match-t0", "disc-not-match-q9-via-NoNorm",
         "trace-zero-key", "no-trace-zero-Zomega", "no-t0-n0-ℕ", "no-t0-n0-ℤ", "no-trace-zero-n0"]),
+    ("Sovereign.Application.Problems.RH.BoundarySquare", "BoundarySq", [
+        "bsq-pow3-add", "bsq-pow3-sq", "bsq-pow3-suc-aux", "bsq-pow3-suc", "bsq-sum-zero", "bsq-shift",
+        "bsq-pos≢neg", "bsq-sq-neg", "bsq-zero-product", "bsq-eis-inj", "char-poly", "trace-zero-square",
+        "bsq-im-identity", "bsq-norm-add", "bsq-square-root-split",
+        "no-square-in-Zomega", "square-in-Zomega-odd", "square-in-Gaussian"]),
 ]
 
 # 只引用、不修改的既有件：它们的定义形状一变，镜像就失配，生成器中止。
@@ -127,6 +135,9 @@ GUARDS = {
         "alpha = T₀ , T₁",
         "gf9-pow x zero = gf9-one", "gf9-pow x (suc n) = x *gf9 gf9-pow x n",
         "frobenius-is-cube : ∀ x → galoisConjugate x ≡ x *gf9 (x *gf9 x)"],
+    "Sovereign.Foundation.Gaussian": [
+        "z0 = + 0",
+        "gi a b *ᵢ gi c d = gi (a * c - b * d) (a * d + b * c)"],
 }
 # 新模块自己的递归子句（镜像照它们抄）
 GUARDS["Sovereign.Algebra.FieldTower.FrobeniusIter"] = [
@@ -147,6 +158,14 @@ GUARDS["Sovereign.Application.Problems.RH.WitnessViaFrobenius"] = [
     "traceᵉ α , imᵉ α , trans (sym (four-norm α)) (cong (λ z → (ℤm.+ 4) ℤm.* z) h)"]
 GUARDS["Sovereign.Application.Problems.RH.BoundaryFrobenius"] = [
     "toN (+ n)        = N.+ n", "toN (-[1+ n ])   = N.-[1+ n ]"]
+# 第二批（2026-12-20）: M6 BoundarySquare
+GUARDS["Sovereign.Application.Problems.RH.BoundarySquare"] = [
+    "bsq-pow3-add zero b = sym (ℕp.*-identityˡ (pow3 b))",
+    "bsq-pow3-suc-aux e zero eq = ⊥-elim (G.pow3-pos e eq)",
+    "trace-zero-square (E.eis a b) h = subst P (sym h′) (cong₂ E.eis e-re e-im)",
+    "no-square-in-Zomega k (E.eis a b , e)",
+    "  M4.powᵉ (suc (dub k)) M4.frobα ,",
+    "GI.gi GI.z0 (ℤm.+ (pow3 k)) , cong₂ GI.gi e-re e-im"]
 
 
 def check_mirror(root):
@@ -188,6 +207,23 @@ def t_rec(q, t1, n):              # BSD_L3.t-rec
 def e_mul(x, y):                  # Eisenstein.agda _*ᵉ_（a + bω)(c + dω) = (ac − bd) + (ad + bc − bd)ω
     (a, b), (c, d) = x, y
     return (a * c - b * d, a * d + b * c - b * d)
+
+
+def i_mul(x, y):                  # Gaussian.agda _*ᵢ_ (a + bi)(c + di) = (ac − bd) + (ad + bc)i
+    (a, b), (c, d) = x, y
+    return (a * c - b * d, a * d + b * c)
+
+
+def e_box(bound):                 # Z[ω] 里 |a|, |b| ≤ bound 的元素（有界枚举用; 界为什么够见 e_square_root_bound）
+    return [(a, b) for a in range(-bound, bound + 1) for b in range(-bound, bound + 1)]
+
+
+def e_square_root_bound(P):
+    """若 (a + bω)² = −P（P > 0）, 取范数: N(a + bω)² = N(−P) = P², 故 a² − ab + b² = P。
+    由 (a − b)² ≥ 0 得 a² + b² ≤ 2P, 故 |a|, |b| ≤ ⌊√(2P)⌋。
+    返回 ⌊√(2P)⌋: 在 e_box(⌊√(2P)⌋) 里枚举「−P 是不是平方」是完备的。"""
+    assert P > 0
+    return math.isqrt(2 * P)
 
 
 def e_conj(x):                    # conjᵉ (eis a b) = eis (a − b) (0 − b)
@@ -364,6 +400,8 @@ import Sovereign.Application.Problems.RH.NoNormT0Even as N
 open N.NoNormPrelude using (pow3; dub)
 import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
 import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+import Sovereign.Foundation.Gaussian as GI
+import Sovereign.Application.Problems.RH.BoundarySquare as S
 one two three four six seven : ℕ
 one = suc zero
 two = suc one
@@ -472,6 +510,42 @@ def readings():
     assert n_mul(-3, -2) == 6
     add(("chk-bridge-negneg", "M5.toN ((-[1+ 2 ]) ℤm.* (-[1+ 1 ])) ≡ " + nlit(n_mul(-3, -2)),
          "trans (M5.toN-mul (-[1+ 2 ]) (-[1+ 1 ])) refl"))
+    # ---- M6（BoundarySquare）
+    assert pow3(dub(3)) == 729 == pow3(3) * pow3(3)
+    add(("chk-sq-pow3", "pow3 (dub three) ≡ %d" % pow3(dub(3)), "trans (S.bsq-pow3-sq three) refl"))
+    # 偶扩张 2k: 范数 9^k, −9^k 在 Z[ω] 里不是平方（有界枚举; 界为什么够见 e_square_root_bound）
+    for k in range(1, 5):
+        Pk = 9 ** k
+        assert not any(e_mul(x, x) == (-Pk, 0) for x in e_box(e_square_root_bound(Pk)))
+        add(("chk-sq-zw-%d" % k, "¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ %d)) E.0ℤ)" % Pk,
+             "S.no-square-in-Zomega " + nat(k)))
+    # 奇扩张 2k + 1: 范数 3·9^k, −3·9^k 是平方, 解恰 2 个（整环里 x² = c 至多两个解: (x − r)(x + r) = 0）
+    for k in range(0, 4):
+        Qk = 3 * 9 ** k
+        r = e_pow(2 * k + 1, PI)
+        assert e_mul(r, r) == (-Qk, 0)                       # π^(2k+1) 是一个解
+        roots = [x for x in e_box(e_square_root_bound(Qk)) if e_mul(x, x) == (-Qk, 0)]
+        assert r in roots and len(roots) == 2                # 枚举找得到两个解 ±π^(2k+1)（正控制: 上面「找不着」不是枚举坏了）
+
+
+        add(("chk-sq-odd-%d" % k,
+             "∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- ((ℤm.+ 3) ℤm.* ℤm.+ %d)) E.0ℤ)" % 9 ** k,
+             "S.square-in-Zomega-odd " + nat(k)))
+    assert e_pow(3, PI) == (-3, -6)
+    add(("chk-sq-odd-witness", "M4.powᵉ three M4.frobα ≡ E.eis %s %s" % (lit(-3), lit(-6)), "refl"))
+    assert e_mul(e_pow(3, PI), e_pow(3, PI)) == (-27, 0)
+    add(("chk-sq-odd-square",
+         "M4.powᵉ three M4.frobα E.*ᵉ M4.powᵉ three M4.frobα ≡ E.eis %s E.0ℤ" % lit(-27), "refl"))
+    assert i_mul((0, 3), (0, 3)) == (-9, 0)
+    add(("chk-sq-gauss-1", "∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ 9)) GI.z0)", "S.square-in-Gaussian one"))
+    add(("chk-sq-gauss-closed", "GI.gi GI.z0 (ℤm.+ 3) GI.*ᵢ GI.gi GI.z0 (ℤm.+ 3) ≡ GI.gi %s GI.z0" % lit(-9), "refl"))
+    assert e_trace((2, 4)) == 0 and e_mul((2, 4), (2, 4)) == (-12, 0) and e_norm((2, 4)) == 12
+    add(("chk-sq-tzs", "E.eis (+ 2) (+ 4) E.*ᵉ E.eis (+ 2) (+ 4) ≡ E.eis %s E.0ℤ" % lit(-12),
+         "S.trace-zero-square (E.eis (+ 2) (+ 4)) refl"))
+    assert e_mul((2, 1), (2, 1)) == (3, 3) and e_norm((2, 1)) == 3
+    add(("chk-sq-char",
+         "E.eis (+ 2) (+ 1) E.*ᵉ E.eis (+ 2) (+ 1) E.+ᵉ E.eis (+ 3) E.0ℤ ≡ E.eis (+ 6) (+ 3)",
+         "trans (S.char-poly (E.eis (+ 2) (+ 1))) refl"))
     return R
 
 
@@ -492,6 +566,12 @@ NEGATIVES = [
     ("NegTraceZeroN1", "chk-zw-0", "ℤm.+ 9", "ℤm.+ 3"),
     ("NegDiscExp", "chk-disc-81", "ℤm.+ 81", "ℤm.+ 243"),
     ("NegToNMul", "chk-bridge-negneg", nlit(6), nlit(-6)),
+    ("NegSquareSign", "chk-sq-zw-1", "ℤm.- (ℤm.+ 9)", "ℤm.+ 9"),
+    ("NegSquareExp", "chk-sq-zw-2", "ℤm.+ 81", "ℤm.+ 27"),
+    ("NegOddSquare", "chk-sq-odd-0", "(ℤm.+ 3) ℤm.* ℤm.+ 1", "(ℤm.+ 9) ℤm.* ℤm.+ 1"),
+    ("NegOddWitness", "chk-sq-odd-square", lit(-27), lit(-18)),
+    ("NegGaussianExp", "chk-sq-gauss-1", "ℤm.+ 9", "ℤm.+ 27"),
+    ("NegTraceZeroSquare", "chk-sq-tzs", lit(-12), lit(-11)),
 ]
 
 # 错值在数学上确实为假——每条一句可核的理由（镜像断言在 build_negs 里）。
@@ -511,6 +591,12 @@ NEG_WHY = {
     "NegTraceZeroN1": "n = 1 不在边界内: 1 + 2ω 的范数是 3、迹是 0",
     "NegDiscExp": "m = 1 时 q = 3⁴ = 81, 不是 243",
     "NegToNMul": "(−3)·(−2) = 6, 不是 −6",
+    "NegSquareSign": "9 = 3² 在 Z[ω] 里是平方, 「不是平方」为假",
+    "NegSquareExp": "−27 = (π³)² 在 Z[ω] 里是平方（奇扩张 3 处）",
+    "NegOddSquare": "π² = −3, 不是 −9",
+    "NegOddWitness": "π³ = −3 − 6ω, 平方 = −27, 不是 −18",
+    "NegGaussianExp": "−27 在 ℤ[i] 里不是平方: 2ab = 0 ⟹ a = 0 或 b = 0 ⟹ 要么 a² = −27、要么 b² = 27, 都不可能",
+    "NegTraceZeroSquare": "(2 + 4ω)² = −12（迹 0、范数 12）, 不是 −11",
 }
 
 
@@ -528,6 +614,15 @@ def check_neg_values():
     assert not (e_norm(PI) == 9)
     assert pow3(dub(1) + 2) == 81 and 81 != 243            # NegDiscExp: q = 3^(2m+2) 在 m = 1 处是 81
     assert n_mul(-3, -2) != -6
+    # M6 的六份负对照（BoundarySquare）
+    assert e_mul((3, 0), (3, 0)) == (9, 0)                       # NegSquareSign
+    assert e_mul(e_pow(3, PI), e_pow(3, PI)) == (-27, 0)         # NegSquareExp
+    assert e_mul(PI, PI) == (-3, 0) and e_mul(PI, PI) != (-9, 0)  # NegOddSquare
+    assert e_mul(e_pow(3, PI), e_pow(3, PI)) != (-18, 0)         # NegOddWitness
+    # NegGaussianExp: −27 在 ℤ[i] 里不是平方。有界枚举, 界为什么够: N(ζ)² = N(−27) = 27² ⟹ a² + b² = 27 ⟹ |a|, |b| ≤ 5
+    assert i_mul((0, 3), (0, 3)) == (-9, 0) and not any(i_mul((a, b), (a, b)) == (-27, 0)
+                                                   for a in range(-5, 6) for b in range(-5, 6))
+    assert e_mul((2, 4), (2, 4)) != (-11, 0)                     # NegTraceZeroSquare
 
 
 def signature(text, name):
@@ -600,6 +695,10 @@ clos-no-norm : (∀ m s → (ℤm.+ 3) ℤm.* (s ℤm.* s) ≢ (ℤm.+ 4) ℤm.*
 clos-no-norm = M5.no-t0even-ℤ
 clos-boundary : (∀ m → ¬ ∃ (λ π → (E.normᵉ π ≡ ℤm.+ (pow3 (suc (suc (dub m))))) × (D.traceᵉ π ≡ 0ℤ)))
 clos-boundary = M5.no-trace-zero-Zomega
+clos-square : (∀ k → ¬ ∃ (λ ρ → ρ E.*ᵉ ρ ≡ E.eis (ℤm.- (ℤm.+ (pow3 (dub k)))) E.0ℤ))
+clos-square = S.no-square-in-Zomega
+clos-square-gauss : (∀ k → ∃ (λ ζ → ζ GI.*ᵢ ζ ≡ GI.gi (ℤm.- (ℤm.+ (pow3 (dub k)))) GI.z0))
+clos-square-gauss = S.square-in-Gaussian
 """
 
 
@@ -609,8 +708,8 @@ def build_check(root):
     R = readings()
     L = [OPTIONS,
          "-- 【机器生成，勿手改】由 engineering/kernel_checks/probe-method-chain/gen_method_chain.py 生成（--write-check）。",
-         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）五个模块的检查件（%s）。" % DATE,
-         "-- 做三件事: ① 五个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
+         "-- 方法论依赖链（Frobenius 迭代 → 迹递推 → 判别式匹配 → witness → 边界）六个模块的检查件（%s）。" % DATE,
+         "-- 做三件事: ① 六个模块的顶层签名逐字重述, 右值是库内的证明; ② 闭读数——数由生成器的 Python 镜像算出;",
          "--          ③ 闭包见证。每条负对照（probe-method-chain/neg/）在 §Readings 里有一个能编译的对应条目。",
          "-- 这是索引 / 回归件, 不是验证工具: 类型重述只说明库里有这个类型的项, 不说明它「应该」成立。",
          "-- 判据的权威顺序: 类型检查器 > proof_dag 台账 > 本检查件。",

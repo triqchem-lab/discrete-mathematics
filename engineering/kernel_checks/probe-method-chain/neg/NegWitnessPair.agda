@@ -21,6 +21,8 @@ import Sovereign.Application.Problems.RH.NoNormT0Even as N
 open N.NoNormPrelude using (pow3; dub)
 import Sovereign.Application.Problems.RH.WitnessViaFrobenius as M4
 import Sovereign.Application.Problems.RH.BoundaryFrobenius as M5
+import Sovereign.Foundation.Gaussian as GI
+import Sovereign.Application.Problems.RH.BoundarySquare as S
 one two three four six seven : ℕ
 one = suc zero
 two = suc one

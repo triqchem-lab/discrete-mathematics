@@ -2831,12 +2831,19 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
 ② dupscan 把顶格的 `open ℕS.+-*-Solver using (_:=_; …)` 当成签名，在 M3 与 M5 之间报出 2 条「完全相同的签名」；把这条 open 拆成两行（续行缩进）即消。
 ③ 六个与库内别的模块同名不同型的名字在提交前加了模块前缀：M3 `peel` → `dm-peel`；M4 `P` → `wvf-P`、`norm-alpha` → `wvf-norm-alpha`、`parity` → `wvf-parity`、`re` → `wvf-re`、`trace-E1` → `wvf-trace-E1`
 （同族的 `Parity` / `trace-alpha` / `norm-E*` / `trace-E*` / `im-E*` / `re-sub` / `re-inj` / `eis-inj-re` / `t-rec-re` / `abs-P` / `abs-2-P` / `P-pow3` 一并加前缀）。改名后五项验收全部重跑，读数不变。
+④ 「没做」一条里原写「库内没有 ℚ(i) 的形式对象」——错：`src/Sovereign/Foundation/Gaussian.agda`（ℤ[i]）一直在库里，那是没查就下的否定断言。
+   做下一批 P0 的盘点时发现（在提交 `7c872477` 之后）；M5 头注同步更正，平方件见 §四十五。
+⑤ **提交树不自洽**（做 P0 的提交收口时发现，导出树实测）：M4 `WitnessViaFrobenius` import 了 `Witness` 的四条闭式引理
+   `wt-dub` / `ws-dub` / `wt-suc-dub` / `ws-suc-dub`（同批还有 `sat-even` / `sat-odd` / `swap23`），而这七条是 witness 审计批
+   （PROVEN §四十三，尚未提交）对 `Witness.agda` 的新增，没有随 `7c872477` 进库。所以本节开头「没有动任何既有模块」与
+   「`Witness` 只引用」对提交树不成立：单独 checkout `7c872477` 时 M4 报 `[NotInScope] wt-dub`（`WitnessViaFrobenius.agda:325`，rc=42）。
+   本节全部验收读数是在含该改动的工作区里量的。
 
 **没做 / 边界 / [待后续]**：
 
 - M4 与 M1 之间不做桥（规范禁止；R8 / R12）。
 - M4 的幂定理只对 q = 3、π = √−3 这一条；E2 / E6 / E2-9 只有闭实例（`wvf-norm-E*` / `wvf-trace-E*` / `weil-norm-E*-from-alpha`）。「解 ↔ Z[ω] 元素」的各引理已有，没有并成一条系理。
-- M5 停在「Z[ω] 里不存在」：「这类曲线的 π 落在 ℚ(i)」没有形式化（库内没有 ℚ(i) 的形式对象）；「−9ᵏ 在 Z[ω] 里不是平方」只在 Python 镜像里核过事实，没有定理。
+- M5 停在「Z[ω] 里不存在」：「这类曲线的 π 落在 ℚ(i)」没有形式化（ℚ(i) 没有做成域；整数环 ℤ[i] 是库内既有件 `Foundation/Gaussian`——原文写「库内没有 ℚ(i) 的形式对象」，见上面更正 ④）；「−9ᵏ 在 Z[ω] 里不是平方」在本节登记时只在 Python 镜像里核过事实，没有定理（定理见 §四十五）。
 - M5 没有直接用 `NoNormT0Even` 的 ℕ 层主定理 `no-sq-4pow3-odd`（走的是 ℤ 层 `no-norm-t0-even`）。
 - M1 的确阶只在 `alpha` 上陈述；GF(81) / GF(243) / GF(729) 的 σⁿ 没有做。
 - 「∀ 曲线 tₙ 满足范数恒等式」是 Weil 定理本身，库内没有，M3 / M4 不声称。
@@ -2854,3 +2861,86 @@ Python `unittest` 282 个 OK（跳过 16 个；本机没有 pytest）；重名�
 **纪律台账**：「先量后写」没有做到——五个模块的行数、签名数、时间都是写完后量的（过程纪律问题，不是结果质量问题；成果不撤）。下一批先量再写。
 
 **台账登记待 Linux 机（本机没有 `proof_dag`），符号 + 命题先行入册防重复**：登记时按上面「进内核的定理」逐行取（模块 / 符号 / 命题）；`docs/ledger/` 的 YAML 自 2026-10-26 起没有随 PROVEN 各节更新，本节沿用这一做法，没有另写 YAML。
+
+## 四十五、平方件——迹 0 ⟹ x² = −N x；−9ᵏ 在 Z[ω] 里不是平方、在 ℤ[i] 里是平方：`BoundarySquare` 进内核（2026-12-20 登记）
+
+**起因**：用户裁决的下一批 P0（§四十四 债务台账）——把「这类曲线的 π 落在 ℚ(i)」能定理化的那部分做掉。
+本节只新增一个模块 `src/Sovereign/Application/Problems/RH/BoundarySquare.agda`（下称 M6）；既有模块一律只引用。
+唯一的既有文件改动是 M5（`BoundaryFrobenius.agda`）头注里一句错话的更正（见下面「更正」①），不涉及任何定理。
+
+**先量（写在动手之前）与实测对账**——上一节的纪律台账要求「先量后写」，本批照做：
+
+| 项 | 动手前的估量 | 实测 | 对账 |
+|---|---|---|---|
+| 行数 | 约 190 ± 40 | 290 | 超上限 26%（估低了：ℤ 上的辅助引理和求解器调用的类型标注比预想多） |
+| 顶层签名 | 约 20 | 18（其中 ★ 5 条） | 命中 |
+| 冷编译 | 2–3 秒 | 2.23 秒（user 1.98 秒，峰值常驻 744 MB） | 命中 |
+| 负对照 | 3 份 | 6 份 | 多做 3 份（偶 / 奇 / ℤ[i] / 迹 0 各一条以上） |
+| 闭包 | M4 ∪ M5 ∪ Gaussian（+ Eisenstein / M3 / NoNormT0Even） | 14 个 Sovereign 模块 | 多出 `NoNormT0General` / `NormClassify` / `Mod3Core`——写的过程中改为复用库内既有的 `pow3-pos` 带进来的（见「更正」④） |
+
+**进内核的定理**（M6，290 行，`{-# OPTIONS --rewriting --guardedness #-}`；旗标由 Eisenstein / Gaussian 传染，本模块 0 条规则）：
+
+| 名字 | 陈述 | 用到的既有件 |
+|---|---|---|
+| `bsq-pow3-add` / `bsq-pow3-sq` / `bsq-pow3-suc` | 3^(a+b) = 3ᵃ·3ᵇ；9ᵏ = 3ᵏ·3ᵏ；∀ e, ∃ n, 3ᵉ = n + 1 | `NoNormT0General.pow3-pos`（非零形） |
+| `bsq-sum-zero` / `bsq-shift` | x + y = 0 ⟹ x = −y；x − y = z ⟹ x = z + y | stdlib `Data.Integer.Properties` |
+| `bsq-pos≢neg` / `bsq-sq-neg` / `bsq-zero-product` | 非负数不是负数；平方不是负数；ℤ 没有零因子 | M3 `pos*pos` / `neg*neg`；stdlib `*-cancelˡ-≡` |
+| ★ `char-poly` | ∀ x ∈ Z[ω]，x² + N(x)·x = tr(x)·x | stdlib 环求解器 |
+| ★ `trace-zero-square` | tr(x) = 0 ⟹ x² = −N(x) | M3 `sub-zero` |
+| `bsq-im-identity` / `bsq-norm-add` | (a + bω)² 的虚部 = b·(2a − b)；N + (a² − b²) = a·(2a − b) | |
+| `bsq-square-root-split` | (a + bω)² = −P ⟹ b = 0，或 tr = 0 且 N = P | |
+| ★ `no-square-in-Zomega` | ∀ k，Z[ω] 里没有 ρ 使 ρ² = −9ᵏ（k = 0 即 −1） | ★ M5 `no-trace-zero-Zomega` / `no-trace-zero-n0` |
+| ★ `square-in-Zomega-odd` | ∀ k，Z[ω] 里有 ρ 使 ρ² = −3·9ᵏ（见证 π^(2k+1)，π = √−3） | ★ M4 `odd-trace-zero` / `norm-alphaPow` |
+| ★ `square-in-Gaussian` | ∀ k，ℤ[i] 里有 ζ 使 ζ² = −9ᵏ（见证 3ᵏ·i） | `Foundation/Gaussian`（ℤ[i]） |
+
+**证法**：迹 0 的 x 满足 x² = −N x（`trace-zero-square`，代入 b = 2a 直接算）。主定理 `no-square-in-Zomega`：设 (a + bω)² = −9ᵏ。
+虚部为零给出 b·(2a − b) = 0；ℤ 没有零因子，分两种情形——
+① b = 0：a² = −9ᵏ，平方不是负数，矛盾；
+② 2a − b = 0：迹为零，实部给出 N(a + bω) = 9ᵏ，而 M5 已证 Z[ω] 里没有这样的元素（k ≥ 1 走 `no-trace-zero-Zomega`，k = 0 走 `no-trace-zero-n0`）。
+所以偶扩张 2k 处「x² = −9ᵏ」在 Z[ω] 里无解；同一个 −9ᵏ 在 ℤ[i] 里有解 3ᵏ·i（`square-in-Gaussian`）。
+奇扩张 2k + 1 处「x² = −3·9ᵏ」在 Z[ω] 里有解 π^(2k+1)（`square-in-Zomega-odd`）——边界只挡偶扩张，这一条说明「不是平方」的陈述是锋利的。
+[直觉·未验证] −3·9ᵏ 在 ℤ[i] 里不是平方（按二平方和定理，3 的指数 2k + 1 是奇数；生成器的有界枚举核过 k = 1 的 −27）：
+本模块没有这条定理，缺的是「a² + b² = 3^(2k+1) 无解」。
+
+**验收读数**（`engineering/kernel_checks/`）：
+
+- M6：`exit=0`，自身警告 0；postulate 0 / REWRITE 规则 0 / 洞 0；冷编译 2.23 秒。M6 闭包内 14 个 Sovereign 模块全部 postulate 0 / REWRITE 规则 0。
+- `CheckMethodChain.agda`（重生成，703 行）：六个模块 82 条顶层签名逐字重述（M6 18 条）+ Newton 抽象部分在 ℤ 上的 2 条转写；闭读数 70 条（M6 新增 15 条）；闭包见证 9 条（新增 `clos-square` / `clos-square-gauss`）；`ALL_PASS`，`exit=0`，自身警告 0。
+- 负对照 21 份全部被拒（原 15 份 + M6 的 6 份：`NegSquareSign` / `NegSquareExp` / `NegOddSquare` / `NegOddWitness` / `NegGaussianExp` / `NegTraceZeroSquare`）：
+  每份 rc = 42、恰好一个 error 块、名字是 `UnequalTerms`、NotInScope 0、落在篡改点那一行。六份的错陈述都确实为假（理由写在生成器 `NEG_WHY`，镜像断言在 `check_neg_values`）。
+- 闭包实测 16 / 16（`measure_closure.py`，判据 R15 / R16 写在跑之前）：M6 的闭包 221 个节点 / 405 条边，含 M4 / M5 / M3 / `Foundation.Gaussian` / `Foundation.Eisenstein` / `RH.NoNormT0Even` / `RH.NoNormT0General`（R15），不含 M1 / GF27 / GF9（R16）。
+- 有界枚举（生成器每次都跑）：−9ᵏ（k = 1 … 4）在方框 \|a\|, \|b\| ≤ ⌊√(2·9ᵏ)⌋ 里没有平方根；同一枚举在奇扩张 k = 0 … 3 处恰好找到两个解 ±π^(2k+1)（正控制）。界为什么够：取范数得 a² − ab + b² = P，(a − b)² ≥ 0 给出 a² + b² ≤ 2P。
+- 重名扫描 `dupscan.py`：M6 18 条签名，完全相同 0 条，同名不同型 0 条。生成器回归 `unittest` 5 个 OK。`CheckWitnessAudit` 仍 `ALL_PASS`。
+
+**提交树自洽性**（`git checkout-index` 导出提交内容后单独编译，2026-12-20 实测）：
+
+- 只含本次提交（`Witness.agda` 是提交版）：M4 冷编译 rc=42，`[NotInScope] wt-dub`（`WitnessViaFrobenius.agda:325`）。原因见 §四十四 更正 ⑤——
+  M4 依赖的闭式引理在未提交的 `Witness.agda` 里。本次提交按用户定的范围边界（witness 审计批不进）没有带上 `Witness.agda`，
+  所以提交之后 HEAD 单独 checkout 仍然编不过 M4 / M6 / `CheckMethodChain`，要等审计批提交之后才自洽。
+- 本次提交 + 工作区版 `Witness.agda`（+64 −8）单独导出：M6 冷编译 rc=0（9 秒）；`CheckMethodChain` exit=0、自身警告 0；
+  负对照 21 / 21 被拒；生成器核对 CLEAN；生成器回归 5 个 OK；闭包实测 16 / 16。
+- `Witness.agda` 怎么处理（并入本次提交 / 另起一个提交 / 改写 `7c872477` / 让 M4 自己证四条闭式）是用户的裁决，
+  本次提交时未定 [待裁决]。
+
+**更正（本批抓到的）**：
+
+- ① **上一节与 M5 头注里的错话**：「库内没有 ℚ(i) 的形式对象」——错。`src/Sovereign/Foundation/Gaussian.agda`（ℤ[i]，198 行，0 postulate）一直在库里；那是没查就下的否定断言（做 P0 盘点时发现）。已改：M5 头注两处（并把「那类曲线的本征值落在 ℚ(i)」标成 `[直觉·未验证]`）与本文件 §四十四 的对应句子。正因如此，P0 不必标 `[待后续]`，直接做成了「ℤ[i] 里是平方 / Z[ω] 里不是平方」的一对定理。
+- ② 生成器的自检拦下一个下标错：我把偶扩张读数写成 9^(k+1)，而定理的指标是 9ᵏ——负对照登记的子项在条目里找不到，生成中止（`build_negs` 的「出现次数应为 1」）。改的是读数的下标，定理没有动。
+- ③ 正控制拦下一个假断言：我在生成器里写「奇扩张处的解恰 6 个（单位群有 6 个元素）」，断言失败——整环里 x² = c 至多两个解，(ω·r)² ≠ r²。改成「恰 2 个 ±π^(2k+1)」。
+- ④ 复用而非另写：库内已有 `NoNormT0General.pow3-pos : pow3 k ≡ 0 → ⊥`（非零形）。M6 需要的是存在形 `∃ n, 3ᵉ = n + 1`；量过它的闭包（`NormClassify` / `Mod3Core` / `NoNormT0Even`，0 postulate）之后，改成从它分情况推出（`bsq-pow3-suc`），不自证一份。
+- ⑤ 重名：`pow3-pos` / `shift` 与库内别的模块同名不同型（`dupscan.py` 报出）；辅助引理一律加 `bsq-` 前缀，★ 定理不改名。
+- ⑥ 一份负对照一度改成「陈述其实为真、只是证明对不上」的形状（`+9 是不是 ℤ[i] 里的平方`），与跑器头注「每份断言一个错误的陈述」不符——已换成陈述为假的 `NegGaussianExp`（−27 在 ℤ[i] 里不是平方）。
+
+**没做 / 边界**：
+
+- ℚ(i) 没有做成域；没有陈述「ℚ(i) ∩ ℤ[ω] = ℤ」，也没有陈述「本征值是 3ᵏ·i」。做到的是整数环层面：−9ᵏ 在 ℤ[i] 里是平方、在 Z[ω] 里不是平方。
+- 「曲线的本征值」在库内没有对象。`trace-zero-square` 只对抽象的 x ∈ Z[ω] 陈述；从「t = 0 曲线」到「x² = −N x」那一步是 Weil 定理，库内没有，M6 不声称。
+- `char-poly`（★）是独立陈述的恒等式，主定理的证明没有用它（走的是两条坐标恒等式 `bsq-im-identity` / `bsq-norm-add`）。
+- `no-square-in-Zomega` 只覆盖 −9ᵏ。「−N 在 Z[ω] 里是不是平方」的一般判据、以及 −3·9ᵏ 在 ℤ[i] 里是不是平方，都没有定理。
+- `--safe` 不可达（传染，同 M4 / M5）。
+
+**台账登记待 Linux 机（本机没有 `proof_dag`）**：按上面「进内核的定理」逐行取（模块 / 符号 / 命题）。
+
+**纪律台账**（2026-12-20 用户裁决）：「先量后写」本批做到——上面「先量」那张表是动手前写的；但行数估低了 26%
+（估 190 ± 40，实测 290，超上限），记入纪律台账。下一批（P1a / P1b）仍然先量再写、量完报告、批准后再写；
+估行数时把辅助引理与求解器调用的类型标注算进去。
